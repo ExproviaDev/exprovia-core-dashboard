@@ -129,12 +129,14 @@ export function Modal({
   title,
   children,
   dismissable = true,
+  wide,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
   dismissable?: boolean;
+  wide?: boolean; // for big editors (e.g. the menu editor)
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -159,7 +161,7 @@ export function Modal({
         if (dismissable) onClose();
         else ref.current?.showModal(); // must stay open → open it again
       }}
-      className={`${dialogClass} max-w-lg`}
+      className={`${dialogClass} ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
     >
       {open && (
         <div className="space-y-4 p-6">
