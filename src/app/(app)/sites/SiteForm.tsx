@@ -145,7 +145,8 @@ export function SiteForm({ id }: { id?: string }) {
   const name = form.register('name', {
     onChange: (e) => {
       // new site: suggest a slug from the name until the user edits the slug
-      if (!id && !form.getFieldState('slug').isDirty) form.setValue('slug', slugify(e.target.value));
+      if (!id && !form.getFieldState('slug').isDirty)
+        form.setValue('slug', slugify(e.target.value), { shouldValidate: form.formState.isSubmitted });
     },
   });
 
