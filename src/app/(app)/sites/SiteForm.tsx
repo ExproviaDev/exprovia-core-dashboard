@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { copyText, ShowOnceKeyModal } from '@/components/ShowOnceKeyModal';
 import { TagsInput } from '@/components/TagsInput';
@@ -54,6 +54,16 @@ export function SiteForm({ id }: { id?: string }) {
     values: site.data ? toForm(site.data) : undefined, // fills the form once loaded
   });
   const { errors, isDirty, dirtyFields } = form.formState;
+  // Next keeps a page alive (hidden) after you leave it. Clear what was typed and
+  // hide the secret again, or the next visit starts with the old values.
+  useEffect(
+    () => () => {
+      form.reset();
+      setShowSecret(false);
+      setCreatedId(null);
+    },
+    [form],
+  );
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['sites'] });
