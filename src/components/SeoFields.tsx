@@ -3,7 +3,7 @@
 import { Controller, useFormContext, useWatch, type FieldErrors } from 'react-hook-form';
 import type { SeoFields as Seo } from '@/schemas/common';
 import { TagsInput } from './TagsInput';
-import { Field, inputClass } from './ui';
+import { Field, inputClass, Switch } from './ui';
 
 /** "12 / 120", red when over the limit */
 function Count({ n, max }: { n: number; max: number }) {
@@ -117,6 +117,28 @@ export function SeoFields({ slugPath }: { slugPath?: string }) {
           />
         )}
       </Field>
+    </div>
+  );
+}
+
+/**
+ * A switch for pages that can borrow SEO from their parent (a location uses its service's).
+ * Off: the SEO fields are hidden and the API gets seoMetadata: null. On: the normal SEO fields.
+ */
+export function CustomSeo({ slugPath, inheritsFrom }: { slugPath?: string; inheritsFrom: string }) {
+  const { register, control } = useFormContext<{ customSeo: boolean }>();
+  const on = useWatch({ control, name: 'customSeo' });
+  return (
+    <div className="space-y-5">
+      <div className="space-y-1">
+        <Switch label="Use its own Google text" {...register('customSeo')} />
+        <p className="text-xs text-ink-faint">
+          {on
+            ? 'This page shows the text below on Google.'
+            : `Off: this page uses the ${inheritsFrom}’s Google text. Turn it on to write its own.`}
+        </p>
+      </div>
+      {on && <SeoFields slugPath={slugPath} />}
     </div>
   );
 }
