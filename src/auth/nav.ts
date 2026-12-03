@@ -20,6 +20,12 @@ export const ROLE_HELP: Record<Role, string> = {
 // icon: one SVG path (24×24, stroke).
 export const NAV: { href: string; label: string; roles: Role[]; icon: string }[] = [
   {
+    href: '/services',
+    label: 'Services',
+    roles: ['CONTENT_WRITER'],
+    icon: 'M4 5h16M4 10h16M4 15h10M4 20h7',
+  },
+  {
     href: '/sites',
     label: 'Websites',
     roles: [],

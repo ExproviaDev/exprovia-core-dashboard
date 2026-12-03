@@ -23,6 +23,7 @@ const AREAS: { title: string; text: string; icon: string; tint: string; roles: R
     icon: 'M4 5h16M4 10h16M4 15h10M4 20h7',
     tint: 'bg-success-soft text-success',
     roles: ['CONTENT_WRITER'],
+    href: '/services',
   },
   {
     title: 'Leads',
