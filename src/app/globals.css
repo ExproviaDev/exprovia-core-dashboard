@@ -25,7 +25,8 @@
 
   /* Main action (buttons): neon green from the logo */
   --color-primary: #0ffe8b;
-  --color-primary-strong: #05c86c; /* hover, glow */
+  --color-primary-hover: #00e57b; /* button hover: a bit deeper green */
+  --color-primary-strong: #05c86c; /* glow under the button */
   --color-on-primary: #1b1530; /* text on a green button */
 
   /* Second brand color: violet (links, active menu, highlights) */
@@ -38,6 +39,7 @@
   --color-warning: #e85f2a;
   --color-warning-soft: #fdebe3;
   --color-danger: #d92d20;
+  --color-danger-hover: #b42318;
   --color-danger-soft: #fdeceb;
 }
 
@@ -48,4 +50,12 @@
 
 body {
   @apply bg-canvas font-sans text-ink antialiased;
+}
+
+/* Tailwind 4 gives buttons the default arrow cursor; show the hand on anything clickable */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
 }

@@ -15,11 +15,11 @@ import {
 const focusRing =
   'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none';
 
+// Hover only changes the background color: no lift, the shadow stays the same
 const variants = {
-  primary:
-    'bg-primary text-on-primary shadow-lg shadow-primary-strong/40 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary-strong/50',
-  default: 'border border-ink/15 bg-surface/80 text-ink shadow-sm hover:-translate-y-0.5 hover:shadow-md',
-  danger: 'bg-danger text-white shadow-sm hover:-translate-y-0.5 hover:bg-danger/90 hover:shadow-md',
+  primary: 'bg-primary text-on-primary shadow-lg shadow-primary-strong/40 hover:bg-primary-hover',
+  default: 'border border-ink/15 bg-surface/80 text-ink shadow-sm hover:bg-canvas',
+  danger: 'bg-danger text-white shadow-sm hover:bg-danger-hover',
   subtle: 'text-ink-soft hover:bg-ink/5 hover:text-ink',
 };
 
@@ -36,7 +36,7 @@ export function Button({
       type="button"
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition duration-150 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 ${focusRing} ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-60 ${focusRing} ${variants[variant]} ${className}`}
       {...rest}
     >
       {loading && <Spinner small />}

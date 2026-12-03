@@ -69,7 +69,7 @@ export function LoginForm() {
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               placeholder="Your password"
-              className={`${inputClass} pr-16`}
+              className={`${inputClass} pr-12`}
               aria-invalid={!!errors.password}
               aria-describedby={describedBy}
               {...form.register('password')}
@@ -77,10 +77,25 @@ export function LoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              aria-pressed={showPassword}
-              className="absolute inset-y-1 right-1 rounded-lg px-3 text-xs font-semibold text-accent transition hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              title={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute inset-y-1 right-1 flex w-10 items-center justify-center rounded-lg text-ink-faint transition-colors hover:bg-accent-soft hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
             >
-              {showPassword ? 'Hide' : 'Show'}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-5"
+                aria-hidden
+              >
+                {/* open eye = password is hidden, click to show; crossed eye = it is shown */}
+                <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                {showPassword && <path d="M4 4l16 16" />}
+              </svg>
             </button>
           </div>
         )}
