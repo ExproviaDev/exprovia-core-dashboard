@@ -4,9 +4,11 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
+  type Ref,
 } from 'react';
 
 // Small own UI kit: Tailwind classes in one place, so every page looks the same.
@@ -110,7 +112,7 @@ export function Badge({
   };
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${tones[tone]}`}
     >
       {children}
     </span>
@@ -237,5 +239,48 @@ export function Switch({ label, ...rest }: InputHTMLAttributes<HTMLInputElement>
       <span className="relative h-6 w-11 rounded-full bg-ink/15 transition peer-checked:bg-success peer-focus-visible:ring-2 peer-focus-visible:ring-accent after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-surface after:shadow after:transition peer-checked:after:translate-x-5" />
       {label}
     </label>
+  );
+}
+
+/** Password input with an eye button to show or hide what was typed */
+export function PasswordInput({
+  className = '',
+  ref,
+  ...rest
+}: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
+  const [show, setShow] = useState(false);
+  const label = show ? 'Hide password' : 'Show password';
+  return (
+    <div className="relative">
+      <input
+        ref={ref}
+        type={show ? 'text' : 'password'}
+        className={`${inputClass} pr-12 ${className}`}
+        {...rest}
+      />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-label={label}
+        title={label}
+        className="absolute inset-y-1 right-1 flex w-10 items-center justify-center rounded-lg text-ink-faint transition-colors hover:bg-accent-soft hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-5"
+          aria-hidden
+        >
+          {/* open eye = hidden, click to show; crossed eye = shown */}
+          <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+          <circle cx="12" cy="12" r="3" />
+          {show && <path d="M4 4l16 16" />}
+        </svg>
+      </button>
+    </div>
   );
 }

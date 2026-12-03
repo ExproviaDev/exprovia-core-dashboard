@@ -4,9 +4,11 @@ import { canSee, ROLE_LABEL, type Role } from '@/auth/nav';
 import { useMe } from '@/auth/useMe';
 import { Icon } from '@/components/AppShell';
 import { Badge } from '@/components/ui';
+import Link from 'next/link';
 
-// What each role will manage. The pages arrive in the next tickets (ADM-3 …).
-const AREAS: { title: string; text: string; icon: string; tint: string; roles: Role[] }[] = [
+// What each role will manage. More pages arrive in the next tickets.
+// href = the page is ready; no href = "Coming soon"
+const AREAS: { title: string; text: string; icon: string; tint: string; roles: Role[]; href?: string }[] = [
   {
     title: 'Websites',
     text: 'All Exprovia websites, their keys and who may use them.',
@@ -34,6 +36,7 @@ const AREAS: { title: string; text: string; icon: string; tint: string; roles: R
     icon: 'M16 19a4 4 0 0 0-8 0M12 12a3 3 0 1 0 0-6a3 3 0 0 0 0 6M20 19a3 3 0 0 0-3-3M4 19a3 3 0 0 1 3-3',
     tint: 'bg-primary/25 text-ink',
     roles: [],
+    href: '/users',
   },
 ];
 
@@ -67,24 +70,41 @@ export default function HomePage() {
         </h2>
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {areas.map((a) => (
-            <li
-              key={a.title}
-              className="group rounded-3xl border border-line bg-surface p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-accent/30 hover:shadow-xl hover:shadow-accent/10"
-            >
-              <div className="mb-4 flex items-start justify-between">
-                <span
-                  className={`inline-flex size-11 items-center justify-center rounded-2xl transition group-hover:scale-110 ${a.tint}`}
-                >
-                  <Icon d={a.icon} />
-                </span>
-                <Badge>Coming soon</Badge>
-              </div>
-              <h3 className="font-semibold text-ink">{a.title}</h3>
-              <p className="mt-1 text-sm text-ink-soft">{a.text}</p>
+            <li key={a.title}>
+              <AreaCard area={a} />
             </li>
           ))}
         </ul>
       </section>
     </div>
+  );
+}
+
+function AreaCard({ area: a }: { area: (typeof AREAS)[number] }) {
+  const body = (
+    <>
+      <div className="mb-4 flex items-start justify-between">
+        <span
+          className={`inline-flex size-11 items-center justify-center rounded-2xl transition group-hover:scale-110 ${a.tint}`}
+        >
+          <Icon d={a.icon} />
+        </span>
+        {a.href ? <Badge tone="green">Open →</Badge> : <Badge>Coming soon</Badge>}
+      </div>
+      <h3 className="font-semibold text-ink">{a.title}</h3>
+      <p className="mt-1 text-sm text-ink-soft">{a.text}</p>
+    </>
+  );
+  const box =
+    'group block h-full rounded-3xl border border-line bg-surface p-5 shadow-sm transition duration-200';
+  return a.href ? (
+    <Link
+      href={a.href}
+      className={`${box} hover:-translate-y-1 hover:border-accent/30 hover:shadow-xl hover:shadow-accent/10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none`}
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className={`${box} opacity-80`}>{body}</div>
   );
 }

@@ -8,10 +8,24 @@ export const ROLE_LABEL: Record<Role, string> = {
   LEAD_MANAGER: 'Lead manager',
 };
 
+// What each role may do, in plain words (shown when picking a role)
+export const ROLE_HELP: Record<Role, string> = {
+  SUPER_ADMIN: 'Can do everything, including adding people and changing websites.',
+  CONTENT_WRITER: 'Can write and update services, pages and case studies.',
+  LEAD_MANAGER: 'Can see and manage leads from the websites.',
+};
+
 // Every dashboard step adds one line here. roles: [] means SUPER_ADMIN only.
 // This list builds the sidebar, and AppShell uses it to let a user into a page or send them home.
 // icon: one SVG path (24×24, stroke).
-export const NAV: { href: string; label: string; roles: Role[]; icon: string }[] = [];
+export const NAV: { href: string; label: string; roles: Role[]; icon: string }[] = [
+  {
+    href: '/users',
+    label: 'Users',
+    roles: [],
+    icon: 'M16 19a4 4 0 0 0-8 0M12 12a3 3 0 1 0 0-6a3 3 0 0 0 0 6M20 19a3 3 0 0 0-3-3M4 19a3 3 0 0 1 3-3',
+  },
+];
 
 // SUPER_ADMIN sees everything — the backend does the same
 export const canSee = (role: Role, roles: Role[]) => role === 'SUPER_ADMIN' || roles.includes(role);
