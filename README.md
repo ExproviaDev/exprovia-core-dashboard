@@ -139,7 +139,7 @@ Each page is built right after the backend API it uses is done.
 
 | Ticket | Page | Depends on (backend) |
 | :--- | :--- | :--- |
-| ADM-1 | Project foundation: API client, providers, error handling | EXP-3 (admin login) |
+| ADM-1 | Quality checks (Prettier, hooks, CI), env validation, API client | EXP-3 (admin login) |
 | ADM-2 | Login, role-based sidebar, logout | EXP-3 (admin login) |
 | ADM-3 | Shared DataTable + Users page | EXP-5 (users) |
 | ADM-4 | Sites page: show a new key once, rotate | EXP-4 (sites) |
