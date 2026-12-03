@@ -15,6 +15,7 @@ const AREAS: { title: string; text: string; icon: string; tint: string; roles: R
     icon: 'M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18',
     tint: 'bg-accent-soft text-accent',
     roles: [],
+    href: '/sites',
   },
   {
     title: 'Services & pages',
