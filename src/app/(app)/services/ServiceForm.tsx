@@ -4,16 +4,17 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { HtmlField } from '@/components/HtmlField';
 import { SeoFields } from '@/components/SeoFields';
-import { Button, ConfirmButton, Field, inputClass, Spinner } from '@/components/ui';
+import { DeleteCard, FormActions, FormCard, LoadError } from '@/components/FormPage';
+import { Field, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
-import { ApiError, api } from '@/lib/api';
+import { api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { pickDirty, showApiError } from '@/lib/formErrors';
-import { emptySeo, slugify } from '@/schemas/common';
+import { emptySeo, seoToForm, slugify } from '@/schemas/common';
 import { serviceForm, toServiceBody, type ServiceForm as Values } from '@/schemas/service';
 import type { Service } from './types';
 
@@ -32,22 +33,8 @@ const toForm = (s: Service): Values => ({
   shortDescription: s.shortDescription,
   fullContentHtml: s.fullContentHtml,
   iconName: s.iconName ?? '',
-  seoMetadata: { ...emptySeo, ...s.seoMetadata, ogImage: s.seoMetadata?.ogImage ?? '' },
+  seoMetadata: seoToForm(s.seoMetadata),
 });
-
-const card = 'space-y-5 rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-6';
-
-function Card({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
-  return (
-    <section className={card}>
-      <div className="space-y-1">
-        <h2 className="font-semibold text-ink">{title}</h2>
-        {text && <p className="text-sm text-ink-soft">{text}</p>}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 // The pattern every content form follows (locations, case studies)
 export function ServiceForm({ id }: { id?: string }) {
@@ -99,39 +86,23 @@ export function ServiceForm({ id }: { id?: string }) {
     );
   }
   if (service.isError) {
-    const missing = service.error instanceof ApiError && [400, 404].includes(service.error.status);
     return (
-      <div
-        role="alert"
-        className="mx-auto max-w-md space-y-3 rounded-3xl border border-line bg-surface p-8 text-center shadow-sm"
-      >
-        <p className="font-semibold text-ink">
-          {missing ? 'Service not found' : 'Could not load this service'}
-        </p>
-        <p className="text-sm text-ink-soft">
-          {missing ? 'It may have been deleted, or the link is wrong.' : service.error.message}
-        </p>
-        <div className="flex justify-center gap-2">
-          {!missing && (
-            <Button loading={service.isFetching} onClick={() => service.refetch()}>
-              Try again
-            </Button>
-          )}
-          <Link
-            href="/services"
-            className="inline-flex items-center px-4 text-sm font-semibold text-accent hover:underline"
-          >
-            ← All services
-          </Link>
-        </div>
-      </div>
+      <LoadError
+        error={service.error}
+        noun="service"
+        backHref="/services"
+        backLabel="All services"
+        retrying={service.isFetching}
+        onRetry={() => service.refetch()}
+      />
     );
   }
 
   const title = form.register('title', {
     onChange: (e) => {
       // new service: suggest a slug from the title until the user edits the slug
-      if (!id && !form.getFieldState('slug').isDirty) form.setValue('slug', slugify(e.target.value, 255));
+      if (!id && !form.getFieldState('slug').isDirty)
+        form.setValue('slug', slugify(e.target.value, 255), { shouldValidate: form.formState.isSubmitted });
     },
   });
 
@@ -157,7 +128,7 @@ export function ServiceForm({ id }: { id?: string }) {
           )}
         </div>
 
-        <Card title="Basics" text="The name and the short text shown in lists and cards.">
+        <FormCard title="Basics" text="The name and the short text shown in lists and cards.">
           <Field label="Title" error={errors.title?.message}>
             {(fid, describedBy) => (
               <input
@@ -230,9 +201,9 @@ export function ServiceForm({ id }: { id?: string }) {
               />
             )}
           </Field>
-        </Card>
+        </FormCard>
 
-        <Card
+        <FormCard
           title="Page content"
           text="The full page, written in HTML. Press Preview to see it. Unsafe parts (like scripts) are removed when you save."
         >
@@ -248,41 +219,29 @@ export function ServiceForm({ id }: { id?: string }) {
               />
             )}
           </Field>
-        </Card>
+        </FormCard>
 
-        <Card title="Google and sharing" text="How this page looks in search results and when shared.">
+        <FormCard title="Google and sharing" text="How this page looks in search results and when shared.">
           <SeoFields slugPath={`/services/${slug || ''}`} />
-        </Card>
+        </FormCard>
 
-        <div className="sticky bottom-0 z-10 -mx-1 flex flex-col-reverse gap-2 rounded-2xl border border-line bg-surface/90 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-          <p className="hidden text-sm text-ink-soft sm:block">
-            {id
-              ? isDirty
-                ? 'You have unsaved changes.'
-                : 'No changes yet.'
-              : 'Fill in the form, then save.'}
-          </p>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row">
-            <Button onClick={() => router.push('/services')}>Cancel</Button>
-            <Button type="submit" variant="primary" loading={save.isPending} disabled={!!id && !isDirty}>
-              {id ? 'Save changes' : 'Add service'}
-            </Button>
-          </div>
-        </div>
+        <FormActions
+          editing={!!id}
+          dirty={isDirty}
+          saving={save.isPending}
+          saveLabel="Add service"
+          onCancel={() => router.push('/services')}
+        />
 
         {id && service.data && (
-          <section className="flex flex-col gap-3 rounded-3xl border border-danger/30 bg-danger-soft/40 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div className="space-y-1">
-              <h2 className="font-semibold text-ink">Delete this service</h2>
-              <p className="text-sm text-ink-soft">Its city pages are deleted too. This cannot be undone.</p>
-            </div>
-            <ConfirmButton
-              label="Delete service"
-              message={`Delete ${service.data.title}? Its city pages and its place on every website are removed too. This cannot be undone.`}
-              loading={remove.isPending}
-              onConfirm={() => remove.mutate()}
-            />
-          </section>
+          <DeleteCard
+            title="Delete this service"
+            text="Its city pages are deleted too. This cannot be undone."
+            label="Delete service"
+            confirm={`Delete ${service.data.title}? Its city pages and its place on every website are removed too. This cannot be undone.`}
+            deleting={remove.isPending}
+            onDelete={() => remove.mutate()}
+          />
         )}
       </form>
     </FormProvider>
