@@ -125,18 +125,14 @@ export function SeoFields({ slugPath }: { slugPath?: string }) {
  * A switch for pages that can borrow SEO from their parent (a location uses its service's).
  * Off: the SEO fields are hidden and the API gets seoMetadata: null. On: the normal SEO fields.
  */
-export function CustomSeo({ slugPath, inheritsFrom }: { slugPath?: string; inheritsFrom: string }) {
+export function CustomSeo({ slugPath, offText }: { slugPath?: string; offText: string }) {
   const { register, control } = useFormContext<{ customSeo: boolean }>();
   const on = useWatch({ control, name: 'customSeo' });
   return (
     <div className="space-y-5">
       <div className="space-y-1">
         <Switch label="Use its own Google text" {...register('customSeo')} />
-        <p className="text-xs text-ink-faint">
-          {on
-            ? 'This page shows the text below on Google.'
-            : `Off: this page uses the ${inheritsFrom}’s Google text. Turn it on to write its own.`}
-        </p>
+        <p className="text-xs text-ink-faint">{on ? 'This page shows the text below on Google.' : offText}</p>
       </div>
       {on && <SeoFields slugPath={slugPath} />}
     </div>

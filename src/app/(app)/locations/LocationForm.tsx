@@ -266,7 +266,10 @@ export function LocationForm({ id, serviceId }: { id?: string; serviceId?: strin
         </FormCard>
 
         <FormCard title="Google and sharing" text="How this page looks in search results and when shared.">
-          <CustomSeo inheritsFrom="service" slugPath={fullSlug ? `/${fullSlug}` : undefined} />
+          <CustomSeo
+            offText="Off: this page uses its service’s Google text. Turn it on to write its own."
+            slugPath={fullSlug ? `/${fullSlug}` : undefined}
+          />
         </FormCard>
 
         <FormActions
