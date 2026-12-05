@@ -28,6 +28,12 @@ type Props<T> = {
   enabled?: boolean; // false = no request (e.g. a filter is invalid)
   noun?: [string, string]; // ['user', 'users'] for "3 users"
   emptyText?: ReactNode;
+  /** Checkboxes in front of the rows. The ids stay picked across pages. */
+  selection?: {
+    selected: ReadonlySet<string>;
+    onChange: (next: Set<string>) => void;
+    rowName: (row: T) => string; // "Pick Mina Rahman"
+  };
 };
 
 const SEARCH_ICON = 'M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z';
@@ -45,6 +51,7 @@ export function DataTable<T extends { id: string }>({
   enabled = true,
   noun = ['item', 'items'],
   emptyText = 'Nothing here yet.',
+  selection,
 }: Props<T>) {
   const { sp, update } = useUrlState();
   const params: Params = readParams(sp, filters);
@@ -84,6 +91,28 @@ export function DataTable<T extends { id: string }>({
   const rows = list.data?.data ?? [];
   const first = meta && meta.total > 0 ? (meta.page - 1) * meta.limit + 1 : 0;
   const last = meta ? Math.min(meta.page * meta.limit, meta.total) : 0;
+
+  // the header box picks or drops every row on this page
+  const pageIds = rows.map((r) => r.id);
+  const pickedHere = selection ? pageIds.filter((id) => selection.selected.has(id)).length : 0;
+  const allHere = pageIds.length > 0 && pickedHere === pageIds.length;
+  function toggleAll() {
+    if (!selection) return;
+    const next = new Set(selection.selected);
+    for (const id of pageIds) {
+      if (allHere) next.delete(id);
+      else next.add(id);
+    }
+    selection.onChange(next);
+  }
+  function toggle(id: string) {
+    if (!selection) return;
+    const next = new Set(selection.selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    selection.onChange(next);
+  }
+  const box = 'size-4 cursor-pointer accent-[var(--color-accent)]';
 
   return (
     <div className="space-y-4">
@@ -127,6 +156,21 @@ export function DataTable<T extends { id: string }>({
           <table className="w-full min-w-160 text-left text-sm">
             <thead className="border-b border-line bg-canvas/60 text-xs tracking-wide text-ink-soft uppercase">
               <tr>
+                {selection && (
+                  <th scope="col" className="w-10 px-4 py-3">
+                    <input
+                      type="checkbox"
+                      aria-label="Pick every row on this page"
+                      checked={allHere}
+                      ref={(el) => {
+                        if (el) el.indeterminate = pickedHere > 0 && !allHere;
+                      }}
+                      onChange={toggleAll}
+                      disabled={!pageIds.length}
+                      className={box}
+                    />
+                  </th>
+                )}
                 {columns.map((c) => {
                   const active = params.sortBy === c.key;
                   return (
@@ -160,6 +204,7 @@ export function DataTable<T extends { id: string }>({
                 enabled &&
                 Array.from({ length: 4 }, (_, i) => (
                   <tr key={i} aria-hidden>
+                    {selection && <td className="px-4 py-4" />}
                     {columns.map((c) => (
                       <td key={c.key} className={`px-4 py-4 ${c.className ?? ''}`}>
                         <span className="block h-3 w-3/4 animate-pulse rounded-md bg-ink/10" />
@@ -172,6 +217,8 @@ export function DataTable<T extends { id: string }>({
                   key={row.id}
                   onClick={() => onRowClick?.(row)}
                   onKeyDown={(e) => {
+                    // only the row itself: Space on a checkbox inside it must not open the row
+                    if (e.target !== e.currentTarget) return;
                     if (onRowClick && (e.key === 'Enter' || e.key === ' ')) {
                       e.preventDefault();
                       onRowClick(row);
@@ -182,6 +229,18 @@ export function DataTable<T extends { id: string }>({
                   aria-label={onRowClick && rowLabel ? rowLabel(row) : undefined}
                   className={`transition-colors ${onRowClick ? 'cursor-pointer hover:bg-accent-soft/50 focus-visible:bg-accent-soft/50 focus-visible:outline-none' : ''}`}
                 >
+                  {selection && (
+                    // a click here picks the row, it does not open it
+                    <td className="w-10 px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        aria-label={selection.rowName(row)}
+                        checked={selection.selected.has(row.id)}
+                        onChange={() => toggle(row.id)}
+                        className={box}
+                      />
+                    </td>
+                  )}
                   {columns.map((c) => (
                     <td key={c.key} className={`px-4 py-3 text-ink ${c.className ?? ''}`}>
                       {c.render ? c.render(row) : String((row as Record<string, unknown>)[c.key] ?? '')}

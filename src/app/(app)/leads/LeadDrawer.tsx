@@ -8,7 +8,7 @@ import { api, ApiError } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { showApiError } from '@/lib/formErrors';
 import { LEAD_STATUS, type LeadStatus } from '@/schemas/lead';
-import { STATUS_LABEL, SyncBadge, type Lead } from './types';
+import { EmailBadge, STATUS_LABEL, SyncBadge, type Lead } from './types';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -144,6 +144,16 @@ export function LeadDrawer({ id, onClose }: { id: string; onClose: () => void })
                     </a>
                   </Row>
                   <Row label="Phone">{l.phone ?? '—'}</Row>
+                  {l.company && <Row label="Company">{l.company}</Row>}
+                  {l.serviceInterest && <Row label="Interested in">{l.serviceInterest}</Row>}
+                  <Row label="Promo email">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <EmailBadge l={l} />
+                      {l.marketingConsent && l.consentAt && (
+                        <span className="text-xs text-ink-soft">agreed {fmtDate(l.consentAt)}</span>
+                      )}
+                    </span>
+                  </Row>
                   <Row label="Website">{l.siteName}</Row>
                   <Row label="Page">
                     <span className="break-all">{l.sourcePageUrl}</span>
@@ -156,7 +166,17 @@ export function LeadDrawer({ id, onClose }: { id: string; onClose: () => void })
                       {String(v)}
                     </Row>
                   ))}
-                  <Row label="Email sent">{l.notifiedAt ? fmtDate(l.notifiedAt) : 'Not yet'}</Row>
+                  {(l.utmSource || l.utmMedium || l.utmCampaign) && (
+                    <Row label="Came from">
+                      {[l.utmSource, l.utmMedium, l.utmCampaign].filter(Boolean).join(' · ')}
+                    </Row>
+                  )}
+                  {l.referrer && (
+                    <Row label="Referrer">
+                      <span className="break-all">{l.referrer}</span>
+                    </Row>
+                  )}
+                  <Row label="Team notified">{l.notifiedAt ? fmtDate(l.notifiedAt) : 'Not yet'}</Row>
                 </dl>
 
                 <section className="space-y-2">

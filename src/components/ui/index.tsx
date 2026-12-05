@@ -139,11 +139,21 @@ export function Modal({
   wide?: boolean; // for big editors (e.g. the menu editor)
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const hiding = useRef(false);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
+    hiding.current = false;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
+    // Next keeps a page we left mounted but hidden (cacheComponents), and a modal dialog
+    // left open there would sit invisibly over the next page and block every click.
+    // Effects clean up when the page is hidden, so close it here; it opens again on return.
+    return () => {
+      if (!d.open) return;
+      hiding.current = true;
+      d.close();
+    };
   }, [open]);
   return (
     <dialog
@@ -157,7 +167,8 @@ export function Modal({
       }}
       onClose={() => {
         // Chrome closes the dialog on a second Esc even when cancel is prevented
-        if (!open) return;
+        // (the close event comes late: skip it if we closed it to hide, or it is open again)
+        if (!open || hiding.current || ref.current?.open) return;
         if (dismissable) onClose();
         else ref.current?.showModal(); // must stay open → open it again
       }}

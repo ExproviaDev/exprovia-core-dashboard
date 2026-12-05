@@ -18,6 +18,7 @@ export const leadFilters = z
     siteId: z.string().uuid().optional().catch(undefined),
     status: z.enum(LEAD_STATUS).optional().catch(undefined),
     syncStatus: z.enum(SYNC_STATUS).optional().catch(undefined),
+    canEmail: z.enum(['yes', 'no']).optional().catch(undefined),
     from: day.catch(undefined),
     to: day.catch(undefined),
   })

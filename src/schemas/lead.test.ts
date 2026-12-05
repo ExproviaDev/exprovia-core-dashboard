@@ -6,20 +6,30 @@ describe('leadFilters', () => {
     const f = leadFilters.parse({
       status: 'NEW',
       syncStatus: 'FAILED',
+      canEmail: 'yes',
       from: '2026-12-01',
       to: '2026-12-01',
     });
-    expect(f).toEqual({ status: 'NEW', syncStatus: 'FAILED', from: '2026-12-01', to: '2026-12-01' });
+    expect(f).toEqual({
+      status: 'NEW',
+      syncStatus: 'FAILED',
+      canEmail: 'yes',
+      from: '2026-12-01',
+      to: '2026-12-01',
+    });
   });
 
   it('drops a hand-edited value instead of failing', () => {
-    expect(leadFilters.parse({ status: 'WON', siteId: 'abc', from: '1/12/2026' })).toEqual({
-      status: undefined,
-      siteId: undefined,
-      from: undefined,
-      to: undefined,
-      syncStatus: undefined,
-    });
+    expect(leadFilters.parse({ status: 'WON', siteId: 'abc', from: '1/12/2026', canEmail: 'maybe' })).toEqual(
+      {
+        canEmail: undefined,
+        status: undefined,
+        siteId: undefined,
+        from: undefined,
+        to: undefined,
+        syncStatus: undefined,
+      },
+    );
   });
 
   it('marks "to" when it is before "from"', () => {

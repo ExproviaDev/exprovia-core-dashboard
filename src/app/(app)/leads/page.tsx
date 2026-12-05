@@ -5,20 +5,38 @@ import { useState } from 'react';
 import { DataTable } from '@/components/DataTable';
 import { Button, inputClass } from '@/components/ui';
 import { api } from '@/lib/api';
-import { downloadLeadsCsv } from '@/lib/download';
+import { downloadLeads } from '@/lib/download';
 import { fmtDate } from '@/lib/format';
 import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { LEAD_STATUS, leadFilters, SYNC_STATUS, toLeadQuery } from '@/schemas/lead';
 import { LeadDrawer } from './LeadDrawer';
-import { STATUS_LABEL, StatusBadge, SYNC_LABEL, SyncBadge, type LeadRow, type LeadSite } from './types';
+import { SendEmailModal, type Audience } from './SendEmailModal';
+import {
+  EmailBadge,
+  STATUS_LABEL,
+  StatusBadge,
+  SYNC_LABEL,
+  SyncBadge,
+  type LeadRow,
+  type LeadSite,
+} from './types';
 
-const FILTERS = ['siteId', 'status', 'syncStatus', 'from', 'to'];
+const FILTERS = ['siteId', 'status', 'syncStatus', 'canEmail', 'from', 'to'];
 const label = 'block text-xs font-medium text-ink-soft';
 
 export default function LeadsPage() {
   const { sp, update } = useUrlState();
-  const [exporting, setExporting] = useState(false);
+  const [exporting, setExporting] = useState<'csv' | 'xlsx' | null>(null);
+  // picked rows stay picked across pages; a new filter starts again
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [sendOpen, setSendOpen] = useState(false);
+  const filterKey = FILTERS.map((k) => sp.get(k) ?? '').join('|') + '|' + (sp.get('q') ?? '');
+  const [shownKey, setShownKey] = useState(filterKey);
+  if (shownKey !== filterKey) {
+    setShownKey(filterKey);
+    setPicked(new Set());
+  }
 
   const sites = useQuery({ queryKey: ['lead-sites'], queryFn: () => api.get<LeadSite[]>('/leads/sites') });
   const f = leadFilters.safeParse(Object.fromEntries(sp));
@@ -26,17 +44,22 @@ export default function LeadsPage() {
   const set = (k: string, v: string) => update({ [k]: v || undefined, page: undefined });
   const openId = sp.get('lead');
 
-  async function exportCsv() {
+  // the filters on the page, as the API wants them
+  const query = () => (f.success ? toLeadQuery({ ...f.data, q: sp.get('q') ?? undefined }) : {});
+
+  async function exportAs(type: 'csv' | 'xlsx') {
     if (!f.success) return;
-    setExporting(true);
+    setExporting(type);
     try {
-      await downloadLeadsCsv(toLeadQuery({ ...f.data, q: sp.get('q') ?? undefined }));
+      await downloadLeads(query(), type);
     } catch (err) {
       showApiError(err);
     } finally {
-      setExporting(false);
+      setExporting(null);
     }
   }
+
+  const audience: Audience = picked.size ? { leadIds: [...picked] } : { filter: query() };
 
   return (
     <div className="space-y-6">
@@ -45,12 +68,17 @@ export default function LeadsPage() {
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Leads</h1>
           <p className="text-ink-soft">Everyone who filled in a contact form on any website, newest first.</p>
         </div>
-        <Button onClick={exportCsv} loading={exporting} disabled={!f.success}>
-          Export CSV
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button onClick={() => exportAs('xlsx')} loading={exporting === 'xlsx'} disabled={!f.success}>
+            Export Excel
+          </Button>
+          <Button onClick={() => exportAs('csv')} loading={exporting === 'csv'} disabled={!f.success}>
+            Export CSV
+          </Button>
+        </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-3 rounded-3xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 rounded-3xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <label className="space-y-1">
           <span className={label}>Website</span>
           <select
@@ -100,6 +128,18 @@ export default function LeadsPage() {
           </select>
         </label>
         <label className="space-y-1">
+          <span className={label}>Promotional email</span>
+          <select
+            className={inputClass}
+            value={['yes', 'no'].includes(raw('canEmail')) ? raw('canEmail') : ''}
+            onChange={(e) => set('canEmail', e.target.value)}
+          >
+            <option value="">Everyone</option>
+            <option value="yes">Can get email</option>
+            <option value="no">Cannot (no consent or unsubscribed)</option>
+          </select>
+        </label>
+        <label className="space-y-1">
           <span className={label}>From</span>
           <input
             type="date"
@@ -128,8 +168,32 @@ export default function LeadsPage() {
         </label>
       </div>
 
+      {/* what "Send email" will use: the ticked rows, or the whole filtered list */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-ink-soft" aria-live="polite">
+          {picked.size ? (
+            <>
+              <b className="text-ink">{picked.size}</b> picked.{' '}
+              <button
+                type="button"
+                onClick={() => setPicked(new Set())}
+                className="font-medium text-accent underline"
+              >
+                Clear
+              </button>
+            </>
+          ) : (
+            'Tick leads to email only them, or email everyone in this list.'
+          )}
+        </p>
+        <Button variant="primary" disabled={!f.success} onClick={() => setSendOpen(true)}>
+          {picked.size ? `Email ${picked.size} picked` : 'Email everyone in this list'}
+        </Button>
+      </div>
+
       <DataTable<LeadRow>
         path="/leads"
+        selection={{ selected: picked, onChange: setPicked, rowName: (l) => `Pick ${l.fullName}` }}
         filters={FILTERS}
         mapParams={toLeadQuery}
         enabled={f.success}
@@ -168,6 +232,12 @@ export default function LeadsPage() {
           },
           { key: 'status', label: 'Status', sortable: true, render: (l) => <StatusBadge s={l.status} /> },
           {
+            key: 'marketingConsent',
+            label: 'Email',
+            className: 'hidden lg:table-cell',
+            render: (l) => <EmailBadge l={l} />,
+          },
+          {
             key: 'thirdPartySyncStatus',
             label: 'CRM',
             className: 'hidden sm:table-cell',
@@ -177,6 +247,14 @@ export default function LeadsPage() {
       />
 
       {openId && <LeadDrawer id={openId} onClose={() => update({ lead: undefined })} />}
+      {sendOpen && (
+        <SendEmailModal
+          open
+          onClose={() => setSendOpen(false)}
+          audience={audience}
+          onSent={() => setPicked(new Set())}
+        />
+      )}
     </div>
   );
 }
