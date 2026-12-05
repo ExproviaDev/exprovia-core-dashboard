@@ -1,54 +1,170 @@
 import { describe, expect, it } from 'vitest';
-import { seoFields } from './common';
-import { serviceForm, toServiceBody } from './service';
+import { categoryForm, friendlyMessage, hrefField, newServiceForm } from './service';
+import { emptyItem, fromApi, toApi, type FieldDef } from './serviceFields';
 
-const ok = {
-  slug: 'cloud-architecture',
-  title: 'Cloud',
-  shortDescription: 'At least ten chars',
-  fullContentHtml: '<p>x</p>',
-  iconName: '',
-  seoMetadata: { metaTitle: 'T', metaDescription: 'D', keywords: [], ogImage: '' },
-};
-const errorPaths = (v: unknown) => {
-  const r = serviceForm.safeParse(v);
-  return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
-};
+const paths = (r: { success: boolean; error?: { issues: { path: PropertyKey[] }[] } }) =>
+  r.success ? [] : r.error!.issues.map((i) => i.path.join('.'));
 
-describe('service form', () => {
-  it('accepts a valid service', () => expect(errorPaths(ok)).toEqual([]));
-
-  it('rejects a slug with spaces and a 9-character description', () => {
-    expect(errorPaths({ ...ok, slug: 'Data Eng' })).toEqual(['slug']);
-    expect(errorPaths({ ...ok, shortDescription: '123456789' })).toEqual(['shortDescription']);
-  });
-
-  it('needs content and the two Google fields', () => {
+describe('new service form', () => {
+  const ok = {
+    title: 'AI Chatbots',
+    slug: 'ai-chatbots',
+    categoryId: '6f1c9a4e-2b7d-4c1a-9e3f-1a2b3c4d5e6f',
+    shortDescription: 'Chatbots that answer from your own content.',
+  };
+  it('accepts the card', () => expect(paths(newServiceForm.safeParse(ok))).toEqual([]));
+  it('needs a main service, a clean slug and 10+ characters', () => {
     expect(
-      errorPaths({ ...ok, fullContentHtml: '  ', seoMetadata: { ...ok.seoMetadata, metaTitle: '' } }),
-    ).toEqual(['fullContentHtml', 'seoMetadata.metaTitle']);
-  });
-
-  it('sends empty icon as null and drops empty ogImage', () => {
-    const body = toServiceBody(ok);
-    expect(body.iconName).toBeNull();
-    expect(body.seoMetadata?.ogImage).toBeUndefined();
-  });
-
-  it('PATCH body only has what was passed in', () => {
-    expect(toServiceBody({ title: 'New' })).toEqual({ title: 'New' });
+      paths(newServiceForm.safeParse({ ...ok, categoryId: '', slug: 'AI Bots', shortDescription: 'short' })),
+    ).toEqual(['slug', 'categoryId', 'shortDescription']);
   });
 });
 
-describe('seo fields', () => {
-  const seo = ok.seoMetadata;
-  it('only takes http(s) share images, with our own message', () => {
-    expect(seoFields.safeParse({ ...seo, ogImage: 'https://cdn.example.com/a.jpg' }).success).toBe(true);
-    const bad = seoFields.safeParse({ ...seo, ogImage: 'javascript:alert(1)' });
-    expect(bad.error?.issues[0]?.message).toBe('Must start with http:// or https://');
+describe('category form', () => {
+  const ok = {
+    name: 'AI Agents',
+    slug: 'ai-agents',
+    tagline: 't',
+    description: 'd',
+    cardDescription: 'c',
+    tags: [],
+    icon: 'chat',
+    accent: 'primary',
+    visual: 'agents',
+    status: 'draft',
+  };
+  it('accepts a full category', () => expect(paths(categoryForm.safeParse(ok))).toEqual([]));
+  it('icon, color and picture come from the fixed lists', () => {
+    expect(paths(categoryForm.safeParse({ ...ok, icon: 'rocket', accent: '', visual: 'x' }))).toEqual([
+      'icon',
+      'accent',
+      'visual',
+    ]);
   });
-  it('limits keywords to 30', () => {
-    const many = Array.from({ length: 31 }, (_, i) => `k${i}`);
-    expect(seoFields.safeParse({ ...seo, keywords: many }).success).toBe(false);
+});
+
+describe('links', () => {
+  it('only #anchor, /path or https://', () => {
+    for (const ok of ['#contact', '/#contact', '/case-studies/velora', 'https://exprovia.com'])
+      expect(hrefField.safeParse(ok).success).toBe(true);
+    for (const bad of ['javascript:alert(1)', '//evil.com', 'http://x.com', 'contact', '#1x'])
+      expect(hrefField.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('form ↔ API', () => {
+  const fields: FieldDef[] = [
+    { kind: 'text', name: 'title', label: 'Title' },
+    { kind: 'icon', name: 'icon', label: 'Icon', optional: true },
+    { kind: 'tags', name: 'chips', label: 'Chips', max: 3 },
+    { kind: 'link', name: 'cta', label: 'Button' },
+    { kind: 'weeks', name: 'weeks', label: 'Weeks' },
+    { kind: 'checkbox', name: 'featured', label: 'Featured' },
+    {
+      kind: 'group',
+      name: 'card',
+      label: 'Card',
+      fields: [
+        { kind: 'text', name: 'label', label: 'Label' },
+        { kind: 'text', name: 'title', label: 'Title' },
+      ],
+    },
+  ];
+
+  it('null from the API becomes empty boxes, and empty boxes go back as null', () => {
+    const form = fromApi(fields, {
+      title: 'x',
+      icon: null,
+      chips: null,
+      cta: null,
+      weeks: null,
+      featured: false,
+      card: null,
+    });
+    expect(form).toEqual({
+      title: 'x',
+      icon: '',
+      chips: [],
+      cta: { label: '', href: '' },
+      weeks: { start: '', end: '' },
+      featured: false,
+      card: { label: '', title: '' },
+    });
+    expect(toApi(fields, form)).toEqual({
+      title: 'x',
+      icon: '',
+      chips: [],
+      cta: null,
+      weeks: null,
+      featured: false,
+      card: null,
+    });
+  });
+
+  it('filled values make the API shape', () => {
+    const form = fromApi(fields, {
+      title: 'x',
+      icon: 'chat',
+      chips: ['a'],
+      cta: { label: 'Go', href: '#contact' },
+      weeks: [1, 2],
+      featured: true,
+      card: { label: 'L', title: 'T' },
+    });
+    expect(form.weeks).toEqual({ start: '1', end: '2' });
+    expect(toApi(fields, form)).toEqual({
+      title: 'x',
+      icon: 'chat',
+      chips: ['a'],
+      cta: { label: 'Go', href: '#contact' },
+      weeks: [1, 2],
+      featured: true,
+      card: { label: 'L', title: 'T' },
+    });
+  });
+
+  it('a half-filled week pair still goes to the server, which says what is missing', () => {
+    const body = toApi(fields, { ...emptyItem(fields), weeks: { start: '3', end: '' } });
+    expect(body.weeks).toEqual([3, NaN]); // JSON sends NaN as null → "Enter a number"
+  });
+
+  it('hidden fields are left out, and string lists go back as strings', () => {
+    const extra: FieldDef[] = [
+      { kind: 'select', name: 'type', label: 'Type', options: [] },
+      { kind: 'link', name: 'link', label: 'Button', showIf: (v) => v.type === 'cta' },
+      {
+        kind: 'list',
+        name: 'items',
+        label: 'Items',
+        item: 'item',
+        max: 5,
+        strings: (p) => p.type !== 'stats',
+        fields: [
+          { kind: 'text', name: 'value', label: 'Number', showIf: (_i, p) => p?.type === 'stats' },
+          { kind: 'text', name: 'text', label: 'Text', showIf: (_i, p) => p?.type !== 'stats' },
+        ],
+      },
+    ];
+    const checklist = fromApi(extra, { type: 'checklist', items: ['a', 'b'] });
+    expect(checklist.items).toEqual([
+      { value: '', text: 'a' },
+      { value: '', text: 'b' },
+    ]);
+    expect(toApi(extra, checklist)).toEqual({ type: 'checklist', items: ['a', 'b'] });
+    const stats = fromApi(extra, { type: 'stats', items: [{ value: '24/7' }] });
+    expect(toApi(extra, stats)).toEqual({ type: 'stats', items: [{ value: '24/7' }] });
+  });
+});
+
+describe('server messages', () => {
+  it('zod words become plain words', () => {
+    expect(friendlyMessage('Too small: expected string to have >=1 characters')).toBe('Fill this in');
+    expect(friendlyMessage('Too big: expected string to have <=255 characters')).toBe(
+      'At most 255 characters',
+    );
+    expect(friendlyMessage('Invalid option: expected one of "chat"|"target"')).toBe('Pick one from the list');
+    expect(friendlyMessage('Use #anchor, /path or an https:// link')).toBe(
+      'Use #anchor, /path or an https:// link',
+    );
   });
 });

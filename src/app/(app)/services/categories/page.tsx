@@ -1,0 +1,406 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { LoadError } from '@/components/FormPage';
+import { TagsInput } from '@/components/TagsInput';
+import { Badge, Button, ConfirmButton, Field, inputClass, Modal, Spinner } from '@/components/ui';
+import { toast } from '@/components/ui/toast';
+import { api } from '@/lib/api';
+import { showApiError } from '@/lib/formErrors';
+import { slugify } from '@/schemas/common';
+import {
+  ACCENT_LABEL,
+  CATEGORY_ACCENTS,
+  CATEGORY_VISUALS,
+  categoryForm,
+  SERVICE_ICONS,
+  SERVICE_STATUSES,
+  type CategoryForm,
+} from '@/schemas/service';
+import { CATEGORIES_KEY, STATUS_LABEL, useCategories, type Category, type CategoryRow } from '../types';
+
+const box = 'rounded-3xl border border-line bg-surface shadow-sm';
+const empty: CategoryForm = {
+  name: '',
+  slug: '',
+  tagline: '',
+  description: '',
+  cardDescription: '',
+  tags: [],
+  icon: '' as CategoryForm['icon'],
+  accent: '' as CategoryForm['accent'],
+  visual: '' as CategoryForm['visual'],
+  status: 'draft',
+};
+
+export default function CategoriesPage() {
+  const qc = useQueryClient();
+  const list = useCategories();
+  // undefined = closed, null = new, id = edit
+  const [editing, setEditing] = useState<string | null | undefined>(undefined);
+
+  const reorder = useMutation({
+    mutationFn: (ids: string[]) => api.put('/service-categories/reorder', { ids }),
+    onMutate: async (ids) => {
+      // move the rows at once; the server answer confirms it
+      await qc.cancelQueries({ queryKey: CATEGORIES_KEY });
+      const before = qc.getQueryData<CategoryRow[]>(CATEGORIES_KEY);
+      if (before)
+        qc.setQueryData(
+          CATEGORIES_KEY,
+          ids.map((id) => before.find((c) => c.id === id)!),
+        );
+      return { before };
+    },
+    onError: (err, _ids, ctx) => {
+      if (ctx?.before) qc.setQueryData(CATEGORIES_KEY, ctx.before);
+      showApiError(err);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: CATEGORIES_KEY }),
+  });
+  const move = (i: number, to: number) => {
+    const ids = (list.data ?? []).map((c) => c.id);
+    const [id] = ids.splice(i, 1);
+    ids.splice(to, 0, id!);
+    reorder.mutate(ids);
+  };
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <Link
+            href="/services"
+            className="inline-flex text-sm font-medium text-ink-soft transition-colors hover:text-accent"
+          >
+            ← All services
+          </Link>
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Main services</h1>
+          <p className="text-ink-soft">
+            The big blocks on the home page and /services (01/06 …). Each holds its service cards. A website
+            shows a block when it shows one of its services.
+          </p>
+        </div>
+        <Button variant="primary" onClick={() => setEditing(null)}>
+          <span aria-hidden className="text-lg leading-none">
+            +
+          </span>
+          New main service
+        </Button>
+      </header>
+
+      {list.isPending ? (
+        <div className="flex justify-center py-20">
+          <Spinner />
+        </div>
+      ) : list.isError ? (
+        <LoadError
+          error={list.error}
+          noun="main services"
+          backHref="/services"
+          backLabel="All services"
+          retrying={list.isFetching}
+          onRetry={() => list.refetch()}
+        />
+      ) : (
+        <ol className="space-y-3">
+          {list.data.map((c, i) => (
+            <li key={c.id} className={`${box} flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5`}>
+              <span className="w-12 shrink-0 font-mono text-sm text-ink-faint tabular-nums">
+                {String(i + 1).padStart(2, '0')}/{String(list.data.length).padStart(2, '0')}
+              </span>
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold text-ink">{c.name}</span>
+                  <Badge tone={c.status === 'published' ? 'green' : 'gray'}>{STATUS_LABEL[c.status]}</Badge>
+                </p>
+                <p className="text-sm text-ink-soft">{c.tagline}</p>
+                <p className="text-xs text-ink-faint">
+                  <span className="font-mono">/services#{c.slug}</span> ·{' '}
+                  <Link
+                    href={`/services?categoryId=${c.id}`}
+                    className="font-medium text-accent hover:underline"
+                  >
+                    {c.serviceCount} {c.serviceCount === 1 ? 'service' : 'services'}
+                  </Link>
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                <Button
+                  variant="subtle"
+                  className="size-10 px-0"
+                  aria-label={`Move ${c.name} up`}
+                  title="Move up"
+                  disabled={i === 0 || reorder.isPending}
+                  onClick={() => move(i, i - 1)}
+                >
+                  ↑
+                </Button>
+                <Button
+                  variant="subtle"
+                  className="size-10 px-0"
+                  aria-label={`Move ${c.name} down`}
+                  title="Move down"
+                  disabled={i === list.data.length - 1 || reorder.isPending}
+                  onClick={() => move(i, i + 1)}
+                >
+                  ↓
+                </Button>
+                <Button onClick={() => setEditing(c.id)}>Edit</Button>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {editing !== undefined && (
+        <CategoryModal
+          id={editing}
+          serviceCount={list.data?.find((c) => c.id === editing)?.serviceCount ?? 0}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Add or edit one main service. Mounted only while open, so it starts clean each time. */
+function CategoryModal({
+  id,
+  serviceCount,
+  onClose,
+}: {
+  id: string | null;
+  serviceCount: number;
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  const one = useQuery({
+    queryKey: ['service-category', id],
+    queryFn: () => api.get<Category>(`/service-categories/${id}`),
+    enabled: !!id,
+  });
+  const form = useForm<CategoryForm>({
+    resolver: zodResolver(categoryForm),
+    defaultValues: empty,
+    values: one.data
+      ? {
+          name: one.data.name,
+          slug: one.data.slug,
+          tagline: one.data.tagline,
+          description: one.data.description,
+          cardDescription: one.data.cardDescription,
+          tags: one.data.tags,
+          icon: one.data.icon as CategoryForm['icon'],
+          accent: one.data.accent as CategoryForm['accent'],
+          visual: one.data.visual as CategoryForm['visual'],
+          status: one.data.status,
+        }
+      : undefined,
+  });
+  const { errors, isDirty } = form.formState;
+  const slug = useWatch({ control: form.control, name: 'slug' });
+
+  const done = (msg: string) => {
+    qc.invalidateQueries({ queryKey: CATEGORIES_KEY });
+    qc.invalidateQueries({ queryKey: ['list', '/services'] });
+    qc.removeQueries({ queryKey: ['service-category', id] });
+    toast({ tone: 'green', message: msg });
+    onClose();
+  };
+  const save = useMutation({
+    mutationFn: (v: CategoryForm) =>
+      id ? api.patch<Category>(`/service-categories/${id}`, v) : api.post<Category>('/service-categories', v),
+    onSuccess: (c) => done(id ? `${c.name} was saved` : `${c.name} was added at the end`),
+    onError: (err) => showApiError(err, form.setError, 'slug'),
+  });
+  const remove = useMutation({
+    mutationFn: () => api.del(`/service-categories/${id}`),
+    onSuccess: () => done(`${one.data?.name ?? 'The main service'} was deleted`),
+    onError: (err) => showApiError(err),
+  });
+
+  const name = form.register('name', {
+    onChange: (e) => {
+      if (!id && !form.getFieldState('slug').isDirty)
+        form.setValue('slug', slugify(e.target.value, 100), { shouldValidate: form.formState.isSubmitted });
+    },
+  });
+  const select = (
+    field: 'icon' | 'accent' | 'visual' | 'status',
+    label: string,
+    options: { value: string; label: string }[],
+  ) => (
+    <Field label={label} error={errors[field]?.message}>
+      {(fid, d) => (
+        <select
+          id={fid}
+          className={inputClass}
+          aria-invalid={!!errors[field]}
+          aria-describedby={d}
+          {...form.register(field)}
+        >
+          {field !== 'status' && (
+            <option value="" disabled>
+              Pick one
+            </option>
+          )}
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+  const text = (
+    field: 'tagline' | 'description' | 'cardDescription',
+    label: string,
+    hint: string,
+    rows?: number,
+  ) => (
+    <Field label={label} error={errors[field]?.message} hint={hint}>
+      {(fid, d) =>
+        rows ? (
+          <textarea
+            id={fid}
+            rows={rows}
+            className={`${inputClass} resize-y`}
+            aria-invalid={!!errors[field]}
+            aria-describedby={d}
+            {...form.register(field)}
+          />
+        ) : (
+          <input
+            id={fid}
+            autoComplete="off"
+            className={inputClass}
+            aria-invalid={!!errors[field]}
+            aria-describedby={d}
+            {...form.register(field)}
+          />
+        )
+      }
+    </Field>
+  );
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={id ? `Edit ${one.data?.name ?? 'main service'}` : 'New main service'}
+      wide
+    >
+      {id && one.isPending ? (
+        <div className="flex justify-center py-10">
+          <Spinner />
+        </div>
+      ) : (
+        <form noValidate onSubmit={form.handleSubmit((v) => save.mutate(v))} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name" error={errors.name?.message}>
+              {(fid, d) => (
+                <input
+                  id={fid}
+                  autoComplete="off"
+                  placeholder="AI Agents & Automation"
+                  className={inputClass}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={d}
+                  {...name}
+                />
+              )}
+            </Field>
+            <Field
+              label="Short name (slug)"
+              error={errors.slug?.message}
+              hint={`Anchor: /services#${slug || '…'}`}
+            >
+              {(fid, d) => (
+                <input
+                  id={fid}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="ai-agents"
+                  className={`${inputClass} font-mono`}
+                  aria-invalid={!!errors.slug}
+                  aria-describedby={d}
+                  {...form.register('slug')}
+                />
+              )}
+            </Field>
+          </div>
+          {text('tagline', 'Tagline', 'The colored line in its block on /services.')}
+          {text('description', 'Text on /services', 'Beside its service cards.', 3)}
+          {text('cardDescription', 'Text on the home card', 'Usually a bit longer.', 3)}
+          <Field
+            label="Chips on the home card (optional)"
+            error={errors.tags?.message ?? errors.tags?.[0]?.message}
+            hint="Type, then press Enter. At most 8."
+          >
+            {(fid, d) => (
+              <Controller
+                control={form.control}
+                name="tags"
+                render={({ field }) => (
+                  <TagsInput id={fid} value={field.value} onChange={field.onChange} max={8} describedBy={d} />
+                )}
+              />
+            )}
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {select(
+              'icon',
+              'Icon',
+              SERVICE_ICONS.map((v) => ({ value: v, label: v })),
+            )}
+            {select(
+              'accent',
+              'Color',
+              CATEGORY_ACCENTS.map((v) => ({ value: v, label: ACCENT_LABEL[v] })),
+            )}
+            {select(
+              'visual',
+              'Picture',
+              CATEGORY_VISUALS.map((v) => ({ value: v, label: v })),
+            )}
+            {select(
+              'status',
+              'On the websites',
+              SERVICE_STATUSES.map((v) => ({ value: v, label: STATUS_LABEL[v] })),
+            )}
+          </div>
+          <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+            {id && one.data ? (
+              serviceCount > 0 ? (
+                <p className="text-xs text-ink-faint">
+                  To delete it, first move or delete its {serviceCount} services.
+                </p>
+              ) : (
+                <ConfirmButton
+                  label="Delete"
+                  message={`Delete ${one.data.name}? This cannot be undone.`}
+                  loading={remove.isPending}
+                  onConfirm={() => remove.mutate()}
+                />
+              )
+            ) : (
+              <span />
+            )}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <Button onClick={onClose}>Cancel</Button>
+              <Button type="submit" variant="primary" loading={save.isPending} disabled={!!id && !isDirty}>
+                {id ? 'Save changes' : 'Add main service'}
+              </Button>
+            </div>
+          </div>
+        </form>
+      )}
+    </Modal>
+  );
+}

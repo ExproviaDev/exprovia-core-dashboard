@@ -13,7 +13,7 @@ import { api, ApiError } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
-import { revalidateForm, toPaths, type RevalidateForm } from '@/schemas/revalidation';
+import { KNOWN_TAGS, revalidateForm, toTags, type RevalidateForm } from '@/schemas/revalidation';
 
 type RevalResult = {
   siteId: string;
@@ -23,6 +23,7 @@ type RevalResult = {
   durationMs: number;
 };
 
+// paths: the cache tags that were sent (rows from before tags hold page paths)
 type RevalLog = RevalResult & { id: string; reason: string; paths: string[]; createdAt: string };
 
 const LOGS = '/revalidation/logs';
@@ -46,7 +47,7 @@ export default function RevalidationPage() {
 
   const form = useForm<RevalidateForm>({
     resolver: zodResolver(revalidateForm),
-    defaultValues: { siteId: sp.get('siteId') ?? '', paths: '' },
+    defaultValues: { siteId: sp.get('siteId') ?? '', tags: '' },
   });
   // Next keeps a visited page alive in the background: start clean when it is opened again
   useEffect(() => () => form.reset(), [form]);
@@ -60,7 +61,7 @@ export default function RevalidationPage() {
   }, [urlSite, form]);
 
   const run = useMutation({
-    mutationFn: (v: RevalidateForm) => api.post<RevalResult[]>(`/revalidation/${v.siteId}`, toPaths(v.paths)),
+    mutationFn: (v: RevalidateForm) => api.post<RevalResult[]>(`/revalidation/${v.siteId}`, toTags(v.tags)),
     onSuccess: (rows, v) => {
       setResults({ site: siteName(v.siteId), rows });
       qc.invalidateQueries({ queryKey: ['list', LOGS] });
@@ -72,9 +73,9 @@ export default function RevalidationPage() {
       );
     },
     onError: (err) => {
-      // a wrong line comes back as paths.3 → show it under the box
+      // a wrong line comes back as tags.3 → show it under the box
       if (err instanceof ApiError && err.code === 'VALIDATION_ERROR' && err.details.length) {
-        form.setError('paths', { message: err.details[0]!.message });
+        form.setError('tags', { message: err.details[0]!.message });
         return;
       }
       showApiError(err, form.setError);
@@ -136,20 +137,20 @@ export default function RevalidationPage() {
         </Field>
 
         <Field
-          label="Pages to refresh"
-          error={errors.paths?.message}
-          hint="One path per line, e.g. /services/cloud-architecture. Leave it empty to refresh the whole website."
+          label="What to refresh (cache tags)"
+          error={errors.tags?.message}
+          hint={`One tag per line. Leave it empty to refresh everything. Tags: ${KNOWN_TAGS.join(', ')}.`}
         >
           {(id, describedBy) => (
             <textarea
               id={id}
               rows={4}
               spellCheck={false}
-              placeholder={'/services\n/locations/cloud-architecture-new-york'}
+              placeholder={'service-pages\nservice-page:ai-chatbots'}
               aria-describedby={describedBy}
-              aria-invalid={!!errors.paths || undefined}
+              aria-invalid={!!errors.tags || undefined}
               className={`${inputClass} font-mono`}
-              {...form.register('paths')}
+              {...form.register('tags')}
             />
           )}
         </Field>
@@ -211,7 +212,7 @@ export default function RevalidationPage() {
             },
             {
               key: 'paths',
-              label: 'Pages',
+              label: 'Refreshed',
               render: (l) => (
                 <span
                   className="line-clamp-2 max-w-xs font-mono text-xs break-all text-ink-soft"
