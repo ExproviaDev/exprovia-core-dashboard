@@ -50,6 +50,12 @@ export const NAV: { href: string; label: string; roles: Role[]; icon: string }[]
     icon: 'M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18',
   },
   {
+    href: '/revalidation',
+    label: 'Revalidation',
+    roles: [],
+    icon: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+  },
+  {
     href: '/users',
     label: 'Users',
     roles: [],
