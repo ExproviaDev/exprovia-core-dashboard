@@ -11,7 +11,7 @@ export default function CaseStudiesPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Case studies</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Case studies</h1>
         <p className="text-ink-soft">
           Stories of work done for clients, with the results. Click one to change it.
         </p>
@@ -27,7 +27,7 @@ export default function CaseStudiesPage() {
         toolbar={
           <Link
             href="/case-studies/new"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary shadow-lg shadow-primary-strong/40 transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary shadow-md shadow-primary-strong/30 transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
           >
             <span aria-hidden className="text-lg leading-none">
               +

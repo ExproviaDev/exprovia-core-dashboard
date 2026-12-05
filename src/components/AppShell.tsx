@@ -69,11 +69,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           role="alert"
           className="w-full max-w-md space-y-4 rounded-3xl border border-line bg-surface p-8 text-center shadow-xl"
         >
-          <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-danger-soft text-danger">
+          <span className="mx-auto flex size-12 items-center justify-center rounded-xl bg-danger-soft text-danger">
             <Icon d="M12 8v5m0 3h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
           </span>
           <div className="space-y-1">
-            <h1 className="text-lg font-semibold text-ink">Can&apos;t reach the server</h1>
+            <h1 className="text-lg font-bold text-ink">Can&apos;t reach the server</h1>
             <p className="text-sm text-ink-soft">{me.error.message}</p>
           </div>
           <Button variant="primary" loading={me.isFetching} onClick={() => me.refetch()}>
@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((o) => !o)}
-            className="rounded-full p-2 text-ink transition hover:bg-ink/5 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+            className="rounded-lg p-2 text-ink transition hover:bg-ink/5 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
           >
             <Icon d={menuOpen ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'} size="size-6" />
           </button>
@@ -164,7 +164,7 @@ function UserBadge({ me }: { me: Me }) {
     .join('');
   return (
     <div className="flex items-center gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-on-primary">
         {initials || '?'}
       </span>
       <div className="min-w-0">
@@ -195,7 +195,7 @@ function NavLink({
       href={href}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ${
+      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.9375rem] font-semibold transition focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ${
         active ? 'bg-accent-soft text-accent' : 'text-ink-soft hover:bg-ink/5 hover:text-ink'
       }`}
     >

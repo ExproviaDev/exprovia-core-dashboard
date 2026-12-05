@@ -45,14 +45,14 @@ export function TagsInput({
           <span
             key={tag}
             title={errors[i]}
-            className={`inline-flex max-w-full items-center gap-1 rounded-full py-1 pr-1 pl-3 text-xs font-medium ${errors[i] ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-accent'}`}
+            className={`inline-flex max-w-full items-center gap-1 rounded-md py-1 pr-1 pl-3 text-xs font-medium ${errors[i] ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-accent'}`}
           >
             <span className="break-all">{tag}</span>
             <button
               type="button"
               aria-label={`Remove ${tag}`}
               onClick={() => onChange(value.filter((_, j) => j !== i))}
-              className="rounded-full p-0.5 transition-colors hover:bg-ink/10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+              className="rounded p-0.5 transition-colors hover:bg-ink/10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
             >
               <svg
                 viewBox="0 0 24 24"

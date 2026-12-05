@@ -42,7 +42,7 @@ export default function LeadsPage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Leads</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Leads</h1>
           <p className="text-ink-soft">Everyone who filled in a contact form on any website, newest first.</p>
         </div>
         <Button onClick={exportCsv} loading={exporting} disabled={!f.success}>
@@ -50,7 +50,7 @@ export default function LeadsPage() {
         </Button>
       </header>
 
-      <div className="grid grid-cols-1 gap-3 rounded-3xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 rounded-3xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <label className="space-y-1">
           <span className={label}>Website</span>
           <select
@@ -154,7 +154,9 @@ export default function LeadsPage() {
             render: (l) => (
               <span className="block min-w-0">
                 <span className="block font-medium break-words text-ink">{l.fullName}</span>
-                <span className="block text-xs break-all text-ink-soft">{l.email}</span>
+                <span className="block max-w-64 truncate text-xs text-ink-soft" title={l.email}>
+                  {l.email}
+                </span>
               </span>
             ),
           },

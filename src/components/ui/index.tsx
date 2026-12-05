@@ -19,7 +19,7 @@ const focusRing =
 
 // Hover only changes the background color: no lift, the shadow stays the same
 const variants = {
-  primary: 'bg-primary text-on-primary shadow-lg shadow-primary-strong/40 hover:bg-primary-hover',
+  primary: 'bg-primary text-on-primary shadow-md shadow-primary-strong/30 hover:bg-primary-hover',
   default: 'border border-ink/15 bg-surface/80 text-ink shadow-sm hover:bg-canvas',
   danger: 'bg-danger text-white shadow-sm hover:bg-danger-hover',
   subtle: 'text-ink-soft hover:bg-ink/5 hover:text-ink',
@@ -38,7 +38,7 @@ export function Button({
       type="button"
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-60 ${focusRing} ${variants[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-60 ${focusRing} ${variants[variant]} ${className}`}
       {...rest}
     >
       {loading && <Spinner small />}
@@ -48,7 +48,7 @@ export function Button({
 }
 
 export const inputClass =
-  'block w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm transition placeholder:text-ink-faint hover:border-ink/25 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none disabled:bg-canvas aria-invalid:border-danger aria-invalid:focus:ring-danger/15';
+  'block min-h-11 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink shadow-xs transition placeholder:text-ink-faint hover:border-ink/25 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none disabled:bg-canvas aria-invalid:border-danger aria-invalid:focus:ring-danger/15';
 
 /** Label + input + red error text. The input inside gets the id via render prop. */
 export function Field({
@@ -66,7 +66,7 @@ export function Field({
   const msgId = `${id}-msg`;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-ink">
+      <label htmlFor={id} className="block text-sm font-semibold text-ink">
         {label}
       </label>
       {children(id, error || hint ? msgId : undefined)}
@@ -112,7 +112,7 @@ export function Badge({
   };
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${tones[tone]}`}
+      className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${tones[tone]}`}
     >
       {children}
     </span>
@@ -166,13 +166,13 @@ export function Modal({
       {open && (
         <div className="space-y-4 p-6">
           <div className="flex items-start justify-between gap-4">
-            <h2 className="text-lg font-semibold">{title}</h2>
+            <h2 className="text-xl font-bold">{title}</h2>
             {dismissable && (
               <button
                 type="button"
                 aria-label="Close"
                 onClick={onClose}
-                className={`rounded-full p-1.5 text-ink-faint transition hover:bg-canvas hover:text-ink ${focusRing}`}
+                className={`rounded-lg p-1.5 text-ink-faint transition hover:bg-canvas hover:text-ink ${focusRing}`}
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -238,7 +238,7 @@ export function Switch({ label, ...rest }: InputHTMLAttributes<HTMLInputElement>
   return (
     <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-ink">
       <input type="checkbox" className="peer sr-only" {...rest} />
-      <span className="relative h-6 w-11 rounded-full bg-ink/15 transition peer-checked:bg-success peer-focus-visible:ring-2 peer-focus-visible:ring-accent after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-surface after:shadow after:transition peer-checked:after:translate-x-5" />
+      <span className="relative h-6 w-11 rounded-lg bg-ink/15 transition peer-checked:bg-success peer-focus-visible:ring-2 peer-focus-visible:ring-accent after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-md after:bg-surface after:shadow after:transition peer-checked:after:translate-x-5" />
       {label}
     </label>
   );

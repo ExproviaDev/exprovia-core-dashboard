@@ -16,7 +16,7 @@ export default function UsersPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Users</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Users</h1>
         <p className="text-ink-soft">
           People who can sign in to this dashboard. Click a person to change their details.
         </p>
@@ -44,7 +44,7 @@ export default function UsersPage() {
             sortable: true,
             render: (u) => (
               <span className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-xs font-bold text-accent">
                   {initials(u.name)}
                 </span>
                 <span className="font-medium whitespace-nowrap">{u.name}</span>

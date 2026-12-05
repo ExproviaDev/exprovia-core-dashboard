@@ -86,7 +86,7 @@ export function LeadDrawer({ id, onClose }: { id: string; onClose: () => void })
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="rounded-full p-1.5 text-ink-faint transition hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+            className="rounded-lg p-1.5 text-ink-faint transition hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
           >
             <svg
               viewBox="0 0 24 24"

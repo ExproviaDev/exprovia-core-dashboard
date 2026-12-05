@@ -19,12 +19,12 @@ export function HtmlField({
 }: TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string; ref?: Ref<HTMLTextAreaElement> }) {
   const [tab, setTab] = useState<'edit' | 'preview'>('edit');
   const tabClass = (t: 'edit' | 'preview') =>
-    `rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ${
+    `rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ${
       tab === t ? 'bg-surface text-ink shadow-sm' : 'text-ink-soft hover:text-ink'
     }`;
   return (
     <div className="space-y-2">
-      <div role="tablist" aria-label="Content view" className="inline-flex gap-1 rounded-full bg-ink/5 p-1">
+      <div role="tablist" aria-label="Content view" className="inline-flex gap-1 rounded-xl bg-ink/5 p-1">
         <button
           type="button"
           role="tab"

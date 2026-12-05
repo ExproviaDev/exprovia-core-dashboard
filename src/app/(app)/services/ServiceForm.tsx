@@ -120,7 +120,7 @@ export function ServiceForm({ id }: { id?: string }) {
           >
             ← All services
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             {id ? service.data?.title : 'Add a new service'}
           </h1>
           {service.data && (

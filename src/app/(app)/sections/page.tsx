@@ -55,7 +55,7 @@ export default function SectionsPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Sections</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Sections</h1>
         <p className="text-ink-soft">
           Parts of a website that are not pages: the home page blocks and the header menu.
         </p>

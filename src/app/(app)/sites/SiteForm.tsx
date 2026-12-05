@@ -160,7 +160,7 @@ export function SiteForm({ id }: { id?: string }) {
           ← All websites
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             {id ? site.data?.name : 'Add a new website'}
           </h1>
           {site.data &&
@@ -174,7 +174,7 @@ export function SiteForm({ id }: { id?: string }) {
       </div>
 
       <form noValidate onSubmit={form.handleSubmit((v) => save.mutate(v))} className={card}>
-        <h2 className="font-semibold text-ink">Details</h2>
+        <h2 className="text-lg font-bold text-ink">Details</h2>
 
         <Field label="Website name" error={errors.name?.message}>
           {(fid, describedBy) => (
@@ -294,7 +294,7 @@ export function SiteForm({ id }: { id?: string }) {
       {site.data && (
         <section aria-labelledby="keys" className={card}>
           <div className="space-y-1">
-            <h2 id="keys" className="font-semibold text-ink">
+            <h2 id="keys" className="text-lg font-bold text-ink">
               Keys
             </h2>
             <p className="text-sm text-ink-soft">

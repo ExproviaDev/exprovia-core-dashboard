@@ -15,7 +15,7 @@ export function FormCard({ title, text, children }: { title: string; text?: stri
   return (
     <section className={`${box} space-y-5 p-5 sm:p-6`}>
       <div className="space-y-1">
-        <h2 className="font-semibold text-ink">{title}</h2>
+        <h2 className="text-lg font-bold text-ink">{title}</h2>
         {text && <p className="text-sm text-ink-soft">{text}</p>}
       </div>
       {children}
@@ -139,7 +139,7 @@ export function DeleteCard({
   return (
     <section className="flex flex-col gap-3 rounded-3xl border border-danger/30 bg-danger-soft/40 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div className="space-y-1">
-        <h2 className="font-semibold text-ink">{title}</h2>
+        <h2 className="text-lg font-bold text-ink">{title}</h2>
         <p className="text-sm text-ink-soft">{text}</p>
       </div>
       <ConfirmButton label={label} message={confirm} loading={deleting} onConfirm={onDelete} />

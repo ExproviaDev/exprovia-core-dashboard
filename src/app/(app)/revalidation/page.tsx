@@ -86,7 +86,7 @@ export default function RevalidationPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Revalidation</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Revalidation</h1>
         <p className="text-ink-soft">
           Tell a website to load fresh content now. It happens by itself after every change; use this when a
           page still shows old content.
@@ -182,7 +182,7 @@ export default function RevalidationPage() {
 
       <section className="space-y-3">
         <div>
-          <h2 className="text-lg font-semibold text-ink">History</h2>
+          <h2 className="text-lg font-bold text-ink">History</h2>
           <p className="text-sm text-ink-soft">
             Every refresh call, newest first{picked ? ` — only ${picked.name}` : ', for all websites'}.
           </p>

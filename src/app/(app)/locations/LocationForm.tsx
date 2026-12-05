@@ -139,7 +139,7 @@ export function LocationForm({ id, serviceId }: { id?: string; serviceId?: strin
           >
             ← All city pages
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             {id ? location.data?.localizedTitle : 'Add a city page'}
           </h1>
           {location.data && (

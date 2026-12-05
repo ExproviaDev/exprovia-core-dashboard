@@ -53,7 +53,7 @@ export function Toaster() {
             className="relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-2xl border border-line bg-surface p-4 pl-5 text-sm shadow-xl shadow-ink/10"
           >
             <span className={`absolute inset-y-0 left-0 w-1.5 ${tone.bar}`} />
-            <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${tone.icon}`}>
+            <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${tone.icon}`}>
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -74,7 +74,7 @@ export function Toaster() {
               type="button"
               aria-label="Close"
               onClick={() => dismissToast(t.id)}
-              className="rounded-full p-1 text-ink-faint transition hover:bg-canvas hover:text-ink"
+              className="rounded-lg p-1 text-ink-faint transition hover:bg-canvas hover:text-ink"
             >
               <svg
                 viewBox="0 0 24 24"

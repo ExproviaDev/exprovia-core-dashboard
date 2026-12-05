@@ -59,7 +59,7 @@ export default function HomePage() {
     <div className="space-y-10">
       <section className="space-y-3">
         <Badge tone="blue">{ROLE_LABEL[me.role]}</Badge>
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {greeting()}, {firstName} <span aria-hidden>👋</span>
         </h1>
         <p className="max-w-xl text-ink-soft">
@@ -94,7 +94,7 @@ function AreaCard({ area: a }: { area: (typeof AREAS)[number] }) {
         </span>
         {a.href ? <Badge tone="green">Open →</Badge> : <Badge>Coming soon</Badge>}
       </div>
-      <h3 className="font-semibold text-ink">{a.title}</h3>
+      <h3 className="text-lg font-bold text-ink">{a.title}</h3>
       <p className="mt-1 text-sm text-ink-soft">{a.text}</p>
     </>
   );

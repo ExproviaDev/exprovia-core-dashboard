@@ -88,7 +88,7 @@ export default function MappingsPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Mappings</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Mappings</h1>
         <p className="text-ink-soft">
           Choose which services, city pages and case studies each website shows, and in what order.
         </p>

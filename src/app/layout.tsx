@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import { Outfit } from 'next/font/google';
+import { Nunito_Sans } from 'next/font/google';
 import { Providers } from './providers';
 import './globals.css';
 
-// Same font as the Exprovia website. Used through --font-sans in globals.css.
-const outfit = Outfit({
-  variable: '--font-outfit',
+// A soft, very readable font for a dashboard full of forms and tables.
+// Used through --font-sans in globals.css.
+const nunito = Nunito_Sans({
+  variable: '--font-nunito',
   subsets: ['latin'],
 });
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={outfit.variable}>
+    <html lang="en" className={nunito.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

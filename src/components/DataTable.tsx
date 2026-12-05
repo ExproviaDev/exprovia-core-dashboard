@@ -162,7 +162,7 @@ export function DataTable<T extends { id: string }>({
                   <tr key={i} aria-hidden>
                     {columns.map((c) => (
                       <td key={c.key} className={`px-4 py-4 ${c.className ?? ''}`}>
-                        <span className="block h-3 w-3/4 animate-pulse rounded-full bg-ink/10" />
+                        <span className="block h-3 w-3/4 animate-pulse rounded-md bg-ink/10" />
                       </td>
                     ))}
                   </tr>

@@ -141,7 +141,7 @@ export function CaseStudyForm({ id }: { id?: string }) {
           >
             ← All case studies
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             {id ? caseStudy.data?.title : 'Add a case study'}
           </h1>
           {caseStudy.data && (
