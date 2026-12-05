@@ -165,8 +165,12 @@ export function ServiceEditor({ id }: { id: string }) {
         <nav aria-label="Parts of the service" className="hidden lg:block">
           <div className="sticky top-4 space-y-4 rounded-3xl border border-line bg-surface p-3 shadow-sm">
             {GROUPS.map((g) => (
-              <div key={g} className="space-y-1">
-                <p className="px-3 text-xs font-semibold tracking-wider text-ink-faint uppercase">{g}</p>
+              // a group heading, not a tab: dark and bold with a line above, so it does not read as a disabled button
+              <div key={g} className="space-y-1 border-t border-line pt-3 first:border-t-0 first:pt-0">
+                <p className="flex items-center gap-2 px-3 pb-1 text-xs font-bold tracking-wider text-ink uppercase">
+                  <span aria-hidden className="h-3.5 w-1 rounded-full bg-accent" />
+                  {g}
+                </p>
                 {TABS.filter((t) => t.group === g).map((t) => (
                   <button
                     key={t.key}
