@@ -31,6 +31,7 @@ const AREAS: { title: string; text: string; icon: string; tint: string; roles: R
     icon: 'M4 6h16v12H4zM4 7l8 6l8-6',
     tint: 'bg-warning-soft text-warning',
     roles: ['LEAD_MANAGER'],
+    href: '/leads',
   },
   {
     title: 'Team',

@@ -62,6 +62,12 @@ export const NAV: { href: string; label: string; roles: Role[]; icon: string }[]
     icon: 'M4 6h10M4 12h10M4 18h10M18 4v16M15 7l3-3l3 3M15 17l3 3l3-3',
   },
   {
+    href: '/leads',
+    label: 'Leads',
+    roles: ['LEAD_MANAGER'],
+    icon: 'M4 6h16v12H4zM4 7l8 6l8-6',
+  },
+  {
     href: '/users',
     label: 'Users',
     roles: [],
