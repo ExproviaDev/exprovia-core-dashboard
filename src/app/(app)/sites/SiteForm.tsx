@@ -33,7 +33,9 @@ const toForm = (s: Site): Values => ({
   isActive: s.isActive,
 });
 
-const card = 'space-y-5 rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-6';
+const card = 'space-y-6 rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-8';
+// Two fields side by side on wider screens, one under the other on phones
+const row = 'grid gap-6 md:grid-cols-2 md:items-start';
 
 export function SiteForm({ id }: { id?: string }) {
   const router = useRouter();
@@ -151,7 +153,7 @@ export function SiteForm({ id }: { id?: string }) {
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div className="space-y-2">
         <Link
           href="/sites"
@@ -176,85 +178,89 @@ export function SiteForm({ id }: { id?: string }) {
       <form noValidate onSubmit={form.handleSubmit((v) => save.mutate(v))} className={card}>
         <h2 className="text-lg font-bold text-ink">Details</h2>
 
-        <Field label="Website name" error={errors.name?.message}>
-          {(fid, describedBy) => (
-            <input
-              id={fid}
-              placeholder="e.g. Exprovia Cloud"
-              autoComplete="off"
-              className={inputClass}
-              aria-invalid={!!errors.name}
-              aria-describedby={describedBy}
-              {...name}
-            />
-          )}
-        </Field>
+        <div className={row}>
+          <Field label="Website name" error={errors.name?.message}>
+            {(fid, describedBy) => (
+              <input
+                id={fid}
+                placeholder="e.g. Exprovia Cloud"
+                autoComplete="off"
+                className={inputClass}
+                aria-invalid={!!errors.name}
+                aria-describedby={describedBy}
+                {...name}
+              />
+            )}
+          </Field>
 
-        <Field
-          label="Short name (slug)"
-          error={errors.slug?.message}
-          hint="Used inside links and code. Lowercase letters, numbers and hyphens, e.g. exprovia-cloud."
-        >
-          {(fid, describedBy) => (
-            <input
-              id={fid}
-              placeholder="exprovia-cloud"
-              autoComplete="off"
-              spellCheck={false}
-              className={`${inputClass} font-mono`}
-              aria-invalid={!!errors.slug}
-              aria-describedby={describedBy}
-              {...form.register('slug')}
-            />
-          )}
-        </Field>
+          <Field
+            label="Short name (slug)"
+            error={errors.slug?.message}
+            hint="Used inside links and code. Lowercase letters, numbers and hyphens, e.g. exprovia-cloud."
+          >
+            {(fid, describedBy) => (
+              <input
+                id={fid}
+                placeholder="exprovia-cloud"
+                autoComplete="off"
+                spellCheck={false}
+                className={`${inputClass} font-mono`}
+                aria-invalid={!!errors.slug}
+                aria-describedby={describedBy}
+                {...form.register('slug')}
+              />
+            )}
+          </Field>
+        </div>
 
-        <Field
-          label="Website addresses"
-          error={errors.allowedOrigins?.message ?? errors.allowedOrigins?.root?.message}
-          hint="Only these addresses may use the key. Type https://example.com and press Enter. Add the www one too if you use it."
-        >
-          {(fid, describedBy) => (
-            <Controller
-              control={form.control}
-              name="allowedOrigins"
-              render={({ field }) => (
-                <TagsInput
-                  id={fid}
-                  describedBy={describedBy}
-                  value={field.value}
-                  onChange={field.onChange}
-                  max={20}
-                  placeholder="https://example.com"
-                  invalid={!!(errors.allowedOrigins?.message ?? errors.allowedOrigins?.root)}
-                  // a bad address has its error at allowedOrigins.N
-                  errors={field.value.map((_, i) => errors.allowedOrigins?.[i]?.message)}
-                />
-              )}
-            />
-          )}
-        </Field>
+        <div className={row}>
+          <Field
+            label="Website addresses"
+            error={errors.allowedOrigins?.message ?? errors.allowedOrigins?.root?.message}
+            hint="Only these addresses may use the key. Type https://example.com and press Enter. Add the www one too if you use it."
+          >
+            {(fid, describedBy) => (
+              <Controller
+                control={form.control}
+                name="allowedOrigins"
+                render={({ field }) => (
+                  <TagsInput
+                    id={fid}
+                    describedBy={describedBy}
+                    value={field.value}
+                    onChange={field.onChange}
+                    max={20}
+                    placeholder="https://example.com"
+                    invalid={!!(errors.allowedOrigins?.message ?? errors.allowedOrigins?.root)}
+                    // a bad address has its error at allowedOrigins.N
+                    errors={field.value.map((_, i) => errors.allowedOrigins?.[i]?.message)}
+                  />
+                )}
+              />
+            )}
+          </Field>
 
-        <Field
-          label="Refresh link (optional)"
-          error={errors.revalidationUrl?.message}
-          hint="When content changes here, we call this link so the website shows it right away."
-        >
-          {(fid, describedBy) => (
-            <input
-              id={fid}
-              type="url"
-              inputMode="url"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="https://example.com/api/revalidate"
-              className={inputClass}
-              aria-invalid={!!errors.revalidationUrl}
-              aria-describedby={describedBy}
-              {...form.register('revalidationUrl')}
-            />
-          )}
-        </Field>
+          <Field
+            label="Refresh link (optional)"
+            error={errors.revalidationUrl?.message}
+            hint="When content changes here, we call this link so the website shows it right away."
+          >
+            {(fid, describedBy) => (
+              <input
+                id={fid}
+                type="url"
+                inputMode="url"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="https://example.com/api/revalidate"
+                className={inputClass}
+                aria-invalid={!!errors.revalidationUrl}
+                aria-describedby={describedBy}
+                {...form.register('revalidationUrl')}
+              />
+            )}
+          </Field>
+        </div>
 
         <Field
           label="AI assistant instructions (optional)"
@@ -264,7 +270,7 @@ export function SiteForm({ id }: { id?: string }) {
           {(fid, describedBy) => (
             <textarea
               id={fid}
-              rows={4}
+              rows={5}
               className={`${inputClass} resize-y`}
               aria-invalid={!!errors.aiSystemPrompt}
               aria-describedby={describedBy}
@@ -273,7 +279,7 @@ export function SiteForm({ id }: { id?: string }) {
           )}
         </Field>
 
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-line p-3">
+        <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-canvas/40 p-4">
           <div>
             <p className="text-sm font-semibold text-ink">Website is live</p>
             <p className="text-xs text-ink-soft">
