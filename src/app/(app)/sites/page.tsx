@@ -26,7 +26,7 @@ export default function SitesPage() {
         </div>
         <Link
           href="/sites/new"
-          className="inline-flex items-center justify-center gap-2 self-start min-h-11 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary shadow-md shadow-primary-strong/30 transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 self-start min-h-11 shrink-0 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold whitespace-nowrap text-on-primary shadow-md shadow-primary-strong/30 transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none sm:self-auto"
         >
           <span aria-hidden className="text-lg leading-none">
             +

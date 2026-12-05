@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="relative isolate min-h-dvh overflow-x-clip md:flex">
+    <div className="relative isolate min-h-dvh overflow-clip md:flex">
       <BrandBackdrop />
 
       {/* Phone / small screen: top bar + drop-down menu */}
