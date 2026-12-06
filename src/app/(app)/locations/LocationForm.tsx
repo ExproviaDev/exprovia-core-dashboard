@@ -127,11 +127,7 @@ export function LocationForm({ id, serviceId }: { id?: string; serviceId?: strin
 
   return (
     <FormProvider {...form}>
-      <form
-        noValidate
-        onSubmit={form.handleSubmit((v) => save.mutate(v))}
-        className="mx-auto max-w-3xl space-y-6"
-      >
+      <form noValidate onSubmit={form.handleSubmit((v) => save.mutate(v))} className="space-y-6">
         <div className="space-y-2">
           <Link
             href="/locations"
