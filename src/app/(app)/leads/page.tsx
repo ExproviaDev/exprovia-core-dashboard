@@ -10,6 +10,7 @@ import { fmtDate } from '@/lib/format';
 import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { LEAD_STATUS, leadFilters, SYNC_STATUS, toLeadQuery } from '@/schemas/lead';
+import { ExportMenu, type ExportType } from './ExportMenu';
 import { LeadDrawer } from './LeadDrawer';
 import { SendEmailModal, type Audience } from './SendEmailModal';
 import {
@@ -27,7 +28,7 @@ const label = 'block text-xs font-medium text-ink-soft';
 
 export default function LeadsPage() {
   const { sp, update } = useUrlState();
-  const [exporting, setExporting] = useState<'csv' | 'xlsx' | null>(null);
+  const [exporting, setExporting] = useState(false);
   // picked rows stay picked across pages; a new filter starts again
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [sendOpen, setSendOpen] = useState(false);
@@ -47,15 +48,15 @@ export default function LeadsPage() {
   // the filters on the page, as the API wants them
   const query = () => (f.success ? toLeadQuery({ ...f.data, q: sp.get('q') ?? undefined }) : {});
 
-  async function exportAs(type: 'csv' | 'xlsx') {
+  async function exportAs(type: ExportType) {
     if (!f.success) return;
-    setExporting(type);
+    setExporting(true);
     try {
       await downloadLeads(query(), type);
     } catch (err) {
       showApiError(err);
     } finally {
-      setExporting(null);
+      setExporting(false);
     }
   }
 
@@ -68,14 +69,7 @@ export default function LeadsPage() {
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Leads</h1>
           <p className="text-ink-soft">Everyone who filled in a contact form on any website, newest first.</p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button onClick={() => exportAs('xlsx')} loading={exporting === 'xlsx'} disabled={!f.success}>
-            Export Excel
-          </Button>
-          <Button onClick={() => exportAs('csv')} loading={exporting === 'csv'} disabled={!f.success}>
-            Export CSV
-          </Button>
-        </div>
+        <ExportMenu onPick={exportAs} loading={exporting} disabled={!f.success} />
       </header>
 
       <div className="grid grid-cols-1 gap-3 rounded-3xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
