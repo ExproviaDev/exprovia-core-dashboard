@@ -412,7 +412,7 @@ function CategoryModal({
             <Field
               label="Color"
               error={errors.color?.message}
-              hint="For the card and its chips. Pick one, or type a code like #5B3DF5."
+              hint="For the card and its chips. Pick one, or type a code."
             >
               {(fid, d) => (
                 <Controller
@@ -446,25 +446,25 @@ function CategoryModal({
                 />
               )}
             </Field>
+            <Field
+              label="Picture link"
+              error={errors.imageUrl?.message}
+              hint="For the home card and /services. A full https:// link."
+            >
+              {(fid, d) => (
+                <input
+                  id={fid}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="https://cdn.example.com/ai-agents.png"
+                  className={`${inputClass} font-mono`}
+                  aria-invalid={!!errors.imageUrl}
+                  aria-describedby={d}
+                  {...form.register('imageUrl')}
+                />
+              )}
+            </Field>
           </div>
-          <Field
-            label="Picture link"
-            error={errors.imageUrl?.message}
-            hint="The picture on the home card and the /services block. A full https:// link."
-          >
-            {(fid, d) => (
-              <input
-                id={fid}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="https://cdn.example.com/ai-agents.png"
-                className={`${inputClass} font-mono`}
-                aria-invalid={!!errors.imageUrl}
-                aria-describedby={d}
-                {...form.register('imageUrl')}
-              />
-            )}
-          </Field>
           <PicturePreview url={imageUrl} />
           <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
             {id && one.data ? (
