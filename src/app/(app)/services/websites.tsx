@@ -16,6 +16,48 @@ export function useSiteOptions() {
 export const siteNames = (sites: SiteOption[] | undefined, ids: string[]) =>
   (sites ?? []).filter((s) => ids.includes(s.id)).map((s) => s.name);
 
+/** The two cards above the checkboxes: Every website, or Only the websites I tick */
+export function SiteModeChoice({
+  all,
+  onChange,
+  everyText,
+  onlyText,
+}: {
+  all: boolean;
+  onChange: (all: boolean) => void;
+  everyText: string;
+  onlyText: string;
+}) {
+  const name = useId();
+  return (
+    <div role="radiogroup" aria-label="Which websites" className="grid gap-2 sm:grid-cols-2">
+      {[
+        { v: true, label: 'Every website', text: everyText },
+        { v: false, label: 'Only the websites I tick', text: onlyText },
+      ].map((o) => (
+        <label
+          key={String(o.v)}
+          className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border p-3 transition-colors ${
+            all === o.v ? 'border-accent bg-accent-soft/50' : 'border-line hover:bg-canvas'
+          }`}
+        >
+          <input
+            type="radio"
+            name={name}
+            className="mt-0.5 size-4 shrink-0 accent-accent"
+            checked={all === o.v}
+            onChange={() => onChange(o.v)}
+          />
+          <span className="space-y-0.5">
+            <span className="block font-semibold text-ink">{o.label}</span>
+            <span className="block text-xs text-ink-faint">{o.text}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
 /** One checkbox per website. `warn` puts a short note beside a website (for example why it stays hidden). */
 export function SiteChecks({
   sites,

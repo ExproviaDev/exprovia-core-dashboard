@@ -20,7 +20,7 @@ import {
   type CategoryForm,
 } from '@/schemas/service';
 import { CATEGORIES_KEY, STATUS_LABEL, useCategories, type Category, type CategoryRow } from '../types';
-import { SiteChecks, siteNames, useSiteOptions } from '../websites';
+import { SiteChecks, SiteModeChoice, siteNames, useSiteOptions } from '../websites';
 
 const box = 'rounded-3xl border border-line bg-surface shadow-sm';
 const empty: CategoryForm = {
@@ -499,37 +499,12 @@ function CategoryModal({
               control={form.control}
               name="allSites"
               render={({ field }) => (
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {[
-                    { v: true, label: 'Every website', text: 'Shows wherever its services are shown.' },
-                    {
-                      v: false,
-                      label: 'Only the websites I tick',
-                      text: 'Other websites hide it and its services, and get 403 for them.',
-                    },
-                  ].map((o) => (
-                    <label
-                      key={String(o.v)}
-                      className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border p-3 transition-colors ${
-                        field.value === o.v
-                          ? 'border-accent bg-accent-soft/50'
-                          : 'border-line hover:bg-canvas'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="allSites"
-                        className="mt-0.5 size-4 shrink-0 accent-accent"
-                        checked={field.value === o.v}
-                        onChange={() => field.onChange(o.v)}
-                      />
-                      <span className="space-y-0.5">
-                        <span className="block font-semibold text-ink">{o.label}</span>
-                        <span className="block text-xs text-ink-faint">{o.text}</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
+                <SiteModeChoice
+                  all={field.value}
+                  onChange={field.onChange}
+                  everyText="Shows wherever its services are shown."
+                  onlyText="Other websites hide it and its services, and get 403 for them."
+                />
               )}
             />
             {!allSites &&

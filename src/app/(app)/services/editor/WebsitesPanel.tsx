@@ -7,7 +7,7 @@ import { Button, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
-import { SiteChecks, useSiteOptions } from '../websites';
+import { SiteChecks, SiteModeChoice, useSiteOptions } from '../websites';
 
 /** GET /admin/services/:id/sites */
 type ServiceSites = { siteIds: string[]; categorySiteIds: string[] };
@@ -33,6 +33,9 @@ export function WebsitesPanel({
   });
   // null = not touched yet, so the saved list shows
   const [picked, setPicked] = useState<string[] | null>(null);
+  // null = follow the list (every website ticked → Every website); true/false once a card is clicked
+  const [mode, setMode] = useState<boolean | null>(null);
+  const [error, setError] = useState<string>();
   const saved = current.data?.siteIds ?? [];
   const value = picked ?? saved;
   const dirty = picked !== null && !same(picked, saved);
@@ -45,6 +48,7 @@ export function WebsitesPanel({
       qc.invalidateQueries({ queryKey: ['mappings'] });
       await onSaved();
       setPicked(null);
+      setMode(null);
       toast({ tone: 'green', message: 'Websites were saved' });
     },
     onError: (err) => showApiError(err),
@@ -72,18 +76,33 @@ export function WebsitesPanel({
     );
 
   const limited = current.data.categorySiteIds;
+  const allIds = sites.data.map((s) => s.id);
+  const isAll = allIds.length > 0 && allIds.every((id) => value.includes(id));
+  const all = mode ?? isAll;
+  const choose = (every: boolean) => {
+    setMode(every);
+    setError(undefined);
+    // Only…: start from the current ticks, or from none when every website was ticked
+    setPicked(every ? allIds : isAll ? [] : value);
+  };
+  const undo = () => {
+    setPicked(null);
+    setMode(null);
+    setError(undefined);
+  };
   return (
     <form
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        save.mutate(value);
+        if (!all && value.length === 0) return setError('Tick at least one website, or pick Every website');
+        save.mutate(all ? allIds : value);
       }}
       className="space-y-6"
     >
       <FormCard
         title="Websites"
-        text="Tick the websites that show this service. Other websites do not list it, and get 403 when they ask for it."
+        text="Which websites show this service. Other websites do not list it, and get 403 when they ask for it."
       >
         {limited.length > 0 && (
           <p className="rounded-2xl border border-warning/40 bg-warning/5 p-3 text-sm text-ink-soft">
@@ -91,43 +110,39 @@ export function WebsitesPanel({
             when ticked here. Change that under Main services.
           </p>
         )}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Button
-            disabled={sites.data.length === 0 || value.length === sites.data.length}
-            onClick={() => setPicked(sites.data.map((s) => s.id))}
-          >
-            Every website
-          </Button>
-          <Button disabled={value.length === 0} onClick={() => setPicked([])}>
-            None
-          </Button>
-          <p className="text-xs text-ink-faint">
-            Ticks all {sites.data.length} websites at once. A website added later needs to be ticked here too.
-          </p>
-        </div>
-        <SiteChecks
-          sites={sites.data}
-          value={value}
-          onChange={setPicked}
-          legend="Websites that show this service"
-          warn={(s, checked) =>
-            checked && limited.length > 0 && !limited.includes(s.id)
-              ? 'Hidden here: its main service is not on this website'
-              : undefined
-          }
+        <SiteModeChoice
+          all={all}
+          onChange={choose}
+          everyText={`Shows on all ${allIds.length} websites. A website added later must be added here too.`}
+          onlyText="Other websites do not list it, and get 403 for it."
         />
-        {value.length === 0 && (
-          <p className="text-xs font-medium text-warning">
-            No website ticked: no website shows this service.
-          </p>
+        {!all && (
+          <SiteChecks
+            sites={sites.data}
+            value={value}
+            onChange={(ids) => {
+              setPicked(ids);
+              setError(undefined);
+            }}
+            legend="Websites that show this service"
+            error={error}
+            warn={(site, checked) =>
+              checked && limited.length > 0 && !limited.includes(site.id)
+                ? 'Hidden here: its main service is not on this website'
+                : undefined
+            }
+          />
         )}
+        <p className="text-xs text-ink-faint">
+          Its main service must be on a website too: it stays hidden on a website its main service is not on.
+        </p>
       </FormCard>
       <div className="sticky bottom-0 z-10 -mx-1 flex flex-col-reverse gap-2 rounded-2xl border border-line bg-surface/90 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         <p className="hidden text-sm text-ink-soft sm:block">
           {dirty ? 'You have unsaved changes in this tab.' : 'No changes in this tab.'}
         </p>
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          <Button disabled={!dirty || save.isPending} onClick={() => setPicked(null)}>
+          <Button disabled={(!dirty && mode === null) || save.isPending} onClick={undo}>
             Undo changes
           </Button>
           <Button type="submit" variant="primary" loading={save.isPending} disabled={!dirty}>
