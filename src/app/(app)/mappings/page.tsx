@@ -9,8 +9,7 @@ import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { AttachModal } from './AttachModal';
-import { siteNames } from '../services/websites';
-import { useCategories } from '../services/types';
+import { MainServicesPanel } from './MainServicesPanel';
 import { ENTITY_TYPES, isMainService, move, readType, TYPE_LABEL } from './order';
 
 type Mapping = {
@@ -39,22 +38,20 @@ export default function MappingsPage() {
   const site = sites.data?.find((s) => s.id === sp.get('siteId')) ?? sites.data?.[0];
   const siteId = site?.id;
   const type = readType(sp.get('entityType'));
+  // main services have their own list (MainServicesPanel)
   const main = isMainService(type);
-  // for main services: on which websites each one is kept
-  const categories = useCategories();
   const key = ['mappings', siteId, type];
 
   const mappings = useQuery({
     queryKey: key,
     queryFn: () =>
       api.list<Mapping>(`/mappings?siteId=${siteId}&entityType=${type}&limit=500`).then((r) => r.data),
-    enabled: !!siteId,
+    enabled: !!siteId && !main,
   });
   const rows = mappings.data ?? [];
 
   const refresh = (message = SAVED) => {
     qc.invalidateQueries({ queryKey: key });
-    if (main) qc.invalidateQueries({ queryKey: ['service-categories'] });
     toast({ tone: 'green', message });
   };
 
@@ -103,9 +100,8 @@ export default function MappingsPage() {
 
       {main && (
         <p className="rounded-2xl border border-warning/40 bg-warning/5 p-4 text-sm text-ink-soft">
-          A main service that is on no website here shows on <strong>every</strong> website. Once it is added
-          to one or more websites, only those show it and its services; the others get 403. Their order is set
-          under Main services.
+          Every main service is listed. Switch one off to hide it and its services on this website (it then
+          gets 403 here); the other websites keep it. Their order is set under Main services.
         </p>
       )}
 
@@ -146,9 +142,11 @@ export default function MappingsPage() {
             ))}
           </div>
         </div>
-        <Button variant="primary" disabled={!siteId || !mappings.data} onClick={() => setAttachOpen(true)}>
-          Add {noun}
-        </Button>
+        {!main && (
+          <Button variant="primary" disabled={!siteId || !mappings.data} onClick={() => setAttachOpen(true)}>
+            Add {noun}
+          </Button>
+        )}
       </div>
 
       <div className={box}>
@@ -159,6 +157,8 @@ export default function MappingsPage() {
           </div>
         ) : !siteId && sites.data ? (
           <p className="p-8 text-center text-ink-soft">There are no websites yet.</p>
+        ) : main && site && sites.data ? (
+          <MainServicesPanel site={site} sites={sites.data} />
         ) : !mappings.data ? (
           <div className="flex justify-center py-12">
             <Spinner />
@@ -166,9 +166,7 @@ export default function MappingsPage() {
         ) : rows.length === 0 ? (
           <div className="space-y-3 p-8 text-center">
             <p className="text-ink-soft">
-              {main
-                ? `No main service is kept for ${site?.name}. It shows every main service that is not kept for other websites.`
-                : `${site?.name} shows no ${noun} yet.`}
+              {site?.name} shows no {noun} yet.
             </p>
             <Button onClick={() => setAttachOpen(true)}>Add {noun}</Button>
           </div>
@@ -183,27 +181,16 @@ export default function MappingsPage() {
                   <div className="min-w-0">
                     <p className="font-medium break-words text-ink">{m.entity?.title ?? '(deleted)'}</p>
                     <p className="truncate font-mono text-xs text-ink-soft">{m.entity?.slug}</p>
-                    {main && (
-                      <p className="text-xs text-ink-soft">
-                        Only on:{' '}
-                        {siteNames(
-                          sites.data,
-                          categories.data?.find((c) => c.id === m.entityId)?.siteIds ?? [m.siteId],
-                        ).join(', ')}
-                      </p>
-                    )}
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pl-9 sm:pl-0">
-                  {!main && (
-                    <Switch
-                      label="Featured"
-                      checked={m.isFeatured}
-                      disabled={feature.isPending && feature.variables?.id === m.id}
-                      onChange={() => feature.mutate(m)}
-                    />
-                  )}
-                  <div className={main ? 'hidden' : 'flex gap-1'}>
+                  <Switch
+                    label="Featured"
+                    checked={m.isFeatured}
+                    disabled={feature.isPending && feature.variables?.id === m.id}
+                    onChange={() => feature.mutate(m)}
+                  />
+                  <div className="flex gap-1">
                     <Button
                       variant="subtle"
                       aria-label={`Move ${m.entity?.title ?? 'item'} up`}
@@ -223,11 +210,7 @@ export default function MappingsPage() {
                   </div>
                   <ConfirmButton
                     label="Remove"
-                    message={
-                      main
-                        ? `Remove “${m.entity?.title ?? 'this main service'}” from ${site?.name}? If no website is left, it shows on every website again.`
-                        : `Remove “${m.entity?.title ?? 'this item'}” from ${site?.name}? The content itself is not deleted.`
-                    }
+                    message={`Remove “${m.entity?.title ?? 'this item'}” from ${site?.name}? The content itself is not deleted.`}
                     loading={detach.isPending && detach.variables?.id === m.id}
                     onConfirm={() => detach.mutate(m)}
                   />
