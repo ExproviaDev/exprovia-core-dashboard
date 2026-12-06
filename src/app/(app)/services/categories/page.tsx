@@ -73,7 +73,7 @@ export default function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
           <Link
             href="/services"
@@ -82,13 +82,13 @@ export default function CategoriesPage() {
             ← All services
           </Link>
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Main services</h1>
-          <p className="text-ink-soft">
+          <p className="max-w-3xl text-ink-soft">
             The big blocks on /services and in the mega menu (01/06 …). Each holds its service cards. A
             website shows the ones it is on; the featured ones (Mappings → Main services) are its home page
             cards. Moving one here sets this order on every website.
           </p>
         </div>
-        <Button variant="primary" onClick={() => setEditing(null)}>
+        <Button variant="primary" className="shrink-0 whitespace-nowrap" onClick={() => setEditing(null)}>
           <span aria-hidden className="text-lg leading-none">
             +
           </span>

@@ -22,20 +22,31 @@ export default function ServicesPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Services</h1>
-          <p className="text-ink-soft">
+          <p className="max-w-2xl text-ink-soft">
             Each service is a card in one of the main services, and can have its own page. Click one to change
             it.
           </p>
         </div>
-        <Link
-          href="/services/categories"
-          className={`${linkButton} border border-ink/15 bg-surface/80 text-ink shadow-sm hover:bg-canvas`}
-        >
-          Main services
-        </Link>
+        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+          <Link
+            href="/services/categories"
+            className={`${linkButton} border border-ink/15 bg-surface/80 text-ink shadow-sm hover:bg-canvas`}
+          >
+            Main services
+          </Link>
+          <Link
+            href={isUuid(categoryId) ? `/services/new?categoryId=${categoryId}` : '/services/new'}
+            className={`${linkButton} bg-primary text-on-primary shadow-md shadow-primary-strong/30 hover:bg-primary-hover`}
+          >
+            <span aria-hidden className="text-lg leading-none">
+              +
+            </span>
+            New service
+          </Link>
+        </div>
       </header>
 
       <DataTable<ServiceRow>
@@ -84,15 +95,6 @@ export default function ServicesPage() {
                 </option>
               ))}
             </select>
-            <Link
-              href={isUuid(categoryId) ? `/services/new?categoryId=${categoryId}` : '/services/new'}
-              className={`${linkButton} bg-primary text-on-primary shadow-md shadow-primary-strong/30 hover:bg-primary-hover`}
-            >
-              <span aria-hidden className="text-lg leading-none">
-                +
-              </span>
-              New service
-            </Link>
           </>
         }
         columns={[

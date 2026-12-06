@@ -116,9 +116,9 @@ export function DataTable<T extends { id: string }>({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {search ? (
-          <div className="relative w-full sm:max-w-xs">
+          <div className="relative w-full sm:max-w-xs lg:min-w-0 lg:flex-1">
             <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-faint">
               <svg
                 viewBox="0 0 24 24"
@@ -144,7 +144,8 @@ export function DataTable<T extends { id: string }>({
         ) : (
           <span />
         )}
-        <div className="flex flex-wrap gap-2">{toolbar}</div>
+        {/* wide screens: one row, the search box gives way; narrower: search above the filters */}
+        <div className="flex flex-wrap gap-2 lg:shrink-0 lg:flex-nowrap">{toolbar}</div>
       </div>
 
       {/* A wide table scrolls sideways inside this box only, never the whole page */}
