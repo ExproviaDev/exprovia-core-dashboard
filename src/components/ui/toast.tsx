@@ -1,11 +1,16 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 
 type Toast = { id: number; tone: 'red' | 'green'; title?: string; message: string };
 
 // Tiny global store, so toast() works anywhere (also outside components, e.g. in showApiError)
 let items: Toast[] = [];
+// An open modal <dialog> (drawer, modal) sits in the browser's top layer, above any z-index,
+// and makes the rest of the page unclickable. So the toasts go inside the topmost open
+// dialog (as a popover, so above it too), where their close button still works.
+let host: HTMLDialogElement | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 let nextId = 1;
@@ -18,8 +23,16 @@ export function dismissToast(id: number) {
 export function toast(t: Omit<Toast, 'id'>) {
   const item = { ...t, id: nextId++ };
   items = [...items, item];
+  const open = typeof document === 'undefined' ? [] : document.querySelectorAll('dialog:modal');
+  host = (open[open.length - 1] as HTMLDialogElement | undefined) ?? null;
   emit();
   setTimeout(() => dismissToast(item.id), 6000);
+}
+
+/** That dialog closed or was removed: the toasts go back to the page, not away with it */
+function leaveHost() {
+  host = null;
+  emit();
 }
 
 const subscribe = (l: () => void) => {
@@ -39,9 +52,39 @@ export function Toaster() {
     () => items,
     () => none,
   );
-  return (
+  const inside = useSyncExternalStore(
+    subscribe,
+    () => host,
+    () => null,
+  );
+  const ref = useRef<HTMLDivElement>(null);
+  const last = list.at(-1)?.id;
+  // React removes a closed drawer without a close event, so watch the page for it
+  useEffect(() => {
+    if (!inside) return;
+    const check = () => {
+      if (!inside.isConnected || !inside.open) leaveHost();
+    };
+    const seen = new MutationObserver(check);
+    seen.observe(document.body, { childList: true, subtree: true });
+    inside.addEventListener('close', check);
+    return () => {
+      seen.disconnect();
+      inside.removeEventListener('close', check);
+    };
+  }, [inside]);
+  useEffect(() => {
+    const el = ref.current;
+    // not in the page: its dialog was just removed; the observer above moves it back
+    if (!el?.showPopover || !el.isConnected) return;
+    if (el.matches(':popover-open')) el.hidePopover();
+    if (last !== undefined) el.showPopover(); // again, so it is above a dialog opened since
+  }, [last, inside]);
+  const box = (
     <div
-      className="fixed right-4 bottom-4 left-4 z-50 flex flex-col items-end gap-2 sm:left-auto"
+      ref={ref}
+      popover="manual"
+      className="fixed inset-auto right-4 bottom-4 left-4 m-0 flex-col items-end gap-2 overflow-visible border-0 bg-transparent p-0 open:flex sm:left-auto"
       aria-live="polite"
     >
       {list.map((t) => {
@@ -93,4 +136,5 @@ export function Toaster() {
       })}
     </div>
   );
+  return inside?.isConnected ? createPortal(box, inside) : box;
 }
