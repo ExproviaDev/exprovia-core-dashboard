@@ -68,9 +68,9 @@ export function AttachModal({
     <Modal open={open} onClose={onClose} title={`Add ${noun} to ${siteName}`} wide>
       <div className="space-y-3">
         {main && (
-          <p className="rounded-2xl border border-warning/40 bg-warning/5 p-3 text-sm text-ink-soft">
-            A main service you add here shows <strong>only</strong> on the websites it is added to. Websites
-            it is not added to hide it and its services.
+          <p className="rounded-2xl border border-line bg-canvas/60 p-3 text-sm text-ink-soft">
+            Added main services go to the end of the list, not featured. Turn on Featured to show one on the
+            home page.
           </p>
         )}
         <input

@@ -83,8 +83,9 @@ export default function CategoriesPage() {
           </Link>
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Main services</h1>
           <p className="text-ink-soft">
-            The big blocks on the home page and /services (01/06 …). Each holds its service cards. A website
-            shows a block when it shows one of its services, unless the block is kept for other websites.
+            The big blocks on /services and in the mega menu (01/06 …). Each holds its service cards. A
+            website shows the ones it is on; the featured ones (Mappings → Main services) are its home page
+            cards. Moving one here sets this order on every website.
           </p>
         </div>
         <Button variant="primary" onClick={() => setEditing(null)}>
@@ -152,8 +153,10 @@ export default function CategoriesPage() {
                   </Link>
                 </p>
                 <p className="text-xs text-ink-soft">
-                  {c.siteIds.length === 0 ? (
+                  {!!sites.data?.length && sites.data.every((s) => c.siteIds.includes(s.id)) ? (
                     'On every website'
+                  ) : c.siteIds.length === 0 ? (
+                    <span className="font-semibold text-warning">On no website</span>
                   ) : (
                     <>
                       <span className="font-semibold text-warning">Only on:</span>{' '}
@@ -246,6 +249,8 @@ function CategoryModal({
     queryFn: () => api.get<Category>(`/service-categories/${id}`),
     enabled: !!id,
   });
+  const sites = useSiteOptions();
+  const allIds = sites.data?.map((s) => s.id);
   const form = useForm<CategoryForm>({
     resolver: zodResolver(categoryForm),
     defaultValues: empty,
@@ -261,7 +266,7 @@ function CategoryModal({
           color: one.data.color,
           imageUrl: one.data.imageUrl ?? '',
           status: one.data.status,
-          allSites: one.data.siteIds.length === 0,
+          allSites: !!allIds?.length && allIds.every((s) => one.data.siteIds.includes(s)),
           siteIds: one.data.siteIds,
         }
       : undefined,
@@ -270,7 +275,6 @@ function CategoryModal({
   const slug = useWatch({ control: form.control, name: 'slug' });
   const imageUrl = useWatch({ control: form.control, name: 'imageUrl' });
   const allSites = useWatch({ control: form.control, name: 'allSites' });
-  const sites = useSiteOptions();
 
   const done = (msg: string) => {
     qc.invalidateQueries({ queryKey: CATEGORIES_KEY });
@@ -284,8 +288,9 @@ function CategoryModal({
       const c = id
         ? await api.patch<Category>(`/service-categories/${id}`, v)
         : await api.post<Category>('/service-categories', v);
-      // the websites are saved apart, and only when they changed
-      const want = allSites ? [] : siteIds;
+      // the websites are saved apart, and only when they changed. Every website = all of today's websites.
+      if (allSites && !allIds) throw new Error('The websites could not be loaded. Close this and try again.');
+      const want = allSites ? allIds! : siteIds;
       const had = one.data?.siteIds ?? [];
       if (want.length !== had.length || want.some((s) => !had.includes(s)))
         await api.put(`/service-categories/${c.id}/sites`, { siteIds: want });
@@ -502,7 +507,7 @@ function CategoryModal({
                 <SiteModeChoice
                   all={field.value}
                   onChange={field.onChange}
-                  everyText="Shows wherever its services are shown."
+                  everyText="Shows on all websites. A website added later must be added here too."
                   onlyText="Other websites hide it and its services, and get 403 for them."
                 />
               )}
@@ -530,8 +535,9 @@ function CategoryModal({
                 />
               ))}
             <p className="text-xs text-ink-faint">
-              Each service also needs its own websites (its Websites tab). Its services stay hidden on a
-              website this main service is not on.
+              A website it is added to gets it at the end, not featured: turn on Featured in Mappings → Main
+              services to show it on that home page. Each service also needs its own websites (its Websites
+              tab); its services stay hidden on a website this main service is not on.
             </p>
           </fieldset>
           <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">

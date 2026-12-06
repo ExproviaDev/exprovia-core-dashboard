@@ -8,8 +8,8 @@ import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
+import { CATEGORIES_KEY } from '../services/types';
 import { AttachModal } from './AttachModal';
-import { MainServicesPanel } from './MainServicesPanel';
 import { ENTITY_TYPES, isMainService, move, readType, TYPE_LABEL } from './order';
 
 type Mapping = {
@@ -38,7 +38,6 @@ export default function MappingsPage() {
   const site = sites.data?.find((s) => s.id === sp.get('siteId')) ?? sites.data?.[0];
   const siteId = site?.id;
   const type = readType(sp.get('entityType'));
-  // main services have their own list (MainServicesPanel)
   const main = isMainService(type);
   const key = ['mappings', siteId, type];
 
@@ -46,12 +45,14 @@ export default function MappingsPage() {
     queryKey: key,
     queryFn: () =>
       api.list<Mapping>(`/mappings?siteId=${siteId}&entityType=${type}&limit=500`).then((r) => r.data),
-    enabled: !!siteId && !main,
+    enabled: !!siteId,
   });
   const rows = mappings.data ?? [];
 
   const refresh = (message = SAVED) => {
     qc.invalidateQueries({ queryKey: key });
+    // the Main services page lists each one's websites
+    if (main) qc.invalidateQueries({ queryKey: CATEGORIES_KEY });
     toast({ tone: 'green', message });
   };
 
@@ -99,9 +100,10 @@ export default function MappingsPage() {
       </header>
 
       {main && (
-        <p className="rounded-2xl border border-warning/40 bg-warning/5 p-4 text-sm text-ink-soft">
-          Every main service is listed. Switch one off to hide it and its services on this website (it then
-          gets 403 here); the other websites keep it. Their order is set under Main services.
+        <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
+          <strong className="text-ink">Featured</strong> main services are the home page cards. All of them
+          (featured or not) show in the mega menu and on their service pages. A main service that is not on
+          this list is hidden here with its services (403).
         </p>
       )}
 
@@ -142,11 +144,9 @@ export default function MappingsPage() {
             ))}
           </div>
         </div>
-        {!main && (
-          <Button variant="primary" disabled={!siteId || !mappings.data} onClick={() => setAttachOpen(true)}>
-            Add {noun}
-          </Button>
-        )}
+        <Button variant="primary" disabled={!siteId || !mappings.data} onClick={() => setAttachOpen(true)}>
+          Add {noun}
+        </Button>
       </div>
 
       <div className={box}>
@@ -157,8 +157,6 @@ export default function MappingsPage() {
           </div>
         ) : !siteId && sites.data ? (
           <p className="p-8 text-center text-ink-soft">There are no websites yet.</p>
-        ) : main && site && sites.data ? (
-          <MainServicesPanel site={site} sites={sites.data} />
         ) : !mappings.data ? (
           <div className="flex justify-center py-12">
             <Spinner />

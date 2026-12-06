@@ -30,7 +30,7 @@ export const optionLabel = (r: SourceRow) => ({
   slug: r.slug ?? r.fullSlug ?? '',
 });
 
-/** Main services work differently: a row limits it to its websites, so there is no order or featured */
+/** Main services: only the ones on the list show on the website; Featured = the home page cards */
 export const isMainService = (t: EntityType) => t === 'SERVICE_CATEGORY';
 
 /** ?entityType= from the URL; anything else → SERVICE */

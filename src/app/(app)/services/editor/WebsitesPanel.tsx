@@ -104,10 +104,10 @@ export function WebsitesPanel({
         title="Websites"
         text="Which websites show this service. Other websites do not list it, and get 403 when they ask for it."
       >
-        {limited.length > 0 && (
+        {allIds.some((id) => !limited.includes(id)) && (
           <p className="rounded-2xl border border-warning/40 bg-warning/5 p-3 text-sm text-ink-soft">
-            Its main service is kept for some websites only. On the others this service stays hidden, even
-            when ticked here. Change that under Main services.
+            Its main service is not on every website. On the others this service stays hidden, even when
+            ticked here. Change that under Main services or Mappings.
           </p>
         )}
         <SiteModeChoice
@@ -127,7 +127,7 @@ export function WebsitesPanel({
             legend="Websites that show this service"
             error={error}
             warn={(site, checked) =>
-              checked && limited.length > 0 && !limited.includes(site.id)
+              checked && !limited.includes(site.id)
                 ? 'Hidden here: its main service is not on this website'
                 : undefined
             }
