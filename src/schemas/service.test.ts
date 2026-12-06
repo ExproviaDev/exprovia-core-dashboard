@@ -32,6 +32,8 @@ describe('category form', () => {
     color: '#5b3df5',
     imageUrl: 'https://cdn.example.com/agents.png',
     status: 'draft',
+    allSites: true,
+    siteIds: [],
   };
   it('accepts a full category', () => expect(paths(categoryForm.safeParse(ok))).toEqual([]));
   it('icon from the list, a #rrggbb color and an https picture link', () => {
@@ -44,6 +46,10 @@ describe('category form', () => {
       expect(paths(categoryForm.safeParse({ ...ok, color }))).toEqual(['color']);
     for (const imageUrl of ['http://cdn.example.com/a.png', 'cdn.example.com/a.png', 'https://a b.png'])
       expect(paths(categoryForm.safeParse({ ...ok, imageUrl }))).toEqual(['imageUrl']);
+  });
+  it('only some websites: at least one ticked', () => {
+    expect(paths(categoryForm.safeParse({ ...ok, allSites: false }))).toEqual(['siteIds']);
+    expect(paths(categoryForm.safeParse({ ...ok, allSites: false, siteIds: ['s2'] }))).toEqual([]);
   });
 });
 

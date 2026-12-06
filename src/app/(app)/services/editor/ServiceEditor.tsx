@@ -14,6 +14,7 @@ import { useUrlState } from '@/lib/useUrlState';
 import { STATUS_LABEL, useCategories, type ServiceEditor as Service } from '../types';
 import { TabPanel } from './TabPanel';
 import { TABS, tabByKey } from './tabs';
+import { WebsitesPanel } from './WebsitesPanel';
 
 const GROUPS = ['Listing', 'Page top', 'Page sections', 'Page extras'] as const;
 const LEAVE = 'This tab has changes that are not saved. Leave without saving?';
@@ -193,14 +194,18 @@ export function ServiceEditor({ id }: { id: string }) {
 
         <div className="min-w-0 space-y-6">
           {/* key: a new tab gets a fresh form */}
-          <TabPanel
-            key={tab.key}
-            tab={tab}
-            service={s}
-            options={options}
-            onSaved={refresh}
-            onDirty={onDirty}
-          />
+          {tab.key === 'websites' ? (
+            <WebsitesPanel key={tab.key} serviceId={s.id} onSaved={refresh} onDirty={onDirty} />
+          ) : (
+            <TabPanel
+              key={tab.key}
+              tab={tab}
+              service={s}
+              options={options}
+              onSaved={refresh}
+              onDirty={onDirty}
+            />
+          )}
           {tab.key === TABS[0]!.key && (
             <DeleteCard
               title="Delete this service"

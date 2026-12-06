@@ -125,6 +125,13 @@ export const TABS: EditorTab[] = [
     ],
   },
   {
+    // no fields: the editor shows WebsitesPanel for this tab
+    key: 'websites',
+    label: 'Websites',
+    group: 'Listing',
+    text: 'Which websites show this service.',
+  },
+  {
     key: 'seo',
     label: 'Google & button',
     group: 'Listing',

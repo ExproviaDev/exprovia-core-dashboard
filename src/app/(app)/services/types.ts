@@ -65,6 +65,8 @@ export type CategoryRow = {
   status: ServiceStatus;
   updatedAt: string;
   serviceCount: number;
+  /** the only websites that show it; [] = every website */
+  siteIds: string[];
 };
 
 /** GET /admin/service-categories/:id (no serviceCount) */

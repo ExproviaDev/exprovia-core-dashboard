@@ -20,6 +20,7 @@ import {
   type CategoryForm,
 } from '@/schemas/service';
 import { CATEGORIES_KEY, STATUS_LABEL, useCategories, type Category, type CategoryRow } from '../types';
+import { SiteChecks, siteNames, useSiteOptions } from '../websites';
 
 const box = 'rounded-3xl border border-line bg-surface shadow-sm';
 const empty: CategoryForm = {
@@ -33,11 +34,14 @@ const empty: CategoryForm = {
   color: DEFAULT_CATEGORY_COLOR,
   imageUrl: '',
   status: 'draft',
+  allSites: true,
+  siteIds: [],
 };
 
 export default function CategoriesPage() {
   const qc = useQueryClient();
   const list = useCategories();
+  const sites = useSiteOptions();
   // undefined = closed, null = new, id = edit
   const [editing, setEditing] = useState<string | null | undefined>(undefined);
 
@@ -80,7 +84,7 @@ export default function CategoriesPage() {
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Main services</h1>
           <p className="text-ink-soft">
             The big blocks on the home page and /services (01/06 …). Each holds its service cards. A website
-            shows a block when it shows one of its services.
+            shows a block when it shows one of its services, unless the block is kept for other websites.
           </p>
         </div>
         <Button variant="primary" onClick={() => setEditing(null)}>
@@ -146,6 +150,16 @@ export default function CategoriesPage() {
                   >
                     {c.serviceCount} {c.serviceCount === 1 ? 'service' : 'services'}
                   </Link>
+                </p>
+                <p className="text-xs text-ink-soft">
+                  {c.siteIds.length === 0 ? (
+                    'On every website'
+                  ) : (
+                    <>
+                      <span className="font-semibold text-warning">Only on:</span>{' '}
+                      {siteNames(sites.data, c.siteIds).join(', ') || `${c.siteIds.length} websites`}
+                    </>
+                  )}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
@@ -247,12 +261,16 @@ function CategoryModal({
           color: one.data.color,
           imageUrl: one.data.imageUrl ?? '',
           status: one.data.status,
+          allSites: one.data.siteIds.length === 0,
+          siteIds: one.data.siteIds,
         }
       : undefined,
   });
   const { errors, isDirty } = form.formState;
   const slug = useWatch({ control: form.control, name: 'slug' });
   const imageUrl = useWatch({ control: form.control, name: 'imageUrl' });
+  const allSites = useWatch({ control: form.control, name: 'allSites' });
+  const sites = useSiteOptions();
 
   const done = (msg: string) => {
     qc.invalidateQueries({ queryKey: CATEGORIES_KEY });
@@ -262,8 +280,17 @@ function CategoryModal({
     onClose();
   };
   const save = useMutation({
-    mutationFn: (v: CategoryForm) =>
-      id ? api.patch<Category>(`/service-categories/${id}`, v) : api.post<Category>('/service-categories', v),
+    mutationFn: async ({ allSites, siteIds, ...v }: CategoryForm) => {
+      const c = id
+        ? await api.patch<Category>(`/service-categories/${id}`, v)
+        : await api.post<Category>('/service-categories', v);
+      // the websites are saved apart, and only when they changed
+      const want = allSites ? [] : siteIds;
+      const had = one.data?.siteIds ?? [];
+      if (want.length !== had.length || want.some((s) => !had.includes(s)))
+        await api.put(`/service-categories/${c.id}/sites`, { siteIds: want });
+      return c;
+    },
     onSuccess: (c) => done(id ? `${c.name} was saved` : `${c.name} was added at the end`),
     onError: (err) => showApiError(err, form.setError, 'slug'),
   });
@@ -466,6 +493,72 @@ function CategoryModal({
             </Field>
           </div>
           <PicturePreview url={imageUrl} />
+          <fieldset className="space-y-3 rounded-2xl border border-line p-4">
+            <legend className="px-1 text-sm font-semibold text-ink">Websites</legend>
+            <Controller
+              control={form.control}
+              name="allSites"
+              render={({ field }) => (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[
+                    { v: true, label: 'Every website', text: 'Shows wherever its services are shown.' },
+                    {
+                      v: false,
+                      label: 'Only the websites I tick',
+                      text: 'Other websites hide it and its services, and get 403 for them.',
+                    },
+                  ].map((o) => (
+                    <label
+                      key={String(o.v)}
+                      className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border p-3 transition-colors ${
+                        field.value === o.v
+                          ? 'border-accent bg-accent-soft/50'
+                          : 'border-line hover:bg-canvas'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="allSites"
+                        className="mt-0.5 size-4 shrink-0 accent-accent"
+                        checked={field.value === o.v}
+                        onChange={() => field.onChange(o.v)}
+                      />
+                      <span className="space-y-0.5">
+                        <span className="block font-semibold text-ink">{o.label}</span>
+                        <span className="block text-xs text-ink-faint">{o.text}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            />
+            {!allSites &&
+              (sites.isPending ? (
+                <Spinner />
+              ) : sites.isError ? (
+                <p role="alert" className="text-sm text-danger">
+                  The websites could not be loaded. Close this and try again.
+                </p>
+              ) : (
+                <Controller
+                  control={form.control}
+                  name="siteIds"
+                  render={({ field }) => (
+                    <SiteChecks
+                      sites={sites.data}
+                      value={field.value}
+                      onChange={field.onChange}
+                      legend="Websites that show this main service"
+                      error={errors.siteIds?.message}
+                    />
+                  )}
+                />
+              ))}
+            <p className="text-xs text-ink-faint">
+              Each service also needs its own websites (its Websites tab). Its services stay hidden on a
+              website this main service is not on.
+            </p>
+          </fieldset>
           <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
             {id && one.data ? (
               serviceCount > 0 ? (
