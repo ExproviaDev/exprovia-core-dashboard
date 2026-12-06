@@ -35,13 +35,8 @@ export type ServiceIcon = (typeof SERVICE_ICONS)[number];
 export const SERVICE_STATUSES = ['draft', 'published', 'archived'] as const;
 export type ServiceStatus = (typeof SERVICE_STATUSES)[number];
 
-export const CATEGORY_ACCENTS = ['primary', 'secondary', 'tertiary'] as const;
-export const ACCENT_LABEL: Record<(typeof CATEGORY_ACCENTS)[number], string> = {
-  primary: 'Violet',
-  secondary: 'Orange',
-  tertiary: 'Green',
-};
-export const CATEGORY_VISUALS = ['agents', 'web', 'commerce', 'integration', 'growth', 'operations'] as const;
+/** A new main service starts with the brand violet */
+export const DEFAULT_CATEGORY_COLOR = '#5B3DF5';
 
 export const MEDIA_TYPES = ['image', 'video'] as const;
 export const EXTRA_SECTION_TYPES = ['cards', 'checklist', 'stats', 'comparison', 'text', 'cta'] as const;
@@ -117,8 +112,15 @@ export const categoryForm = z.object({
   cardDescription: z.string().trim().min(1, 'Write the text for the home card').max(5000, 'Too long'),
   tags: z.array(z.string().trim().min(1).max(60, 'At most 60 characters')).max(8, 'At most 8 chips'),
   icon: z.enum(SERVICE_ICONS, 'Pick an icon'),
-  accent: z.enum(CATEGORY_ACCENTS, 'Pick a color'),
-  visual: z.enum(CATEGORY_VISUALS, 'Pick a picture'),
+  color: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Pick a color, or type one like #5B3DF5'),
+  imageUrl: z
+    .string()
+    .trim()
+    .max(2000, 'At most 2000 characters')
+    .regex(/^https:\/\/\S+$/, 'Add the picture as an https:// link'),
   status: z.enum(SERVICE_STATUSES),
 });
 export type CategoryForm = z.infer<typeof categoryForm>;

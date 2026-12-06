@@ -29,17 +29,21 @@ describe('category form', () => {
     cardDescription: 'c',
     tags: [],
     icon: 'chat',
-    accent: 'primary',
-    visual: 'agents',
+    color: '#5b3df5',
+    imageUrl: 'https://cdn.example.com/agents.png',
     status: 'draft',
   };
   it('accepts a full category', () => expect(paths(categoryForm.safeParse(ok))).toEqual([]));
-  it('icon, color and picture come from the fixed lists', () => {
-    expect(paths(categoryForm.safeParse({ ...ok, icon: 'rocket', accent: '', visual: 'x' }))).toEqual([
+  it('icon from the list, a #rrggbb color and an https picture link', () => {
+    expect(paths(categoryForm.safeParse({ ...ok, icon: 'rocket', color: 'violet', imageUrl: '' }))).toEqual([
       'icon',
-      'accent',
-      'visual',
+      'color',
+      'imageUrl',
     ]);
+    for (const color of ['#5b3df', '#5b3df5f', '5b3df5', 'rgb(1,2,3)'])
+      expect(paths(categoryForm.safeParse({ ...ok, color }))).toEqual(['color']);
+    for (const imageUrl of ['http://cdn.example.com/a.png', 'cdn.example.com/a.png', 'https://a b.png'])
+      expect(paths(categoryForm.safeParse({ ...ok, imageUrl }))).toEqual(['imageUrl']);
   });
 });
 

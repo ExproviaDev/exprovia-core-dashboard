@@ -59,8 +59,8 @@ export type CategoryRow = {
   name: string;
   tagline: string;
   icon: string;
-  accent: string;
-  visual: string;
+  color: string; // #RRGGBB
+  imageUrl: string | null; // null only for main services made before pictures were links
   position: number;
   status: ServiceStatus;
   updatedAt: string;
