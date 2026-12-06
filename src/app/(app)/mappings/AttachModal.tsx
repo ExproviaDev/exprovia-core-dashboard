@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Button, inputClass, Modal, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
-import { optionLabel, SOURCE, TYPE_LABEL, type EntityType, type SourceRow } from './order';
+import { isMainService, optionLabel, SOURCE, TYPE_LABEL, type EntityType, type SourceRow } from './order';
 
 type BulkResult = { requested: number; attached: number; skipped: number };
 
@@ -45,8 +45,15 @@ export function AttachModal({
     enabled: open,
     placeholderData: keepPreviousData,
   });
-  const rows = (options.data?.data ?? []).filter((r) => !attached.has(r.id));
-  const more = (options.data?.meta.total ?? 0) > (options.data?.data.length ?? 0);
+  const main = isMainService(entityType);
+  const rows = (options.data?.data ?? []).filter((r) => {
+    if (attached.has(r.id)) return false;
+    if (!main || !q) return true;
+    // the main services list has no search on the server: it is short, so filter here
+    const { title, slug } = optionLabel(r);
+    return `${title} ${slug}`.toLowerCase().includes(q.toLowerCase());
+  });
+  const more = (options.data?.meta?.total ?? 0) > (options.data?.data.length ?? 0);
 
   const save = useMutation({
     mutationFn: () => api.post<BulkResult>('/mappings/bulk', { siteId, entityType, entityIds: picked }),
@@ -60,6 +67,12 @@ export function AttachModal({
   return (
     <Modal open={open} onClose={onClose} title={`Add ${noun} to ${siteName}`} wide>
       <div className="space-y-3">
+        {main && (
+          <p className="rounded-2xl border border-warning/40 bg-warning/5 p-3 text-sm text-ink-soft">
+            A main service you add here shows <strong>only</strong> on the websites it is added to. Websites
+            it is not added to hide it and its services.
+          </p>
+        )}
         <input
           type="search"
           aria-label={`Search ${noun}`}

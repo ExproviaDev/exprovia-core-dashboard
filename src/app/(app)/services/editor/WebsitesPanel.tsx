@@ -91,6 +91,20 @@ export function WebsitesPanel({
             when ticked here. Change that under Main services.
           </p>
         )}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Button
+            disabled={sites.data.length === 0 || value.length === sites.data.length}
+            onClick={() => setPicked(sites.data.map((s) => s.id))}
+          >
+            Every website
+          </Button>
+          <Button disabled={value.length === 0} onClick={() => setPicked([])}>
+            None
+          </Button>
+          <p className="text-xs text-ink-faint">
+            Ticks all {sites.data.length} websites at once. A website added later needs to be ticked here too.
+          </p>
+        </div>
         <SiteChecks
           sites={sites.data}
           value={value}
