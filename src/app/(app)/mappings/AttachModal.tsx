@@ -5,7 +5,15 @@ import { useEffect, useState } from 'react';
 import { Button, inputClass, Modal, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
-import { isMainService, optionLabel, SOURCE, TYPE_LABEL, type EntityType, type SourceRow } from './order';
+import {
+  isMainService,
+  optionLabel,
+  searchesHere,
+  SOURCE,
+  TYPE_LABEL,
+  type EntityType,
+  type SourceRow,
+} from './order';
 
 type BulkResult = { requested: number; attached: number; skipped: number };
 
@@ -48,8 +56,8 @@ export function AttachModal({
   const main = isMainService(entityType);
   const rows = (options.data?.data ?? []).filter((r) => {
     if (attached.has(r.id)) return false;
-    if (!main || !q) return true;
-    // the main services list has no search on the server: it is short, so filter here
+    if (!searchesHere(entityType) || !q) return true;
+    // the main services and solution groups lists have no search on the server: they are short, so filter here
     const { title, slug } = optionLabel(r);
     return `${title} ${slug}`.toLowerCase().includes(q.toLowerCase());
   });

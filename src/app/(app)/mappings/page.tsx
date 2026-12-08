@@ -10,7 +10,7 @@ import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { CATEGORIES_KEY } from '../services/types';
 import { AttachModal } from './AttachModal';
-import { ENTITY_TYPES, isMainService, move, readType, TYPE_LABEL } from './order';
+import { ENTITY_TYPES, hasFeatured, isMainService, move, readType, TYPE_LABEL } from './order';
 
 type Mapping = {
   id: string;
@@ -94,11 +94,24 @@ export default function MappingsPage() {
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Mappings</h1>
         <p className="text-ink-soft">
-          Choose which services, main services, city pages and case studies each website shows, and in what
-          order.
+          Choose which services, main services, city pages, case studies and solutions each website shows, and
+          in what order.
         </p>
       </header>
 
+      {type === 'SOLUTION_GROUP' && (
+        <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
+          The live groups on this list are this website’s Solutions menu columns and /solutions sections, in
+          this order. A group that is not here is left out of the menu; its pages still open by link.
+        </p>
+      )}
+      {type === 'SOLUTION' && (
+        <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
+          The live solutions on this list have a page on this website.{' '}
+          <strong className="text-ink">Most requested</strong> marks the highlighted one on /solutions (the
+          first one wins). The order inside a group is set on the Solutions page.
+        </p>
+      )}
       {main && (
         <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
           <strong className="text-ink">Featured</strong> main services are the home page cards. All of them
@@ -182,12 +195,14 @@ export default function MappingsPage() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pl-9 sm:pl-0">
-                  <Switch
-                    label="Featured"
-                    checked={m.isFeatured}
-                    disabled={feature.isPending && feature.variables?.id === m.id}
-                    onChange={() => feature.mutate(m)}
-                  />
+                  {hasFeatured(type) && (
+                    <Switch
+                      label={type === 'SOLUTION' ? 'Most requested' : 'Featured'}
+                      checked={m.isFeatured}
+                      disabled={feature.isPending && feature.variables?.id === m.id}
+                      onChange={() => feature.mutate(m)}
+                    />
+                  )}
                   <div className="flex gap-1">
                     <Button
                       variant="subtle"

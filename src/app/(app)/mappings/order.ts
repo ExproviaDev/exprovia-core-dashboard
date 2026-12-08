@@ -1,4 +1,11 @@
-export const ENTITY_TYPES = ['SERVICE', 'SERVICE_CATEGORY', 'LOCATION', 'CASE_STUDY'] as const;
+export const ENTITY_TYPES = [
+  'SERVICE',
+  'SERVICE_CATEGORY',
+  'LOCATION',
+  'CASE_STUDY',
+  'SOLUTION_GROUP',
+  'SOLUTION',
+] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 
 export const TYPE_LABEL: Record<EntityType, string> = {
@@ -6,6 +13,8 @@ export const TYPE_LABEL: Record<EntityType, string> = {
   SERVICE_CATEGORY: 'Main services',
   LOCATION: 'City pages',
   CASE_STUDY: 'Case studies',
+  SOLUTION_GROUP: 'Solution groups',
+  SOLUTION: 'Solutions',
 };
 
 /** Where the "Attach" picker gets its options (the content's own admin list) */
@@ -14,6 +23,8 @@ export const SOURCE: Record<EntityType, string> = {
   SERVICE_CATEGORY: '/service-categories', // not paged and no search: filtered in the picker
   LOCATION: '/locations',
   CASE_STUDY: '/case-studies',
+  SOLUTION_GROUP: '/solution-groups', // not paged and no search: filtered in the picker
+  SOLUTION: '/solutions',
 };
 
 /** One row of the picker, whatever the content type */
@@ -32,6 +43,12 @@ export const optionLabel = (r: SourceRow) => ({
 
 /** Main services: only the ones on the list show on the website; Featured = the home page cards */
 export const isMainService = (t: EntityType) => t === 'SERVICE_CATEGORY';
+
+/** Lists without search on the server (short): the picker filters them itself */
+export const searchesHere = (t: EntityType) => t === 'SERVICE_CATEGORY' || t === 'SOLUTION_GROUP';
+
+/** Solution groups have no Featured: a website shows every live group it is on, in this order */
+export const hasFeatured = (t: EntityType) => t !== 'SOLUTION_GROUP';
 
 /** ?entityType= from the URL; anything else → SERVICE */
 export const readType = (v: string | null): EntityType =>
