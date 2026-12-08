@@ -19,7 +19,7 @@ const AREAS: { title: string; text: string; icon: string; tint: string; roles: R
   },
   {
     title: 'Services & pages',
-    text: 'Write and update services, city pages and case studies.',
+    text: 'Write and update services, solutions, city pages, case studies and articles.',
     icon: 'M4 5h16M4 10h16M4 15h10M4 20h7',
     tint: 'bg-success-soft text-success',
     roles: ['CONTENT_WRITER'],

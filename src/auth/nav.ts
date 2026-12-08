@@ -11,7 +11,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 // What each role may do, in plain words (shown when picking a role)
 export const ROLE_HELP: Record<Role, string> = {
   SUPER_ADMIN: 'Can do everything, including adding people and changing websites.',
-  CONTENT_WRITER: 'Can write and update services, pages and case studies.',
+  CONTENT_WRITER: 'Can write and update services, solutions, pages, case studies and articles.',
   LEAD_MANAGER: 'Can see and manage leads from the websites.',
 };
 
