@@ -6,7 +6,7 @@ import { useMe } from '@/auth/useMe';
 import { DataTable } from '@/components/DataTable';
 import { Badge, Button } from '@/components/ui';
 import { fmtDate, initials } from '@/lib/format';
-import { UserFormModal, type User } from './UserFormModal';
+import { UserFormDrawer, type User } from './UserFormDrawer';
 
 export default function UsersPage() {
   const me = useMe();
@@ -85,7 +85,7 @@ export default function UsersPage() {
       />
 
       {editing && (
-        <UserFormModal user={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
+        <UserFormDrawer user={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
       )}
     </div>
   );
