@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ENTITY_TYPES,
-  hasFeatured,
+  featuredLabel,
   move,
   optionLabel,
   readType,
@@ -57,11 +57,12 @@ describe('solutions in Mappings', () => {
     expect(SOURCE.SOLUTION).toBe('/solutions');
   });
 
-  it('groups: searched in the picker, no Featured; solutions: Featured = Most requested', () => {
+  it('groups: searched in the picker, Featured = on the home page; solutions: Featured = Most requested', () => {
     expect(searchesHere('SOLUTION_GROUP')).toBe(true);
     expect(searchesHere('SOLUTION')).toBe(false);
-    expect(hasFeatured('SOLUTION_GROUP')).toBe(false);
-    expect(hasFeatured('SOLUTION')).toBe(true);
+    expect(featuredLabel('SOLUTION_GROUP')).toBe('On the home page');
+    expect(featuredLabel('SOLUTION')).toBe('Most requested');
+    expect(featuredLabel('SERVICE')).toBe('Featured');
   });
 
   it('reads a solution by its name', () => {

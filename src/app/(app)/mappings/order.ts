@@ -47,8 +47,9 @@ export const isMainService = (t: EntityType) => t === 'SERVICE_CATEGORY';
 /** Lists without search on the server (short): the picker filters them itself */
 export const searchesHere = (t: EntityType) => t === 'SERVICE_CATEGORY' || t === 'SOLUTION_GROUP';
 
-/** Solution groups have no Featured: a website shows every live group it is on, in this order */
-export const hasFeatured = (t: EntityType) => t !== 'SOLUTION_GROUP';
+/** What the Featured switch means for each list */
+export const featuredLabel = (t: EntityType) =>
+  t === 'SOLUTION_GROUP' ? 'On the home page' : t === 'SOLUTION' ? 'Most requested' : 'Featured';
 
 /** ?entityType= from the URL; anything else → SERVICE */
 export const readType = (v: string | null): EntityType =>

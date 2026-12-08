@@ -10,7 +10,7 @@ import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { CATEGORIES_KEY } from '../services/types';
 import { AttachModal } from './AttachModal';
-import { ENTITY_TYPES, hasFeatured, isMainService, move, readType, TYPE_LABEL } from './order';
+import { ENTITY_TYPES, featuredLabel, isMainService, move, readType, TYPE_LABEL } from './order';
 
 type Mapping = {
   id: string;
@@ -102,7 +102,9 @@ export default function MappingsPage() {
       {type === 'SOLUTION_GROUP' && (
         <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
           The live groups on this list are this website’s Solutions menu columns and /solutions sections, in
-          this order. A group that is not here is left out of the menu; its pages still open by link.
+          this order. A group that is not here is left out of the menu; its pages still open by link.{' '}
+          <strong className="text-ink">On the home page</strong> shows the group and its pages on the home
+          page.
         </p>
       )}
       {type === 'SOLUTION' && (
@@ -195,14 +197,12 @@ export default function MappingsPage() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pl-9 sm:pl-0">
-                  {hasFeatured(type) && (
-                    <Switch
-                      label={type === 'SOLUTION' ? 'Most requested' : 'Featured'}
-                      checked={m.isFeatured}
-                      disabled={feature.isPending && feature.variables?.id === m.id}
-                      onChange={() => feature.mutate(m)}
-                    />
-                  )}
+                  <Switch
+                    label={featuredLabel(type)}
+                    checked={m.isFeatured}
+                    disabled={feature.isPending && feature.variables?.id === m.id}
+                    onChange={() => feature.mutate(m)}
+                  />
                   <div className="flex gap-1">
                     <Button
                       variant="subtle"
