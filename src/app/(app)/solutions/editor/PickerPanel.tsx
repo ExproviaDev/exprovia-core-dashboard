@@ -16,6 +16,7 @@ export type Pick = { id: string; title: string; slug: string; status?: ServiceSt
 
 const KINDS = {
   services: {
+    owner: '/solutions',
     source: '/services',
     put: 'services',
     body: (ids: string[]) => ({ serviceIds: ids }),
@@ -29,6 +30,7 @@ const KINDS = {
     }),
   },
   related: {
+    owner: '/solutions',
     source: '/solutions',
     put: 'related',
     body: (ids: string[]) => ({ solutionIds: ids }),
@@ -37,6 +39,21 @@ const KINDS = {
     row: (r: Record<string, unknown>): Pick => ({
       id: String(r.id),
       title: String(r.name),
+      slug: String(r.slug),
+      status: r.status as ServiceStatus,
+    }),
+  },
+  /** an article's Related tab (insights) */
+  insightRelated: {
+    owner: '/insights',
+    source: '/insights',
+    put: 'related',
+    body: (ids: string[]) => ({ insightIds: ids }),
+    max: 3,
+    noun: 'article',
+    row: (r: Record<string, unknown>): Pick => ({
+      id: String(r.id),
+      title: String(r.title),
       slug: String(r.slug),
       status: r.status as ServiceStatus,
     }),
@@ -86,13 +103,11 @@ export function PickerPanel({
     placeholderData: keepPreviousData,
   });
   const have = new Set(picked.map((p) => p.id));
-  const rows = (options.data?.data ?? [])
-    .map(k.row)
-    .filter((r) => !have.has(r.id) && !(kind === 'related' && r.id === solutionId));
+  const rows = (options.data?.data ?? []).map(k.row).filter((r) => !have.has(r.id) && r.id !== solutionId); // never itself
   const full = picked.length >= k.max;
 
   const save = useMutation({
-    mutationFn: () => api.put(`/solutions/${solutionId}/${k.put}`, k.body(picked.map((p) => p.id))),
+    mutationFn: () => api.put(`${k.owner}/${solutionId}/${k.put}`, k.body(picked.map((p) => p.id))),
     onSuccess: async () => {
       await onSaved();
       toast({ tone: 'green', message: `${title} was saved` });
