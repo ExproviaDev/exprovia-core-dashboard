@@ -3,13 +3,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import { api } from '@/lib/api';
-import type { SiteOption } from '../sections/types';
+import type { SiteOption } from '../sites/types';
 
 // Which websites show a main service or a service. Backend: src/services/siteAccess.service.ts
 
 /** Every website (name and slug). Writers may read it, unlike /sites. Same cache as the Mappings page. */
 export function useSiteOptions() {
-  return useQuery({ queryKey: ['section-sites'], queryFn: () => api.get<SiteOption[]>('/sections/sites') });
+  return useQuery({ queryKey: ['site-options'], queryFn: () => api.get<SiteOption[]>('/site-options') });
 }
 
 /** The website names of these ids, in the list's order */

@@ -34,13 +34,21 @@ export const SOURCE: Record<EntityType, string> = {
 export type SourceRow = {
   id: string;
   title?: string;
+  /** case studies: the card headline */
+  headline?: string;
+  client?: string;
   name?: string;
   localizedTitle?: string;
   slug?: string;
   fullSlug?: string;
 };
 export const optionLabel = (r: SourceRow) => ({
-  title: r.title ?? r.localizedTitle ?? r.name ?? '(no title)',
+  title:
+    r.title ??
+    (r.client && r.headline ? `${r.client}: ${r.headline}` : undefined) ??
+    r.localizedTitle ??
+    r.name ??
+    '(no title)',
   slug: r.slug ?? r.fullSlug ?? '',
 });
 

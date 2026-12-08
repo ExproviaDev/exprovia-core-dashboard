@@ -1,6 +1,6 @@
 'use client';
 
-import type { SiteOption } from '../sections/types';
+import type { SiteOption } from '../sites/types';
 import { siteNames } from '../services/websites';
 
 /** "On every website" / "On no website" / "Only on: A, B", like the Main services list */

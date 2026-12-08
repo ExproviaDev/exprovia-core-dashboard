@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { SiteOption } from '@/app/(app)/sections/types';
+import type { SiteOption } from '@/app/(app)/sites/types';
 import { Button, ConfirmButton, inputClass, Spinner, Switch } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
@@ -31,8 +31,8 @@ export default function MappingsPage() {
   const [attachOpen, setAttachOpen] = useState(false);
 
   const sites = useQuery({
-    queryKey: ['section-sites'],
-    queryFn: () => api.get<SiteOption[]>('/sections/sites'),
+    queryKey: ['site-options'],
+    queryFn: () => api.get<SiteOption[]>('/site-options'),
   });
   // ?siteId= keeps the choice on reload and Back; no (or an unknown) id = the first website
   const site = sites.data?.find((s) => s.id === sp.get('siteId')) ?? sites.data?.[0];
