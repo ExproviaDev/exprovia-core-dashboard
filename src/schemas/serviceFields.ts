@@ -12,6 +12,8 @@ type ShowIf = (item: Values, parent?: Values) => boolean;
 type Base = { name: string; label: string; hint?: string; showIf?: ShowIf; wide?: boolean };
 export type FieldDef =
   | (Base & { kind: 'text' | 'textarea'; placeholder?: string; mono?: boolean; rows?: number })
+  /** running text with B and Link buttons and a preview (insights): **bold** and [text](link) only */
+  | (Base & { kind: 'inline'; rows?: number })
   | (Base & { kind: 'number'; placeholder?: string })
   | (Base & { kind: 'select'; options: readonly { value: string; label: string }[]; optional?: boolean })
   | (Base & { kind: 'icon'; optional?: boolean })

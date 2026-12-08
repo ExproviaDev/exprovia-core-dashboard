@@ -3,6 +3,7 @@
 import { Controller, get, useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { IconUrlField } from '@/components/IconUrlField';
 import { ColorField } from '@/components/ColorField';
+import { InlineTextField } from '@/components/InlineTextField';
 import { TagsInput } from '@/components/TagsInput';
 import { Button, Field, inputClass, Switch } from '@/components/ui';
 import { friendlyMessage, SERVICE_ICONS } from '@/schemas/service';
@@ -222,6 +223,25 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
           <FieldsEditor fields={f.fields} base={path} parent={item} />
           <ErrorText message={error} />
         </fieldset>
+      );
+    case 'inline':
+      return (
+        <Controller
+          control={control}
+          name={path}
+          render={({ field }) => (
+            <InlineTextField
+              label={f.label}
+              hint={f.hint}
+              error={error}
+              rows={f.rows}
+              value={(field.value as string) ?? ''}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              ref={field.ref}
+            />
+          )}
+        />
       );
     case 'list':
       return <ListField f={f} path={path} parent={item} options={options} />;
