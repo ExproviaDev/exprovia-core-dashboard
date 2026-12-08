@@ -10,7 +10,7 @@ import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import { slugify } from '@/schemas/common';
-import { ToneField } from '@/components/ToneField';
+import { ColorField } from '@/components/ColorField';
 import { groupForm, toGroupBody, type GroupForm } from '@/schemas/solution';
 import { SiteChecks, SiteModeChoice, useSiteOptions } from '../../services/websites';
 import { GROUPS_KEY, type Group } from '../types';
@@ -22,7 +22,7 @@ const empty: GroupForm = {
   title: '',
   intro: '',
   iconUrl: '',
-  tone: '',
+  color: '',
   statLabel: '',
   badge: '',
   allSites: true,
@@ -78,7 +78,7 @@ export function GroupDrawer({
             title: g.title,
             intro: g.intro,
             iconUrl: g.iconUrl ?? '',
-            tone: g.tone ?? '',
+            color: g.color ?? '',
             statLabel: g.statLabel ?? '',
             badge: g.badge ?? '',
             allSites: allIds.length > 0 && allIds.every((s) => g.siteIds.includes(s)),
@@ -312,16 +312,17 @@ export function GroupDrawer({
             <div className="grid gap-4 sm:grid-cols-2">
               <Controller
                 control={form.control}
-                name="tone"
+                name="color"
                 render={({ field }) => (
-                  <ToneField
-                    label="Colour"
-                    hint="Auto: purple, orange, green by its place."
-                    error={errors.tone?.message}
-                    name={field.name}
+                  <ColorField
+                    label="Color"
+                    hint="Pick one, or type a code. Empty: purple, orange, green by its place."
+                    autoLabel="Auto"
+                    error={errors.color?.message}
                     value={field.value}
                     onChange={field.onChange}
                     onBlur={field.onBlur}
+                    ref={field.ref}
                   />
                 )}
               />

@@ -90,10 +90,10 @@ export const TABS: SolutionTab[] = [
         hint: 'A new group puts it at the end of that group.',
       },
       {
-        kind: 'tone',
-        name: 'tone',
-        label: 'Colour',
-        hint: 'Auto: by its place in the group (purple, orange, green …).',
+        kind: 'color',
+        name: 'color',
+        label: 'Color',
+        hint: 'Pick one, or type a code. Empty: by its place in the group (purple, orange, green …).',
       },
       { kind: 'iconUrl', name: 'iconUrl', label: 'Icon link (optional)', wide: true },
       {

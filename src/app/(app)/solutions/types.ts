@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { ServiceStatus } from '@/schemas/service';
-import type { SolutionSectionKey, Tone } from '@/schemas/solution';
+import type { SolutionSectionKey } from '@/schemas/solution';
 
 // Shapes from exprovia-core-backend src/routes/admin/solutionGroups.route.ts and solutions.route.ts
 
@@ -14,7 +14,7 @@ export type GroupRow = {
   title: string;
   intro: string;
   iconUrl: string | null;
-  tone: Tone | null;
+  color: string | null; // #RRGGBB; null = Auto
   statLabel: string | null;
   badge: string | null;
   position: number;
@@ -32,7 +32,7 @@ export type SolutionRow = {
   name: string;
   summary: string;
   iconUrl: string | null;
-  tone: Tone | null;
+  color: string | null; // #RRGGBB; null = Auto
   status: ServiceStatus;
   groupId: string;
   groupPosition: number;

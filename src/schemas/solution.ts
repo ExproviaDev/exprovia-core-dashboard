@@ -18,15 +18,11 @@ const slug = (max: number) =>
 const text = (max: number) => z.string().trim().min(1, 'Fill this in').max(max, `At most ${max} characters`);
 const optionalText = (max: number) => z.string().trim().max(max, `At most ${max} characters`);
 
-/** The colour of a group or page. '' = Auto (by its place: purple, orange, green, purple …) */
-export const TONES = ['p', 's', 't'] as const;
-export type Tone = (typeof TONES)[number];
-export const TONE_OPTIONS: { value: '' | Tone; label: string }[] = [
-  { value: '', label: 'Auto (by its place)' },
-  { value: 'p', label: 'Purple' },
-  { value: 's', label: 'Orange' },
-  { value: 't', label: 'Green' },
-];
+/** The colour of a group or page: '' = Auto (by its place: purple, orange, green, purple …) */
+export const colorField = z
+  .string()
+  .trim()
+  .refine((v) => v === '' || /^#[0-9a-fA-F]{6}$/.test(v), 'Pick a color, or type one like #5B3DF5');
 
 export const SOLUTION_SECTION_KEYS = ['challenges', 'capabilities', 'process', 'results', 'faqs'] as const;
 export type SolutionSectionKey = (typeof SOLUTION_SECTION_KEYS)[number];
@@ -41,7 +37,7 @@ export const groupForm = z
     title: text(255),
     intro: text(5000),
     iconUrl: iconUrlField,
-    tone: z.enum(['', ...TONES]),
+    color: colorField,
     statLabel: optionalText(100),
     badge: optionalText(100),
     allSites: z.boolean(),
@@ -58,7 +54,7 @@ export const toGroupBody = ({ allSites: _a, siteIds: _s, ...v }: GroupForm) => (
   ...v,
   anchor: v.anchor || null,
   iconUrl: v.iconUrl || null,
-  tone: v.tone || null,
+  color: v.color.toUpperCase() || null,
   statLabel: v.statLabel || null,
   badge: v.badge || null,
 });
