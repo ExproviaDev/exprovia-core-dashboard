@@ -7,7 +7,7 @@ const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
 /**
  * A color picker and its #RRGGBB code, the same as on Main services.
- * With `autoLabel`, empty is allowed: the website then picks the color by its place.
+ * With `autoLabel`, empty is allowed: the hint says what the website then uses.
  */
 export function ColorField({
   label,
@@ -55,7 +55,7 @@ export function ColorField({
           autoComplete="off"
           spellCheck={false}
           maxLength={7}
-          placeholder={autoLabel ? `${autoLabel} (by its place)` : '#5B3DF5'}
+          placeholder={autoLabel ?? '#5B3DF5'} // the hint says what Auto means here
           className={`${inputClass} min-w-0 font-mono ${value ? 'uppercase' : ''}`}
           aria-invalid={!!error}
           aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
