@@ -153,30 +153,6 @@ export const TABS: InsightTab[] = [
     ],
   },
   {
-    key: 'cta',
-    label: 'CTA',
-    group: 'Page',
-    text: 'The call-to-action box at the end. All empty: the website’s usual CTA shows.',
-    main: [
-      { kind: 'text', name: 'ctaHeading', label: 'Heading (optional)', wide: true },
-      { kind: 'textarea', name: 'ctaText', label: 'Text (optional)', wide: true, rows: 3 },
-      {
-        kind: 'text',
-        name: 'ctaLabel',
-        label: 'Button text (optional)',
-        hint: 'Fill both the text and the link, or neither.',
-      },
-      {
-        kind: 'text',
-        name: 'ctaHref',
-        label: 'Button link (optional)',
-        mono: true,
-        placeholder: '/#contact',
-        hint: '#anchor, /path or an https:// link.',
-      },
-    ],
-  },
-  {
     key: 'related',
     label: 'Related',
     group: 'Page',

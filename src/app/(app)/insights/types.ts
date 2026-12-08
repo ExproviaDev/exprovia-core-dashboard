@@ -86,10 +86,6 @@ export type InsightEditor = {
   seoDescription: string | null;
   focusKeyword: string | null;
   keywords: string[];
-  ctaHeading: string | null;
-  ctaText: string | null;
-  ctaLabel: string | null;
-  ctaHref: string | null;
   status: ServiceStatus;
   publishedAt: string | null;
   contentUpdatedAt: string | null;
