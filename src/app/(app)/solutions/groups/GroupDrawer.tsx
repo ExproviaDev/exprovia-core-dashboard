@@ -10,7 +10,8 @@ import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import { slugify } from '@/schemas/common';
-import { groupForm, toGroupBody, TONE_OPTIONS, type GroupForm } from '@/schemas/solution';
+import { ToneField } from '@/components/ToneField';
+import { groupForm, toGroupBody, type GroupForm } from '@/schemas/solution';
 import { SiteChecks, SiteModeChoice, useSiteOptions } from '../../services/websites';
 import { GROUPS_KEY, type Group } from '../types';
 
@@ -309,21 +310,21 @@ export function GroupDrawer({
               )}
             />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                label="Colour"
-                error={errors.tone?.message}
-                hint="Auto: purple, orange, green by its place."
-              >
-                {(fid, d) => (
-                  <select id={fid} className={inputClass} aria-describedby={d} {...form.register('tone')}>
-                    {TONE_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
+              <Controller
+                control={form.control}
+                name="tone"
+                render={({ field }) => (
+                  <ToneField
+                    label="Colour"
+                    hint="Auto: purple, orange, green by its place."
+                    error={errors.tone?.message}
+                    name={field.name}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
                 )}
-              </Field>
+              />
               {input(
                 'statLabel',
                 'Counter label (optional)',

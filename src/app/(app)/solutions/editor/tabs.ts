@@ -1,5 +1,5 @@
 import type { FieldDef } from '@/schemas/serviceFields';
-import { TONE_OPTIONS, type SolutionSectionKey } from '@/schemas/solution';
+import { type SolutionSectionKey } from '@/schemas/solution';
 import type { SolutionEditor } from '../types';
 
 /**
@@ -90,12 +90,10 @@ export const TABS: SolutionTab[] = [
         hint: 'A new group puts it at the end of that group.',
       },
       {
-        kind: 'select',
+        kind: 'tone',
         name: 'tone',
         label: 'Colour',
-        optional: true,
-        options: TONE_OPTIONS.filter((o) => o.value),
-        hint: '— None —: by its place in the group (purple, orange, green …).',
+        hint: 'Auto: by its place in the group (purple, orange, green …).',
       },
       { kind: 'iconUrl', name: 'iconUrl', label: 'Icon link (optional)', wide: true },
       {

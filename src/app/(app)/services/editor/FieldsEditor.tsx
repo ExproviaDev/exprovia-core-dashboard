@@ -2,6 +2,7 @@
 
 import { Controller, get, useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { IconUrlField } from '@/components/IconUrlField';
+import { ToneField } from '@/components/ToneField';
 import { TagsInput } from '@/components/TagsInput';
 import { Button, Field, inputClass, Switch } from '@/components/ui';
 import { friendlyMessage, SERVICE_ICONS } from '@/schemas/service';
@@ -151,6 +152,24 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
         </Field>
       );
     }
+    case 'tone':
+      return (
+        <Controller
+          control={control}
+          name={path}
+          render={({ field }) => (
+            <ToneField
+              label={f.label}
+              hint={f.hint}
+              error={error}
+              name={field.name}
+              value={(field.value as string) ?? ''}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
+      );
     case 'iconUrl':
       return (
         <Controller

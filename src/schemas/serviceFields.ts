@@ -17,6 +17,8 @@ export type FieldDef =
   | (Base & { kind: 'icon'; optional?: boolean })
   /** a Cloudinary SVG link with a preview (solutions); '' = no icon */
   | (Base & { kind: 'iconUrl' })
+  /** a colour shown as swatches (solutions): '' = Auto, or p / s / t */
+  | (Base & { kind: 'tone' })
   | (Base & { kind: 'checkbox' })
   | (Base & { kind: 'tags'; max: number; placeholder?: string })
   /** { label, href } — both empty means "no link" */
