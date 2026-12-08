@@ -63,6 +63,7 @@ describe('solutions in Mappings', () => {
     expect(featuredLabel('SOLUTION_GROUP')).toBe('On the home page');
     expect(featuredLabel('SOLUTION')).toBe('Most requested');
     expect(featuredLabel('SERVICE')).toBe('Featured');
+    expect(featuredLabel('INSIGHT')).toBe('Editor’s pick');
   });
 
   it('reads a solution by its name', () => {

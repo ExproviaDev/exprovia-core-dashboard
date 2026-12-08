@@ -5,6 +5,7 @@ export const ENTITY_TYPES = [
   'CASE_STUDY',
   'SOLUTION_GROUP',
   'SOLUTION',
+  'INSIGHT',
 ] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 
@@ -15,6 +16,7 @@ export const TYPE_LABEL: Record<EntityType, string> = {
   CASE_STUDY: 'Case studies',
   SOLUTION_GROUP: 'Solution groups',
   SOLUTION: 'Solutions',
+  INSIGHT: 'Insights',
 };
 
 /** Where the "Attach" picker gets its options (the content's own admin list) */
@@ -25,6 +27,7 @@ export const SOURCE: Record<EntityType, string> = {
   CASE_STUDY: '/case-studies',
   SOLUTION_GROUP: '/solution-groups', // not paged and no search: filtered in the picker
   SOLUTION: '/solutions',
+  INSIGHT: '/insights',
 };
 
 /** One row of the picker, whatever the content type */
@@ -49,7 +52,13 @@ export const searchesHere = (t: EntityType) => t === 'SERVICE_CATEGORY' || t ===
 
 /** What the Featured switch means for each list */
 export const featuredLabel = (t: EntityType) =>
-  t === 'SOLUTION_GROUP' ? 'On the home page' : t === 'SOLUTION' ? 'Most requested' : 'Featured';
+  t === 'SOLUTION_GROUP'
+    ? 'On the home page'
+    : t === 'SOLUTION'
+      ? 'Most requested'
+      : t === 'INSIGHT'
+        ? 'Editor’s pick'
+        : 'Featured';
 
 /** ?entityType= from the URL; anything else → SERVICE */
 export const readType = (v: string | null): EntityType =>

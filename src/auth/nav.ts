@@ -32,6 +32,12 @@ export const NAV: { href: string; label: string; roles: Role[]; icon: string }[]
     icon: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3',
   },
   {
+    href: '/insights',
+    label: 'Insights',
+    roles: ['CONTENT_WRITER'],
+    icon: 'M4 5h16v14H4zM8 9h8M8 13h8M8 17h5',
+  },
+  {
     href: '/locations',
     label: 'City pages',
     roles: ['CONTENT_WRITER'],

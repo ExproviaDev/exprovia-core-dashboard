@@ -20,6 +20,9 @@ export const KNOWN_TAGS = [
   'solution-groups',
   'solution-pages',
   'solution-page:<slug>',
+  'insights',
+  'insight:<slug>',
+  'insight-categories',
 ];
 
 const TAG_RE = /^[a-z0-9][a-z0-9:_-]{0,255}$/;
