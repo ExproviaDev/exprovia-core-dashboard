@@ -17,7 +17,9 @@ export const KNOWN_TAGS = [
   'service-page:<slug>',
   'locations',
   'case-studies',
+  'solution-groups',
   'solution-pages',
+  'solution-page:<slug>',
 ];
 
 const TAG_RE = /^[a-z0-9][a-z0-9:_-]{0,255}$/;

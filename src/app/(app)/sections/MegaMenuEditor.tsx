@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import Link from 'next/link';
 import { useMutation } from '@tanstack/react-query';
 import { useFieldArray, useForm, useFormContext, FormProvider, type FieldPath } from 'react-hook-form';
 import { Button, inputClass } from '@/components/ui';
@@ -146,6 +147,13 @@ export function MegaMenuEditor({
       <form noValidate onSubmit={form.handleSubmit((v) => save.mutate(v))} className="space-y-4">
         <p className="text-sm text-ink-soft">
           The menu in the website header. Each column has a title and a list of links. Addresses start with /.
+        </p>
+        <p className="rounded-xl border border-line bg-canvas/60 px-3 py-2 text-sm text-ink-soft">
+          The Solutions columns are not made here: they come from the{' '}
+          <Link href="/solutions/groups" className="font-medium text-accent hover:underline">
+            Solutions page
+          </Link>{' '}
+          (its live groups and pages on this website).
         </p>
 
         {columns.fields.length === 0 && (
