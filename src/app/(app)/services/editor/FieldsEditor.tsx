@@ -72,9 +72,9 @@ export function FieldsEditor({
   options?: Options;
 }) {
   const { control } = useFormContext();
-  // the values next to these fields, for showIf (a tab form is small, so watching it all is cheap)
-  const all = useWatch({ control });
-  const item = ((base ? get(all, base) : all) ?? {}) as Values;
+  // the values next to these fields, for showIf: only this part of the form, so typing in one block
+  // of a big form (the case study roadmap) does not redraw every other block
+  const item = (useWatch({ control, name: (base || undefined) as string }) ?? {}) as Values;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {fields.map((f) =>

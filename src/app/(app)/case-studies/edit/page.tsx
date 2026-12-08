@@ -2,13 +2,14 @@
 
 import { useSearchParams } from 'next/navigation';
 import { MissingId } from '@/components/FormPage';
-import { CaseStudyForm } from '../CaseStudyForm';
+import { CaseStudyEditor } from '../editor/CaseStudyEditor';
 
-// /case-studies/edit?id=… — the Suspense in (app)/layout.tsx covers this useSearchParams
+// /case-studies/edit?id=…&tab=roadmap — the Suspense in (app)/layout.tsx covers this useSearchParams
 export default function EditCaseStudyPage() {
   const id = useSearchParams().get('id');
+  // key: another id → a fresh editor, nothing left over from the last case study
   return id ? (
-    <CaseStudyForm key={id} id={id} />
+    <CaseStudyEditor key={id} id={id} />
   ) : (
     <MissingId noun="case study" backHref="/case-studies" backLabel="All case studies" />
   );
