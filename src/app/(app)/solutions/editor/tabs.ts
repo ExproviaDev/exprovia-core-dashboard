@@ -97,6 +97,15 @@ export const TABS: SolutionTab[] = [
       },
       { kind: 'iconUrl', name: 'iconUrl', label: 'Icon link (optional)', wide: true },
       {
+        kind: 'text',
+        name: 'imageUrl',
+        label: 'Picture link (optional)',
+        mono: true,
+        wide: true,
+        placeholder: 'https://cdn.example.com/lead-generation.jpg',
+        hint: 'For its card on the home page. A full https:// link. Empty: the website’s own picture.',
+      },
+      {
         kind: 'textarea',
         name: 'summary',
         label: 'Summary',
