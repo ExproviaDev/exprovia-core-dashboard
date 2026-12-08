@@ -1,0 +1,14 @@
+node_modules
+.next
+coverage
+.env
+.env.*
+.git
+.github
+.husky
+.vscode
+.claude
+*.log
+*.tsbuildinfo
+Dockerfile
+.dockerignore
