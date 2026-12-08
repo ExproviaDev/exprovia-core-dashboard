@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import {
+  categoryForm,
+  inlineIssue,
+  inlinePieces,
+  newInsightForm,
+  plainText,
+  toCategoryBody,
+} from './insight';
+
+describe('inlineIssue (the same rule as the backend)', () => {
+  it('allows bold and safe links', () => {
+    expect(
+      inlineIssue('Read **this** [guide](/insights) or [FAQ](#faq) or [docs](https://x.example)'),
+    ).toBeNull();
+  });
+
+  it('rejects HTML, unsafe links, empty link text and an open link', () => {
+    expect(inlineIssue('Hi <script>x</script>')).toMatch(/HTML/);
+    expect(inlineIssue('[x](javascript:alert(1))')).toMatch(/not a safe link/);
+    expect(inlineIssue('[x](//evil.example)')).toMatch(/not a safe link/);
+    expect(inlineIssue('[](/x)')).toMatch(/needs some text/);
+    expect(inlineIssue('[x](/a b)')).not.toBeNull();
+  });
+});
+
+describe('inlinePieces (the preview)', () => {
+  it('splits text into plain, bold and link pieces', () => {
+    expect(inlinePieces('A **b** [c](/d) e')).toEqual([
+      { kind: 'text', text: 'A ' },
+      { kind: 'bold', text: 'b' },
+      { kind: 'text', text: ' ' },
+      { kind: 'link', text: 'c', href: '/d' },
+      { kind: 'text', text: ' e' },
+    ]);
+  });
+
+  it('plainText drops the marks', () => {
+    expect(plainText('A **b** [c](/d)')).toBe('A b c');
+  });
+});
+
+describe('forms', () => {
+  it('a new article needs a lowercase slug and a category', () => {
+    const ok = {
+      title: 'T',
+      slug: 'my-post',
+      excerpt: 'E',
+      categoryId: '00000000-0000-4000-8000-000000000000',
+    };
+    expect(newInsightForm.safeParse(ok).success).toBe(true);
+    expect(newInsightForm.safeParse({ ...ok, slug: 'My Post' }).success).toBe(false);
+    expect(newInsightForm.safeParse({ ...ok, categoryId: '' }).success).toBe(false);
+  });
+
+  it('a category colour: empty = null, a code is saved in capitals', () => {
+    const v = categoryForm.parse({ label: 'AI', tag: 'AI', slug: 'ai', color: '#0b8f6e' });
+    expect(toCategoryBody(v).color).toBe('#0B8F6E');
+    expect(toCategoryBody({ ...v, color: '' }).color).toBeNull();
+    expect(categoryForm.safeParse({ ...v, color: 'purple' }).success).toBe(false);
+  });
+});

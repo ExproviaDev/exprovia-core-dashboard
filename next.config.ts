@@ -1,7 +1,8 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Docker: .next/standalone has its own server.js + only the node_modules it needs
+  output: 'standalone',
   cacheComponents: true,
   partialPrefetching: true,
 };
