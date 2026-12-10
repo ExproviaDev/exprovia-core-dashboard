@@ -30,6 +30,7 @@ type FormData = {
   [key: string]: unknown;
   techStack?: { group: string; items: string[] }[];
   related?: { id: string; slug: string }[];
+  sections?: { sectionKey: string; eyebrow: string | null; heading: string | null; intro: string | null }[];
 };
 const empty: FormData = {
   slug: '',
@@ -106,6 +107,9 @@ export function WorkForm({ id }: { id?: string }) {
           .map((x) => [x.title, x.description, x.duration ?? ''].join(' | '))
           .join('\n'),
         techStack: (one.data.techStack ?? []).map((x) => `${x.group} | ${x.items.join(', ')}`).join('\n'),
+        sectionHeadings: (one.data.sections ?? [])
+          .map((x) => [x.sectionKey, x.eyebrow ?? '', x.heading ?? '', x.intro ?? ''].join(' | '))
+          .join('\n'),
       });
       setForm((s) => ({ ...s, relatedIds: (one.data.related ?? []).map((x) => x.id) }));
     }
@@ -128,6 +132,12 @@ export function WorkForm({ id }: { id?: string }) {
             .filter(Boolean),
         };
       });
+      const sectionHeadings = rows('sectionHeadings', 4).map(([key, eyebrow, heading, intro]) => ({
+        key,
+        eyebrow: eyebrow || null,
+        heading: heading || null,
+        intro: intro || null,
+      }));
       const body = {
         ...form,
         tags: splitLines(tagLines),
@@ -147,6 +157,7 @@ export function WorkForm({ id }: { id?: string }) {
           duration: duration || null,
         })),
         techStack,
+        sectionHeadings,
       };
       let row: { id: string };
       if (id) {
@@ -339,6 +350,11 @@ export function WorkForm({ id }: { id?: string }) {
           'techStack',
           'Technology groups',
           'One per line: group name | comma-separated technologies',
+        )}
+        {listField(
+          'sectionHeadings',
+          'Section heading overrides',
+          'One per line: overview/highlights/gallery/process | eyebrow | heading | intro',
         )}
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold">Categories</legend>
