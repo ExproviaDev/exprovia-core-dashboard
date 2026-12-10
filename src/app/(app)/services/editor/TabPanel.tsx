@@ -101,7 +101,15 @@ export function TabPanel({
 
   return (
     <FormProvider {...form}>
-      <form noValidate onSubmit={form.handleSubmit((v) => save.mutate(v))} className="space-y-6">
+      <form
+        noValidate
+        onSubmit={(e) => {
+          // a server error with no input under it (e.g. on "items") would block every later submit
+          form.clearErrors();
+          form.handleSubmit((v) => save.mutate(v))(e);
+        }}
+        className="space-y-6"
+      >
         <FormCard title={tab.label} text={tab.text}>
           {tab.main && <FieldsEditor fields={tab.main} base="main" options={options} />}
           {tab.section && (
