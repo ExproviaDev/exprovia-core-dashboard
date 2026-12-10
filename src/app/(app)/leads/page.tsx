@@ -12,6 +12,7 @@ import { useUrlState } from '@/lib/useUrlState';
 import { LEAD_STATUS, leadFilters, SYNC_STATUS, toLeadQuery } from '@/schemas/lead';
 import { ExportMenu, type ExportType } from './ExportMenu';
 import { LeadDrawer } from './LeadDrawer';
+import { LeadFormOptionsDrawer } from './LeadFormOptionsDrawer';
 import { SendEmailModal, type Audience } from './SendEmailModal';
 import {
   EmailBadge,
@@ -32,6 +33,7 @@ export default function LeadsPage() {
   // picked rows stay picked across pages; a new filter starts again
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [sendOpen, setSendOpen] = useState(false);
+  const [formOptionsOpen, setFormOptionsOpen] = useState(false);
   const filterKey = FILTERS.map((k) => sp.get(k) ?? '').join('|') + '|' + (sp.get('q') ?? '');
   const [shownKey, setShownKey] = useState(filterKey);
   if (shownKey !== filterKey) {
@@ -69,7 +71,10 @@ export default function LeadsPage() {
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Leads</h1>
           <p className="text-ink-soft">Everyone who filled in a contact form on any website, newest first.</p>
         </div>
-        <ExportMenu onPick={exportAs} loading={exporting} disabled={!f.success} />
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setFormOptionsOpen(true)}>Lead form options</Button>
+          <ExportMenu onPick={exportAs} loading={exporting} disabled={!f.success} />
+        </div>
       </header>
 
       <div className="grid grid-cols-1 gap-3 rounded-3xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
@@ -241,6 +246,7 @@ export default function LeadsPage() {
       />
 
       {openId && <LeadDrawer id={openId} onClose={() => update({ lead: undefined })} />}
+      {formOptionsOpen && <LeadFormOptionsDrawer onClose={() => setFormOptionsOpen(false)} />}
       {sendOpen && (
         <SendEmailModal
           open
