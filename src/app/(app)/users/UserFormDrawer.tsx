@@ -9,6 +9,7 @@ import { useMe } from '@/auth/useMe';
 import { Button, ConfirmButton, Field, inputClass, PasswordInput, Switch } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
+import { LEAVE_MESSAGE } from '@/lib/useLeaveGuard';
 import { pickDirty, showApiError } from '@/lib/formErrors';
 import {
   generatePassword,
@@ -61,6 +62,10 @@ export function UserFormDrawer({ user, onClose }: { user: User | null; onClose: 
       : { email: '', name: '', role: 'CONTENT_WRITER', isActive: true, password: '' },
   });
   const { errors, isDirty, dirtyFields } = form.formState;
+  // Esc, a click outside and the × ask first when there are unsaved changes
+  const dismiss = () => {
+    if (!isDirty || window.confirm(LEAVE_MESSAGE)) onClose();
+  };
 
   const done = (msg: string) => {
     qc.invalidateQueries({ queryKey: ['list', '/users'] });
@@ -92,15 +97,16 @@ export function UserFormDrawer({ user, onClose }: { user: User | null; onClose: 
         // here too. Leave that one alone so it closes only the question.
         if (e.target !== ref.current) return;
         e.preventDefault(); // Esc
-        onClose();
+        dismiss();
       }}
       onClose={(e) => {
         // Chrome closes the dialog on a second Esc even when cancel is prevented
         if (e.target !== ref.current || hiding.current || ref.current?.open) return;
-        onClose();
+        if (!isDirty || window.confirm(LEAVE_MESSAGE)) onClose();
+        else ref.current?.showModal(); // stay: open it again
       }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose(); // backdrop
+        if (e.target === ref.current) dismiss(); // backdrop
       }}
       className="my-0 mr-0 ml-auto h-full max-h-none w-full max-w-md border-l border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
     >
@@ -112,7 +118,7 @@ export function UserFormDrawer({ user, onClose }: { user: User | null; onClose: 
           <button
             type="button"
             aria-label="Close"
-            onClick={onClose}
+            onClick={dismiss}
             className="rounded-lg p-1.5 text-ink-faint transition hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
           >
             <svg
