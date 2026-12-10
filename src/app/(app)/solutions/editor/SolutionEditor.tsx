@@ -52,6 +52,8 @@ export function SolutionEditor({ id }: { id: string }) {
     Promise.all([
       qc.invalidateQueries({ queryKey: key }),
       qc.invalidateQueries({ queryKey: ['list', '/solutions'] }),
+      // the ↑ ↓ order list of every group: a group change moves the solution between them
+      qc.invalidateQueries({ queryKey: ['solutions-in-group'] }),
       qc.invalidateQueries({ queryKey: GROUPS_KEY }),
     ]);
 
@@ -79,6 +81,7 @@ export function SolutionEditor({ id }: { id: string }) {
     mutationFn: () => api.del(`/solutions/${id}`),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['list', '/solutions'] });
+      qc.invalidateQueries({ queryKey: ['solutions-in-group'] });
       qc.invalidateQueries({ queryKey: GROUPS_KEY });
       qc.removeQueries({ queryKey: key });
       toast({ tone: 'green', message: `${solution.data?.name ?? 'The solution'} was deleted` });
