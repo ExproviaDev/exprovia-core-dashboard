@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { FormProvider, useForm, useFormContext } from 'react-hook-form';
 import { FormCard } from '@/components/FormPage';
-import { Button } from '@/components/ui';
+import { Button, inputClass } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
@@ -36,33 +36,27 @@ function CategoryPicker({ categories }: { categories: WorkCategory[] }) {
   const { watch, setValue } = useFormContext<Values>();
   const selected = (watch('main.categoryIds') as string[] | undefined) ?? [];
   return (
-    <FormCard
-      title="Work categories"
-      text="Choose the categories used to filter this Work item. A Work item can use more than one."
-    >
+    <FormCard title="Work categories" text="Choose the single category this Work item belongs to.">
       {categories.length ? (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <select
+          aria-label="Work category"
+          className={inputClass}
+          value={selected[0] ?? ''}
+          onChange={(event) =>
+            setValue('main.categoryIds', event.target.value ? [event.target.value] : [], {
+              shouldDirty: true,
+            })
+          }
+        >
+          <option value="" disabled>
+            Choose a category
+          </option>
           {categories.map((category) => (
-            <li key={category.id}>
-              <label
-                className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 ${selected.includes(category.id) ? 'border-accent bg-accent-soft/50' : 'border-line hover:bg-canvas'}`}
-              >
-                <input
-                  type="checkbox"
-                  className="size-4 accent-accent"
-                  checked={selected.includes(category.id)}
-                  onChange={(event) => {
-                    const next = event.target.checked
-                      ? [...selected, category.id]
-                      : selected.filter((id) => id !== category.id);
-                    setValue('main.categoryIds', next, { shouldDirty: true });
-                  }}
-                />
-                <span className="font-medium text-ink">{category.name}</span>
-              </label>
-            </li>
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
           ))}
-        </ul>
+        </select>
       ) : (
         <p className="text-sm text-ink-faint">Add a category under Work → Categories first.</p>
       )}
