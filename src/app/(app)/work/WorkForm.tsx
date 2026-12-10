@@ -169,6 +169,16 @@ export function WorkForm({ id }: { id?: string }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['work', id] }),
     onError: (err) => showApiError(err),
   });
+  const unpublish = useMutation({
+    mutationFn: () => api.post(`/work/${id}/unpublish`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['work', id] }),
+    onError: (err) => showApiError(err),
+  });
+  const archive = useMutation({
+    mutationFn: () => api.post(`/work/${id}/archive`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['work', id] }),
+    onError: (err) => showApiError(err),
+  });
   const field = (key: string, label: string, multiline = false) => (
     <Field label={label}>
       {(fid) =>
@@ -227,9 +237,17 @@ export function WorkForm({ id }: { id?: string }) {
         </div>
         <div className="flex gap-2">
           {id && (
-            <Button type="button" onClick={() => publish.mutate()} loading={publish.isPending}>
-              Publish
-            </Button>
+            <>
+              <Button type="button" onClick={() => publish.mutate()} loading={publish.isPending}>
+                Publish
+              </Button>
+              <Button type="button" onClick={() => unpublish.mutate()} loading={unpublish.isPending}>
+                Unpublish
+              </Button>
+              <Button type="button" onClick={() => archive.mutate()} loading={archive.isPending}>
+                Archive
+              </Button>
+            </>
           )}
           <Button type="submit" variant="primary" loading={save.isPending}>
             Save Work
@@ -240,16 +258,36 @@ export function WorkForm({ id }: { id?: string }) {
         {field('slug', 'URL slug')}
         {field('client', 'Client')}
         {field('sector', 'Sector')}
+        {field('tone', 'Card accent (p, s or t)')}
+        <Field label="Card visual type">
+          {(fid) => (
+            <select
+              id={fid}
+              className={inputClass}
+              value={String(form.visualKind ?? 'image')}
+              onChange={(e) => setForm((s) => ({ ...s, visualKind: e.target.value }))}
+            >
+              <option value="image">Image</option>
+              <option value="mockup">Mockup</option>
+              <option value="video">Video</option>
+            </select>
+          )}
+        </Field>
         {field('headline', 'Headline')}
         {field('summary', 'Summary', true)}
         {field('visualSrc', 'Card image URL')}
         {field('visualAlt', 'Image alt text')}
+        {field('mockup', 'Built-in mockup name')}
         {field('overlayTitle', 'Visual overlay title')}
         {field('overlayText', 'Visual overlay text', true)}
         {field('heroEyebrow', 'Hero eyebrow')}
         {field('heroIntro', 'Page intro', true)}
         {field('heroCoverSrc', 'Page cover URL')}
+        {field('heroCoverAlt', 'Page cover alt text')}
         {field('liveUrl', 'Live URL')}
+        {field('storyLabel', 'Alternate story link label')}
+        {field('storyHref', 'Alternate story link URL')}
+        {field('updatedOn', 'Last updated date (YYYY-MM-DD)')}
         {field('challenge', 'Challenge', true)}
         {field('solution', 'Solution', true)}
         {field('outcome', 'Outcome', true)}
