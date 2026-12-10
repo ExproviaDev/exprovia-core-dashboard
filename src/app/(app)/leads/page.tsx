@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import Link from 'next/link';
 import { DataTable } from '@/components/DataTable';
 import { Button, inputClass } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -69,7 +70,12 @@ export default function LeadsPage() {
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Leads</h1>
           <p className="text-ink-soft">Everyone who filled in a contact form on any website, newest first.</p>
         </div>
-        <ExportMenu onPick={exportAs} loading={exporting} disabled={!f.success} />
+        <div className="flex flex-wrap gap-2">
+          <Link href="/leads/form">
+            <Button>Lead form options</Button>
+          </Link>
+          <ExportMenu onPick={exportAs} loading={exporting} disabled={!f.success} />
+        </div>
       </header>
 
       <div className="grid grid-cols-1 gap-3 rounded-3xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">

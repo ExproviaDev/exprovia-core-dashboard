@@ -16,6 +16,8 @@ export type LeadRow = {
   createdAt: string;
   company: string | null;
   serviceInterest: string | null;
+  goal: string | null;
+  budget: string | null;
   marketingConsent: boolean;
   unsubscribed: boolean; // on the do-not-email list (unsubscribed, bounced, marked as spam)
 };

@@ -122,6 +122,7 @@ export const categoryForm = z
       .trim()
       .max(2000, 'At most 2000 characters')
       .regex(/^https:\/\/\S+$/, 'Add the picture as an https:// link'),
+    leadFormEnabled: z.boolean(),
     status: z.enum(SERVICE_STATUSES),
     // which websites show it: every one, or only the ticked ones (sent apart, to PUT /service-categories/:id/sites)
     allSites: z.boolean(),
