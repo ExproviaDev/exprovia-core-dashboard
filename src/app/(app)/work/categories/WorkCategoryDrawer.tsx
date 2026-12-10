@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { Button, ConfirmButton, Field, inputClass } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { api, ApiError } from '@/lib/api';
+import { LEAVE_MESSAGE } from '@/lib/useLeaveGuard';
 import { showApiError } from '@/lib/formErrors';
 import { slugify } from '@/schemas/common';
 import type { WorkCategory } from '../types';
@@ -19,7 +20,10 @@ const categoryForm = z.object({
     .trim()
     .min(2, 'Needs at least 2 characters')
     .max(100)
-    .regex(/^[a-z][a-z0-9-]*$/, 'Use lowercase letters, numbers and hyphens.'),
+    .regex(
+      /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/,
+      'Use lowercase letters, numbers and single hyphens, starting with a letter',
+    ),
 });
 type CategoryForm = z.infer<typeof categoryForm>;
 
@@ -49,6 +53,10 @@ export function WorkCategoryDrawer({
     defaultValues: category ? { name: category.name, slug: category.slug } : { name: '', slug: '' },
   });
   const { errors, isDirty } = form.formState;
+  // Esc, a click outside and the × ask first when there are unsaved changes
+  const dismiss = () => {
+    if (!isDirty || window.confirm(LEAVE_MESSAGE)) onClose();
+  };
   const done = (message: string) => {
     void qc.invalidateQueries({ queryKey: ['work-categories'] });
     void qc.invalidateQueries({ queryKey: ['/work'] });
@@ -87,14 +95,15 @@ export function WorkCategoryDrawer({
       onCancel={(event) => {
         if (event.target !== ref.current) return;
         event.preventDefault();
-        onClose();
+        dismiss();
       }}
       onClose={(event) => {
         if (event.target !== ref.current || hiding.current || ref.current?.open) return;
-        onClose();
+        if (!isDirty || window.confirm(LEAVE_MESSAGE)) onClose();
+        else ref.current?.showModal(); // stay: open it again
       }}
       onClick={(event) => {
-        if (event.target === ref.current) onClose();
+        if (event.target === ref.current) dismiss();
       }}
       className="my-0 mr-0 ml-auto h-full max-h-none w-full max-w-xl border-l border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
     >
@@ -110,7 +119,7 @@ export function WorkCategoryDrawer({
           <button
             type="button"
             aria-label="Close"
-            onClick={onClose}
+            onClick={dismiss}
             className="rounded-lg p-1.5 text-ink-faint transition hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
           >
             <svg

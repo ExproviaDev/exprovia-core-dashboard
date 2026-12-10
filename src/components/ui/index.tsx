@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { LEAVE_MESSAGE } from '@/lib/useLeaveGuard';
 
 // Small own UI kit: Tailwind classes in one place, so every page looks the same.
 // Colors come from the theme tokens in src/app/globals.css.
@@ -130,6 +131,7 @@ export function Modal({
   children,
   dismissable = true,
   wide,
+  dirty,
 }: {
   open: boolean;
   onClose: () => void;
@@ -137,9 +139,14 @@ export function Modal({
   children: ReactNode;
   dismissable?: boolean;
   wide?: boolean; // for big editors (e.g. the menu editor)
+  /** unsaved changes: Esc, a click outside and the × ask before closing */
+  dirty?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const hiding = useRef(false);
+  const dismiss = () => {
+    if (!dirty || window.confirm(LEAVE_MESSAGE)) onClose();
+  };
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -160,16 +167,16 @@ export function Modal({
       ref={ref}
       onCancel={(e) => {
         e.preventDefault(); // Esc
-        if (dismissable) onClose();
+        if (dismissable) dismiss();
       }}
       onClick={(e) => {
-        if (dismissable && e.target === ref.current) onClose(); // backdrop
+        if (dismissable && e.target === ref.current) dismiss(); // backdrop
       }}
       onClose={() => {
         // Chrome closes the dialog on a second Esc even when cancel is prevented
         // (the close event comes late: skip it if we closed it to hide, or it is open again)
         if (!open || hiding.current || ref.current?.open) return;
-        if (dismissable) onClose();
+        if (dismissable && (!dirty || window.confirm(LEAVE_MESSAGE))) onClose();
         else ref.current?.showModal(); // must stay open → open it again
       }}
       className={`${dialogClass} ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
@@ -182,7 +189,7 @@ export function Modal({
               <button
                 type="button"
                 aria-label="Close"
-                onClick={onClose}
+                onClick={dismiss}
                 className={`rounded-lg p-1.5 text-ink-faint transition hover:bg-canvas hover:text-ink ${focusRing}`}
               >
                 <svg

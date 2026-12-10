@@ -36,19 +36,6 @@ export const EXTRA_AFTER = [
   'faq',
 ] as const;
 export const SECTION_BACKGROUNDS = ['plain', 'dotted', 'lavender', 'peach'] as const;
-/** Anchor ids the built-in sections use; an extra section may not take one */
-export const RESERVED_SECTION_IDS = [
-  'main',
-  'overview',
-  'use-cases',
-  'features',
-  'how-it-works',
-  'integrations',
-  'process',
-  'pricing',
-  'security',
-  'faq',
-];
 
 // ───────── Links ─────────
 

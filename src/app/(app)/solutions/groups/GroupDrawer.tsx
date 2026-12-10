@@ -8,6 +8,7 @@ import { LucideIconField } from '@/components/LucideIconField';
 import { Button, ConfirmButton, Field, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
+import { LEAVE_MESSAGE } from '@/lib/useLeaveGuard';
 import { showApiError } from '@/lib/formErrors';
 import { slugify } from '@/schemas/common';
 import { ColorField } from '@/components/ColorField';
@@ -87,6 +88,10 @@ export function GroupDrawer({
         : undefined,
   });
   const { errors, isDirty } = form.formState;
+  // Esc, a click outside and the × ask first when there are unsaved changes
+  const dismiss = () => {
+    if (!isDirty || window.confirm(LEAVE_MESSAGE)) onClose();
+  };
   const slug = useWatch({ control: form.control, name: 'slug' });
   const anchor = useWatch({ control: form.control, name: 'anchor' });
   const allSites = useWatch({ control: form.control, name: 'allSites' });
@@ -94,6 +99,8 @@ export function GroupDrawer({
   const done = (msg: string) => {
     qc.invalidateQueries({ queryKey: GROUPS_KEY });
     qc.invalidateQueries({ queryKey: ['mappings'] });
+    // the solutions table shows the group name
+    qc.invalidateQueries({ queryKey: ['list', '/solutions'] });
     qc.removeQueries({ queryKey: ['solution-group', id] });
     toast({ tone: 'green', message: msg });
     onClose();
@@ -177,14 +184,15 @@ export function GroupDrawer({
         // Esc in the nested "Delete?" dialog lands here too: leave that one alone
         if (e.target !== ref.current) return;
         e.preventDefault();
-        onClose();
+        dismiss();
       }}
       onClose={(e) => {
         if (e.target !== ref.current || hiding.current || ref.current?.open) return;
-        onClose();
+        if (!isDirty || window.confirm(LEAVE_MESSAGE)) onClose();
+        else ref.current?.showModal(); // stay: open it again
       }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose(); // backdrop
+        if (e.target === ref.current) dismiss(); // backdrop
       }}
       className="my-0 mr-0 ml-auto h-full max-h-none w-full max-w-xl border-l border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
     >
@@ -203,7 +211,7 @@ export function GroupDrawer({
           <button
             type="button"
             aria-label="Close"
-            onClick={onClose}
+            onClick={dismiss}
             className="rounded-lg p-1.5 text-ink-faint transition hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
           >
             <svg

@@ -15,8 +15,9 @@ const list = <T extends z.ZodType>(item: T, max: number, what: string) =>
 
 const text = (max: number) => z.string().trim().min(1, 'Fill this in').max(max, `At most ${max} characters`);
 
-const SLUG_RE = /^[a-z][a-z0-9-]*$/;
-const slugMsg = 'Use lowercase letters, numbers and hyphens, starting with a letter';
+// same rule as the backend: a letter first, single hyphens, no hyphen at the end
+const SLUG_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const slugMsg = 'Use lowercase letters, numbers and single hyphens, starting with a letter';
 const slug = (max: number) =>
   z.string().trim().min(2, 'Needs at least 2 characters').max(max).regex(SLUG_RE, slugMsg);
 const anchor = z.string().trim().min(1, 'Fill this in').max(80).regex(SLUG_RE, slugMsg);
@@ -335,10 +336,6 @@ const listOf = <T extends z.ZodType>(item: T) =>
 
 export const metricsSchema = listOf(
   z.object({ value: text(40), label: text(120), detail: maybe(text(255)) }),
-);
-export const heroFactsSchema = listOf(z.object({ label: text(80), value: text(150) }));
-export const slidesSchema = listOf(
-  z.object({ src: media, alt: text(255), title: text(120), caption: maybe(text(5000)) }),
 );
 
 /** The 17 block types, in the order of the "+ Add block" picker */

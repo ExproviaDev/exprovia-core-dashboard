@@ -225,6 +225,7 @@ export default function SolutionsPage() {
           onClose={() => setCreating(false)}
           onCreated={(id) => {
             qc.invalidateQueries({ queryKey: ['list', '/solutions'] });
+            qc.invalidateQueries({ queryKey: ['solutions-in-group'] });
             qc.invalidateQueries({ queryKey: GROUPS_KEY });
             router.push(`/solutions/edit?id=${id}`);
           }}

@@ -12,6 +12,7 @@ import { Badge, Button, ConfirmButton, Field, inputClass, Spinner, Switch } from
 import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
 import { pickDirty, showApiError } from '@/lib/formErrors';
+import { useLeaveGuard } from '@/lib/useLeaveGuard';
 import { slugify } from '@/schemas/common';
 import { siteForm, toSiteBody, type SiteForm as Values } from '@/schemas/site';
 import type { Site, SiteWithKey } from './types';
@@ -56,6 +57,7 @@ export function SiteForm({ id }: { id?: string }) {
     values: site.data ? toForm(site.data) : undefined, // fills the form once loaded
   });
   const { errors, isDirty, dirtyFields } = form.formState;
+  useLeaveGuard(() => isDirty); // reload, links, Back: ask before the edits are lost
   // Next keeps a page alive (hidden) after you leave it. Clear what was typed and
   // hide the secret again, or the next visit starts with the old values.
   useEffect(
