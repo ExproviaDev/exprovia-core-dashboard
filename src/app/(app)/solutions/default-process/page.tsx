@@ -9,6 +9,7 @@ import { Button, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
+import { useLeaveGuard } from '@/lib/useLeaveGuard';
 import { fromApi, toApi, type FieldDef } from '@/schemas/serviceFields';
 import { FieldsEditor } from '../../services/editor/FieldsEditor';
 import { headFields } from '../editor/tabs';
@@ -48,6 +49,7 @@ export default function DefaultProcessPage() {
   const values = useMemo(() => (current.data ? fromApi(fields, current.data) : undefined), [current.data]);
   const form = useForm({ values });
   const { isDirty } = form.formState;
+  useLeaveGuard(() => isDirty); // reload, links, Back: ask before the edits are lost
 
   const save = useMutation({
     mutationFn: (v: Record<string, unknown>) =>
