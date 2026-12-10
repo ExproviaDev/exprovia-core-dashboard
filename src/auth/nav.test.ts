@@ -15,6 +15,18 @@ describe('safeNext', () => {
     expect(safeNext('https://evil.com')).toBe('/');
     expect(safeNext('javascript:alert(1)')).toBe('/');
   });
+
+  it('is not fooled by characters the URL parser strips or rewrites', () => {
+    expect(safeNext('/\t/evil.com')).toBe('/');
+    expect(safeNext('/\n/evil.com')).toBe('/');
+    expect(safeNext('/\r\n/evil.com')).toBe('/');
+    expect(safeNext('/\\\\evil.com')).toBe('/');
+    expect(safeNext('/%5Cevil.com')).toBe('/%5Cevil.com'); // encoded: stays a path here
+  });
+
+  it('keeps the hash', () => {
+    expect(safeNext('/leads?page=2#top')).toBe('/leads?page=2#top');
+  });
 });
 
 describe('canSee', () => {

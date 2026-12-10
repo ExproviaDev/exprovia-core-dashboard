@@ -100,6 +100,18 @@ export const canSee = (role: Role, roles: Role[]) => role === 'SUPER_ADMIN' || r
 export const navFor = (pathname: string) =>
   NAV.find((n) => pathname === n.href || pathname.startsWith(n.href + '/'));
 
-/** Only a path on this site; "//evil.com" or "https://…" → home */
-export const safeNext = (v: string | null) =>
-  v && v.startsWith('/') && !v.startsWith('//') && !v.startsWith('/\\') ? v : '/';
+/**
+ * Only a path on this site; "//evil.com", "https://…" or "/\t/evil.com" → home.
+ * The URL parser strips tabs and newlines and reads "\" as "/", so a prefix check is not enough:
+ * resolve against a fixed origin and keep the result only if it stayed on that origin.
+ */
+const LOCAL = 'http://dashboard.invalid';
+export function safeNext(v: string | null) {
+  if (!v || !v.startsWith('/')) return '/';
+  try {
+    const url = new URL(v, LOCAL);
+    return url.origin === LOCAL ? url.pathname + url.search + url.hash : '/';
+  } catch {
+    return '/';
+  }
+}
