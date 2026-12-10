@@ -7,7 +7,7 @@ export type WorkTab = {
   text: string;
   main?: FieldDef[];
   lists?: FieldDef[];
-  section?: 'overview' | 'highlights' | 'gallery' | 'process';
+  section?: 'overview' | 'results' | 'highlights' | 'gallery' | 'process' | 'tech_stack' | 'related';
   categories?: boolean;
   related?: boolean;
 };
@@ -111,6 +111,7 @@ export const WORK_TABS: WorkTab[] = [
     label: 'Results',
     group: 'Page sections',
     text: 'The ordered result metrics shown on the card and detail page.',
+    section: 'results',
     main: [{ kind: 'textarea', name: 'resultsNote', label: 'Results note (optional)', wide: true, rows: 2 }],
     lists: [
       {
@@ -129,9 +130,9 @@ export const WORK_TABS: WorkTab[] = [
   },
   {
     key: 'facts',
-    label: 'Facts & services',
+    label: 'Facts bar',
     group: 'Page sections',
-    text: 'Quick facts and the services delivered for this project.',
+    text: 'The client, industry, timeline, team and platform facts shown below the hero.',
     lists: [
       {
         kind: 'list',
@@ -149,7 +150,7 @@ export const WORK_TABS: WorkTab[] = [
   },
   {
     key: 'highlights',
-    label: 'Highlights',
+    label: 'Features',
     group: 'Page sections',
     text: 'Highlight cards and their section heading.',
     section: 'highlights',
@@ -157,7 +158,7 @@ export const WORK_TABS: WorkTab[] = [
       {
         kind: 'list',
         name: 'highlights',
-        label: 'Highlights',
+        label: 'Feature cards',
         item: 'highlight',
         max: 12,
         fields: [
@@ -212,9 +213,10 @@ export const WORK_TABS: WorkTab[] = [
   },
   {
     key: 'technology',
-    label: 'Technology',
+    label: 'Tech stack',
     group: 'Page sections',
     text: 'The technology chips on the card and grouped technologies on the detail page.',
+    section: 'tech_stack',
     lists: [
       strings('stack', 'Card technology tags', 'technology', 30),
       {
@@ -255,9 +257,10 @@ export const WORK_TABS: WorkTab[] = [
   },
   {
     key: 'related',
-    label: 'Related Work',
+    label: 'Related projects',
     group: 'Page extras',
     text: 'Choose other Work items to recommend at the bottom of this page.',
+    section: 'related',
     related: true,
   },
   {
