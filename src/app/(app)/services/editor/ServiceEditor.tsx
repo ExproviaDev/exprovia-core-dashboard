@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { DeleteCard, LoadError } from '@/components/FormPage';
 import { Badge, Button, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
@@ -11,6 +11,7 @@ import { api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
+import { useLeaveGuard } from '@/lib/useLeaveGuard';
 import { STATUS_LABEL, useCategories, type ServiceEditor as Service } from '../types';
 import { TabPanel } from './TabPanel';
 import { TABS, tabByKey } from './tabs';
@@ -33,13 +34,8 @@ export function ServiceEditor({ id }: { id: string }) {
   const onDirty = useCallback((d: boolean) => {
     dirty.current = d;
   }, []);
-  useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => {
-      if (dirty.current) e.preventDefault();
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, []);
+  // also asks on reload, on any link (sidebar, "← All …") and on the browser's Back button
+  useLeaveGuard(() => dirty.current, LEAVE);
   const openTab = (k: string) => {
     if (k === tab.key || (dirty.current && !window.confirm(LEAVE))) return;
     dirty.current = false;
