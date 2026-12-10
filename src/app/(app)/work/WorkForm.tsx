@@ -20,9 +20,12 @@ const newWorkSchema = z.object({
   slug: z
     .string()
     .trim()
-    .min(1)
+    .min(2, 'Needs at least 2 characters')
     .max(160)
-    .regex(/^[a-z][a-z0-9-]*$/),
+    .regex(
+      /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/,
+      'Use lowercase letters, numbers and single hyphens, starting with a letter',
+    ),
   categoryId: z.string().uuid('Choose a Work category'),
   summary: z.string().trim().min(1).max(2000),
 });

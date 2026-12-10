@@ -11,8 +11,9 @@ export const iconUrlField = z
   .refine((v) => v === '' || CLOUDINARY_SVG_RE.test(v), CLOUDINARY_SVG_MSG);
 
 /** Group ids, anchors and page slugs: "industry", "ecommerce-retail" */
-const SLUG_RE = /^[a-z][a-z0-9-]*$/;
-const SLUG_MSG = 'Use lowercase letters, numbers and hyphens, starting with a letter';
+// same rule as the backend: a letter first, single hyphens, no hyphen at the end
+const SLUG_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const SLUG_MSG = 'Use lowercase letters, numbers and single hyphens, starting with a letter';
 const slug = (max: number) =>
   z.string().trim().min(2, 'Needs at least 2 characters').max(max).regex(SLUG_RE, SLUG_MSG);
 const text = (max: number) => z.string().trim().min(1, 'Fill this in').max(max, `At most ${max} characters`);

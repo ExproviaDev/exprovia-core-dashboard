@@ -53,6 +53,18 @@ describe('forms', () => {
     expect(newInsightForm.safeParse({ ...ok, categoryId: '' }).success).toBe(false);
   });
 
+  it('a slug the public site would reject (double or trailing hyphen) is refused here too', () => {
+    const ok = {
+      title: 'T',
+      slug: 'my-post-2',
+      excerpt: 'E',
+      categoryId: '00000000-0000-4000-8000-000000000000',
+    };
+    expect(newInsightForm.safeParse(ok).success).toBe(true);
+    for (const slug of ['my--post', 'my-post-', '-my-post'])
+      expect(newInsightForm.safeParse({ ...ok, slug }).success, slug).toBe(false);
+  });
+
   it('a category colour: empty = null, a code is saved in capitals', () => {
     const v = categoryForm.parse({ label: 'AI', tag: 'AI', slug: 'ai', color: '#0b8f6e' });
     expect(toCategoryBody(v).color).toBe('#0B8F6E');
