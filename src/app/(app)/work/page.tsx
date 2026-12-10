@@ -55,7 +55,14 @@ export default function WorkPage() {
           {
             key: 'status',
             label: 'Status',
-            render: (w) => <Badge tone={w.status === 'published' ? 'green' : 'gray'}>{w.status}</Badge>,
+            render: (w) => (
+              <span className="flex flex-wrap gap-1.5">
+                <Badge tone={w.status === 'published' ? 'green' : 'gray'}>Card: {w.status}</Badge>
+                <Badge tone={w.pagePublished ? (w.status === 'published' ? 'green' : 'blue') : 'gray'}>
+                  Page: {w.pagePublished ? 'Published' : 'Draft'}
+                </Badge>
+              </span>
+            ),
           },
           {
             key: 'updatedAt',
