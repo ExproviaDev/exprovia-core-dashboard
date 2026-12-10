@@ -8,6 +8,12 @@ export const slugField = z
   .max(255, 'Too long')
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens');
 
+/** A Lucide icon name from react-icons/lu ("LuShoppingCart"); the backend checks it is a real icon */
+export const LUCIDE_NAME_RE = /^Lu[A-Z][A-Za-z0-9]*$/;
+export const lucideIconField = z.string().trim().regex(LUCIDE_NAME_RE, 'Pick an icon');
+/** '' = no icon */
+export const optionalLucideIconField = z.union([z.literal(''), lucideIconField]);
+
 export const originField = z
   .string()
   .trim()
