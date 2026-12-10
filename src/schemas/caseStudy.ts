@@ -337,10 +337,6 @@ const listOf = <T extends z.ZodType>(item: T) =>
 export const metricsSchema = listOf(
   z.object({ value: text(40), label: text(120), detail: maybe(text(255)) }),
 );
-export const heroFactsSchema = listOf(z.object({ label: text(80), value: text(150) }));
-export const slidesSchema = listOf(
-  z.object({ src: media, alt: text(255), title: text(120), caption: maybe(text(5000)) }),
-);
 
 /** The 17 block types, in the order of the "+ Add block" picker */
 export const BLOCK_TYPES = caseStudyBlockSchema.options.map((o) => o.shape.type.value);
