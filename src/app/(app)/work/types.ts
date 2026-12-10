@@ -1,5 +1,12 @@
 export type WorkStatus = 'draft' | 'published' | 'archived';
-export type WorkCategory = { id: string; slug: string; name: string; position: number; status: WorkStatus };
+export type WorkCategory = {
+  id: string;
+  slug: string;
+  name: string;
+  position: number;
+  status: WorkStatus;
+  workCount?: number;
+};
 export type WorkRow = {
   id: string;
   slug: string;
