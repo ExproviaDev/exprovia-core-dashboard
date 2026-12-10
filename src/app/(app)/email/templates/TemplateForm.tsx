@@ -11,6 +11,7 @@ import { Button, Field, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { api, ApiError } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
+import { useLeaveGuard } from '@/lib/useLeaveGuard';
 import {
   emptyTemplate,
   PLACEHOLDER_HELP,
@@ -198,6 +199,7 @@ export function TemplateForm({ id }: { id?: string }) {
     values: template.data ? toTemplateForm(template.data) : undefined,
   });
   const { isDirty } = form.formState;
+  useLeaveGuard(() => isDirty); // reload, links, Back: ask before the edits are lost
   useEffect(() => () => form.reset(), [form]);
 
   const save = useMutation({

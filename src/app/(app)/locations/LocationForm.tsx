@@ -14,6 +14,7 @@ import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { pickDirty, showApiError } from '@/lib/formErrors';
+import { useLeaveGuard } from '@/lib/useLeaveGuard';
 import { emptySeo, seoToForm, slugify } from '@/schemas/common';
 import { locationForm, toLocationBody, type LocationForm as Values } from '@/schemas/location';
 import { useServiceOptions, type Location } from './types';
@@ -57,6 +58,7 @@ export function LocationForm({ id, serviceId }: { id?: string; serviceId?: strin
     values: location.data ? toForm(location.data) : undefined,
   });
   const { errors, isDirty, dirtyFields } = form.formState;
+  useLeaveGuard(() => isDirty); // reload, links, Back: ask before the edits are lost
   // Next keeps a page alive (hidden) after you leave it: clear what was typed
   useEffect(() => () => form.reset(), [form]);
 
