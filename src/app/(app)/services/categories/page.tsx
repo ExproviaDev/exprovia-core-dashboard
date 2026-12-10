@@ -372,6 +372,7 @@ function CategoryModal({
       onClose={onClose}
       title={id ? `Edit ${one.data?.name ?? 'main service'}` : 'New main service'}
       wide
+      dirty={isDirty}
     >
       {id && one.isPending ? (
         <div className="flex justify-center py-10">
