@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import Link from 'next/link';
 import { DataTable } from '@/components/DataTable';
 import { Button, inputClass } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -13,6 +12,7 @@ import { useUrlState } from '@/lib/useUrlState';
 import { LEAD_STATUS, leadFilters, SYNC_STATUS, toLeadQuery } from '@/schemas/lead';
 import { ExportMenu, type ExportType } from './ExportMenu';
 import { LeadDrawer } from './LeadDrawer';
+import { LeadFormOptionsDrawer } from './LeadFormOptionsDrawer';
 import { SendEmailModal, type Audience } from './SendEmailModal';
 import {
   EmailBadge,
@@ -33,6 +33,7 @@ export default function LeadsPage() {
   // picked rows stay picked across pages; a new filter starts again
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [sendOpen, setSendOpen] = useState(false);
+  const [formOptionsOpen, setFormOptionsOpen] = useState(false);
   const filterKey = FILTERS.map((k) => sp.get(k) ?? '').join('|') + '|' + (sp.get('q') ?? '');
   const [shownKey, setShownKey] = useState(filterKey);
   if (shownKey !== filterKey) {
@@ -71,9 +72,7 @@ export default function LeadsPage() {
           <p className="text-ink-soft">Everyone who filled in a contact form on any website, newest first.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/leads/form">
-            <Button>Lead form options</Button>
-          </Link>
+          <Button onClick={() => setFormOptionsOpen(true)}>Lead form options</Button>
           <ExportMenu onPick={exportAs} loading={exporting} disabled={!f.success} />
         </div>
       </header>
@@ -247,6 +246,7 @@ export default function LeadsPage() {
       />
 
       {openId && <LeadDrawer id={openId} onClose={() => update({ lead: undefined })} />}
+      {formOptionsOpen && <LeadFormOptionsDrawer onClose={() => setFormOptionsOpen(false)} />}
       {sendOpen && (
         <SendEmailModal
           open
