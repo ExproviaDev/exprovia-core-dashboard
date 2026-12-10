@@ -50,6 +50,12 @@ export const NAV: { href: string; label: string; roles: Role[]; icon: string }[]
     icon: 'M4 7h16v12H4zM9 7V5h6v2M4 12h16',
   },
   {
+    href: '/work',
+    label: 'Work',
+    roles: ['CONTENT_WRITER'],
+    icon: 'M3 4h18v16H3zM7 8h10M7 12h10M7 16h6',
+  },
+  {
     href: '/sites',
     label: 'Websites',
     roles: [],
