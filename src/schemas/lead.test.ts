@@ -56,3 +56,17 @@ describe('toLeadQuery', () => {
     });
   });
 });
+
+describe('a day that does not exist', () => {
+  it('is dropped from the filters, like any hand-edited value', () => {
+    const f = leadFilters.parse({ from: '2026-13-01', to: '2026-02-30' });
+    expect(f.from).toBeUndefined();
+    expect(f.to).toBeUndefined();
+    expect(leadFilters.parse({ from: '2028-02-29' }).from).toBe('2028-02-29'); // leap day is real
+  });
+
+  it('does not throw in toLeadQuery (the table maps the raw URL through it)', () => {
+    expect(() => toLeadQuery({ from: '2026-13-01', to: 'abc' })).not.toThrow();
+    expect(toLeadQuery({ from: '2026-13-01', to: 'abc' })).toMatchObject({ from: undefined, to: undefined });
+  });
+});
