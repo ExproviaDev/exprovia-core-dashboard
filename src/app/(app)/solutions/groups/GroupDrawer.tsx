@@ -94,6 +94,8 @@ export function GroupDrawer({
   const done = (msg: string) => {
     qc.invalidateQueries({ queryKey: GROUPS_KEY });
     qc.invalidateQueries({ queryKey: ['mappings'] });
+    // the solutions table shows the group name
+    qc.invalidateQueries({ queryKey: ['list', '/solutions'] });
     qc.removeQueries({ queryKey: ['solution-group', id] });
     toast({ tone: 'green', message: msg });
     onClose();
