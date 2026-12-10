@@ -2,15 +2,36 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import { DataTable } from '@/components/DataTable';
-import { Button, Badge } from '@/components/ui';
+import { Button, Badge, inputClass } from '@/components/ui';
+import { api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { useUrlState } from '@/lib/useUrlState';
-import type { WorkRow } from './types';
+import { isUuid } from '../locations/types';
+import type { WorkCategory, WorkRow, WorkStatus } from './types';
+
+const linkButton =
+  'inline-flex w-full min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none sm:w-auto';
+
+const WORK_STATUSES: { value: WorkStatus; label: string }[] = [
+  { value: 'published', label: 'Live' },
+  { value: 'draft', label: 'Draft' },
+  { value: 'archived', label: 'Archived' },
+];
+
+const isWorkStatus = (value: string): value is WorkStatus =>
+  WORK_STATUSES.some((status) => status.value === value);
 
 export default function WorkPage() {
   const router = useRouter();
-  const { sp } = useUrlState();
+  const { sp, update } = useUrlState();
+  const categories = useQuery({
+    queryKey: ['work-categories'],
+    queryFn: () => api.get<WorkCategory[]>('/work-categories'),
+  });
+  const categoryId = sp.get('categoryId') ?? '';
+  const status = sp.get('status') ?? '';
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -22,19 +43,60 @@ export default function WorkPage() {
           <Link href="/work/categories">
             <Button>Categories</Button>
           </Link>
-          <Link href="/work/new">
-            <Button variant="primary">+ Add Work</Button>
-          </Link>
         </div>
       </header>
       <DataTable<WorkRow>
         path="/work"
-        filters={['status']}
+        filters={['categoryId', 'status']}
+        mapParams={(p) => ({
+          ...p,
+          categoryId: isUuid(String(p.categoryId)) ? p.categoryId : undefined,
+          status: isWorkStatus(String(p.status)) ? p.status : undefined,
+        })}
         noun={['Work item', 'Work items']}
         searchPlaceholder="Search by client, headline or slug"
         onRowClick={(w) => router.push(`/work/edit?id=${w.id}`)}
         rowLabel={(w) => `Edit ${w.client}: ${w.headline}`}
-        emptyText={sp.get('status') ? 'No Work items match this filter.' : 'No Work items yet.'}
+        emptyText={categoryId || status ? 'No Work items match these filters.' : 'No Work items yet.'}
+        toolbar={
+          <>
+            <select
+              aria-label="Show Work in category"
+              value={isUuid(categoryId) ? categoryId : ''}
+              onChange={(e) => update({ categoryId: e.target.value, page: undefined })}
+              className={`${inputClass} w-full sm:w-56`}
+            >
+              <option value="">All categories</option>
+              {categories.data?.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Show Work by status"
+              value={isWorkStatus(status) ? status : ''}
+              onChange={(e) => update({ status: e.target.value, page: undefined })}
+              className={`${inputClass} w-full sm:w-40`}
+            >
+              <option value="">All statuses</option>
+              {WORK_STATUSES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+            <Link
+              href="/work/new"
+              className={`${linkButton} bg-primary text-on-primary shadow-md shadow-primary-strong/30 hover:bg-primary-hover`}
+            >
+              <span aria-hidden className="text-lg leading-none">
+                +
+              </span>
+              Add Work
+            </Link>
+          </>
+        }
         columns={[
           {
             key: 'client',
