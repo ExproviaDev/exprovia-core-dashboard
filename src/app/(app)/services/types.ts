@@ -61,7 +61,6 @@ export type CategoryRow = {
   icon: string;
   color: string; // #RRGGBB
   imageUrl: string | null; // null only for main services made before pictures were links
-  leadFormEnabled: boolean;
   position: number;
   status: ServiceStatus;
   updatedAt: string;

@@ -9,7 +9,13 @@ import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import type { LeadSite } from './types';
 
-type LeadFormSettings = { siteId: string; budgetOptions: string[] };
+type LeadFormSettings = {
+  siteId: string;
+  budgetOptions: string[];
+  serviceCategoryIds: string[];
+  availableServices: { id: string; name: string }[];
+};
+type SiteDraft = Pick<LeadFormSettings, 'budgetOptions' | 'serviceCategoryIds'>;
 
 export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -17,7 +23,7 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const sites = useQuery({ queryKey: ['lead-sites'], queryFn: () => api.get<LeadSite[]>('/leads/sites') });
   const [selectedSiteId, setSelectedSiteId] = useState('');
-  const [budgetDraft, setBudgetDraft] = useState<{ siteId: string; options: string[] } | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, SiteDraft>>({});
   const siteId = selectedSiteId || sites.data?.[0]?.id || '';
 
   useEffect(() => {
@@ -37,26 +43,32 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
     queryFn: () => api.get<LeadFormSettings>(`/leads/form-options/${siteId}`),
     enabled: !!siteId,
   });
-  const budgetOptions =
-    budgetDraft?.siteId === siteId
-      ? budgetDraft.options
-      : settings.data?.siteId === siteId
-        ? settings.data.budgetOptions
-        : [];
+  const siteDraft = drafts[siteId];
+  const budgetOptions = siteDraft?.budgetOptions ?? settings.data?.budgetOptions ?? [];
+  const serviceCategoryIds = siteDraft?.serviceCategoryIds ?? settings.data?.serviceCategoryIds ?? [];
+  const availableServices = settings.data?.availableServices ?? [];
+  const updateDraft = (value: Partial<SiteDraft>) =>
+    setDrafts((current) => ({
+      ...current,
+      [siteId]: { budgetOptions, serviceCategoryIds, ...value },
+    }));
+
   const duplicateAt = budgetOptions.findIndex(
     (option, index) =>
       budgetOptions.findIndex((item) => item.toLowerCase() === option.toLowerCase()) !== index,
   );
   const hasReservedOption = budgetOptions.some((option) => option.toLowerCase() === 'not sure yet');
   const invalidOptions = duplicateAt >= 0 || hasReservedOption;
-  const dirty = JSON.stringify(budgetOptions) !== JSON.stringify(settings.data?.budgetOptions ?? []);
+  const dirty =
+    JSON.stringify(budgetOptions) !== JSON.stringify(settings.data?.budgetOptions ?? []) ||
+    JSON.stringify(serviceCategoryIds) !== JSON.stringify(settings.data?.serviceCategoryIds ?? []);
 
   const save = useMutation({
-    mutationFn: () => api.put<LeadFormSettings>(`/leads/form-options/${siteId}`, { budgetOptions }),
-    onSuccess: async (row) => {
+    mutationFn: () =>
+      api.put<LeadFormSettings>(`/leads/form-options/${siteId}`, { budgetOptions, serviceCategoryIds }),
+    onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['lead-form-settings', siteId] });
-      setBudgetDraft({ siteId: row.siteId, options: row.budgetOptions });
-      toast({ tone: 'green', message: 'Lead form budget options saved.' });
+      toast({ tone: 'green', message: 'Lead form options saved.' });
       onClose();
     },
     onError: (error) => showApiError(error),
@@ -93,7 +105,9 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
             <h2 id="lead-form-options-title" className="text-lg font-semibold">
               Lead form options
             </h2>
-            <p className="mt-1 text-sm text-ink-soft">Choose the budget options visitors can select.</p>
+            <p className="mt-1 text-sm text-ink-soft">
+              Choose the main services and budget options visitors can select.
+            </p>
           </div>
           <button
             type="button"
@@ -159,37 +173,75 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
                   role="alert"
                   className="space-y-3 rounded-2xl border border-line p-4 text-sm text-danger"
                 >
-                  <p>Could not load this website’s budget options. {settings.error.message}</p>
+                  <p>Could not load this website’s lead form options. {settings.error.message}</p>
                   <Button onClick={() => settings.refetch()} loading={settings.isFetching}>
                     Try again
                   </Button>
                 </div>
               ) : (
-                <Field
-                  label="Budget options"
-                  hint="Type a budget and press Enter to add it. Up to 20 options. ‘Not sure yet’ is always included automatically."
-                  error={
-                    budgetOptions.length > 20
-                      ? 'Add no more than 20 budget options.'
-                      : hasReservedOption
-                        ? '“Not sure yet” is added automatically.'
-                        : duplicateAt >= 0
-                          ? 'Budget options must be unique.'
-                          : undefined
-                  }
-                >
-                  {(id, describedBy) => (
-                    <TagsInput
-                      id={id}
-                      value={budgetOptions}
-                      onChange={(options) => setBudgetDraft({ siteId, options })}
-                      max={20}
-                      placeholder="Type and press Enter"
-                      describedBy={describedBy}
-                      invalid={invalidOptions || budgetOptions.length > 20}
-                    />
-                  )}
-                </Field>
+                <>
+                  <fieldset className="space-y-3 rounded-2xl border border-line p-4">
+                    <legend className="px-1 text-sm font-semibold text-ink">Main services</legend>
+                    <p className="text-xs text-ink-faint">
+                      Choose the published main services mapped to this website. “Not sure yet” is always
+                      included.
+                    </p>
+                    {availableServices.length ? (
+                      <div className="space-y-2">
+                        {availableServices.map((service) => (
+                          <label
+                            key={service.id}
+                            className="flex items-center gap-3 rounded-xl border border-line p-3"
+                          >
+                            <input
+                              type="checkbox"
+                              className="size-4 accent-accent"
+                              checked={serviceCategoryIds.includes(service.id)}
+                              onChange={(event) =>
+                                updateDraft({
+                                  serviceCategoryIds: event.target.checked
+                                    ? [...serviceCategoryIds, service.id]
+                                    : serviceCategoryIds.filter((id) => id !== service.id),
+                                })
+                              }
+                            />
+                            <span className="text-sm font-medium text-ink">{service.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="rounded-xl bg-canvas p-3 text-sm text-ink-soft">
+                        No published main services are mapped to this website yet.
+                      </p>
+                    )}
+                  </fieldset>
+
+                  <Field
+                    label="Budget options"
+                    hint="Type a budget and press Enter to add it. Up to 20 options. “Not sure yet” is always included automatically."
+                    error={
+                      budgetOptions.length > 20
+                        ? 'Add no more than 20 budget options.'
+                        : hasReservedOption
+                          ? '“Not sure yet” is added automatically.'
+                          : duplicateAt >= 0
+                            ? 'Budget options must be unique.'
+                            : undefined
+                    }
+                  >
+                    {(id, describedBy) => (
+                      <TagsInput
+                        id={id}
+                        value={budgetOptions}
+                        onChange={(options) => updateDraft({ budgetOptions: options })}
+                        max={20}
+                        placeholder="Type and press Enter"
+                        describedBy={describedBy}
+                        invalid={invalidOptions || budgetOptions.length > 20}
+                      />
+                    )}
+                  </Field>
+                </>
               )}
             </>
           )}

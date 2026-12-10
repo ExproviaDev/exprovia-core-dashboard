@@ -31,7 +31,6 @@ describe('category form', () => {
     icon: 'chat',
     color: '#5b3df5',
     imageUrl: 'https://cdn.example.com/agents.png',
-    leadFormEnabled: false,
     status: 'draft',
     allSites: true,
     siteIds: [],

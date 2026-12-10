@@ -33,7 +33,6 @@ const empty: CategoryForm = {
   icon: '' as CategoryForm['icon'],
   color: DEFAULT_CATEGORY_COLOR,
   imageUrl: '',
-  leadFormEnabled: false,
   status: 'draft',
   allSites: true,
   siteIds: [],
@@ -142,7 +141,6 @@ export default function CategoriesPage() {
                   />
                   <span className="font-bold text-ink">{c.name}</span>
                   <Badge tone={c.status === 'published' ? 'green' : 'gray'}>{STATUS_LABEL[c.status]}</Badge>
-                  {c.leadFormEnabled && <Badge tone="blue">Lead form</Badge>}
                 </p>
                 <p className="text-sm text-ink-soft">{c.tagline}</p>
                 <p className="text-xs text-ink-faint">
@@ -267,7 +265,6 @@ function CategoryModal({
           icon: one.data.icon as CategoryForm['icon'],
           color: one.data.color,
           imageUrl: one.data.imageUrl ?? '',
-          leadFormEnabled: one.data.leadFormEnabled,
           status: one.data.status,
           allSites: !!allIds?.length && allIds.every((s) => one.data.siteIds.includes(s)),
           siteIds: one.data.siteIds,
@@ -500,22 +497,6 @@ function CategoryModal({
               )}
             </Field>
           </div>
-          <label className="flex items-start gap-3 rounded-2xl border border-line p-4">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 accent-accent"
-              {...form.register('leadFormEnabled')}
-            />
-            <span>
-              <span className="block text-sm font-semibold text-ink">
-                Offer this main service in the lead form
-              </span>
-              <span className="mt-1 block text-xs text-ink-faint">
-                Published and website-mapped services appear in the contact form. “Not sure yet” is always
-                available.
-              </span>
-            </span>
-          </label>
           <PicturePreview url={imageUrl} />
           <fieldset className="space-y-3 rounded-2xl border border-line p-4">
             <legend className="px-1 text-sm font-semibold text-ink">Websites</legend>
