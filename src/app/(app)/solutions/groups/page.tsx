@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
-import { IconPreview } from '@/components/IconUrlField';
+import { SolutionIconPreview } from '@/components/IconPreview';
 import { LoadError } from '@/components/FormPage';
 import { Badge, Button, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -98,7 +98,7 @@ export default function SolutionGroupsPage() {
               <span className="w-12 shrink-0 font-mono text-sm text-ink-faint tabular-nums">
                 {String(i + 1).padStart(2, '0')}/{String(list.data.length).padStart(2, '0')}
               </span>
-              <IconPreview url={g.iconUrl ?? ''} />
+              <SolutionIconPreview icon={g.icon} iconUrl={g.iconUrl} />
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="flex flex-wrap items-center gap-2">
                   <span className="font-bold break-words text-ink">{g.label}</span>

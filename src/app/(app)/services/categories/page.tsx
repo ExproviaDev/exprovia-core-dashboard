@@ -7,18 +7,13 @@ import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { LoadError } from '@/components/FormPage';
 import { TagsInput } from '@/components/TagsInput';
+import { LucideIconField } from '@/components/LucideIconField';
 import { Badge, Button, ConfirmButton, Field, inputClass, Modal, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import { slugify } from '@/schemas/common';
-import {
-  categoryForm,
-  DEFAULT_CATEGORY_COLOR,
-  SERVICE_ICONS,
-  SERVICE_STATUSES,
-  type CategoryForm,
-} from '@/schemas/service';
+import { categoryForm, DEFAULT_CATEGORY_COLOR, SERVICE_STATUSES, type CategoryForm } from '@/schemas/service';
 import { CATEGORIES_KEY, STATUS_LABEL, useCategories, type Category, type CategoryRow } from '../types';
 import { SiteChecks, SiteModeChoice, siteNames, useSiteOptions } from '../websites';
 
@@ -30,7 +25,7 @@ const empty: CategoryForm = {
   description: '',
   cardDescription: '',
   tags: [],
-  icon: '' as CategoryForm['icon'],
+  icon: '',
   color: DEFAULT_CATEGORY_COLOR,
   imageUrl: '',
   status: 'draft',
@@ -262,7 +257,7 @@ function CategoryModal({
           description: one.data.description,
           cardDescription: one.data.cardDescription,
           tags: one.data.tags,
-          icon: one.data.icon as CategoryForm['icon'],
+          icon: one.data.icon,
           color: one.data.color,
           imageUrl: one.data.imageUrl ?? '',
           status: one.data.status,
@@ -311,7 +306,7 @@ function CategoryModal({
         form.setValue('slug', slugify(e.target.value, 100), { shouldValidate: form.formState.isSubmitted });
     },
   });
-  const select = (field: 'icon' | 'status', label: string, options: { value: string; label: string }[]) => (
+  const select = (field: 'status', label: string, options: { value: string; label: string }[]) => (
     <Field label={label} error={errors[field]?.message}>
       {(fid, d) => (
         <select
@@ -430,12 +425,21 @@ function CategoryModal({
               />
             )}
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {select(
-              'icon',
-              'Icon',
-              SERVICE_ICONS.map((v) => ({ value: v, label: v })),
+          <Controller
+            control={form.control}
+            name="icon"
+            render={({ field }) => (
+              <LucideIconField
+                label="Icon"
+                error={errors.icon?.message}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
+              />
             )}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
             {select(
               'status',
               'On the websites',

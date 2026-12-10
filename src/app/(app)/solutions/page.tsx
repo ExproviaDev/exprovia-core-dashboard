@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { DataTable } from '@/components/DataTable';
-import { IconPreview } from '@/components/IconUrlField';
+import { SolutionIconPreview } from '@/components/IconPreview';
 import { Badge, Button, inputClass } from '@/components/ui';
 import { api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
@@ -147,7 +147,7 @@ export default function SolutionsPage() {
             sortable: true,
             render: (s) => (
               <span className="flex max-w-md items-start gap-3">
-                <IconPreview url={s.iconUrl ?? ''} />
+                <SolutionIconPreview icon={s.icon} iconUrl={s.iconUrl} />
                 <span className="min-w-0">
                   <span className="block font-medium text-ink">{s.name}</span>
                   <span className="block font-mono text-xs break-all text-ink-faint">
