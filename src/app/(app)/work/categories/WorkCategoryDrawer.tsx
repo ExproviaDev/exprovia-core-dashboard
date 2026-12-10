@@ -19,7 +19,10 @@ const categoryForm = z.object({
     .trim()
     .min(2, 'Needs at least 2 characters')
     .max(100)
-    .regex(/^[a-z][a-z0-9-]*$/, 'Use lowercase letters, numbers and hyphens.'),
+    .regex(
+      /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/,
+      'Use lowercase letters, numbers and single hyphens, starting with a letter',
+    ),
 });
 type CategoryForm = z.infer<typeof categoryForm>;
 
