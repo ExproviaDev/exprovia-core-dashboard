@@ -15,13 +15,13 @@ export const CLOUDINARY_IMAGE_RE = /^https:\/\/res\.cloudinary\.com\/[^\s?#]+\.(
 /** Links the website allows: #anchor, /path or https:// (no //host, no javascript:) */
 export const HREF_RE = /^(#[A-Za-z][\w-]*|\/(?!\/)\S*|https:\/\/\S+)$/;
 
-// ───────── Bold and links inside running text ─────────
+// ───────── Marks inside running text (bold, italic, links …) ─────────
 
 const LINK_RE = /\[([^\]\n]*)\]\(([^)\n]*)\)/g;
 
 /** The same check as the backend: no HTML, only safe links, every link closed */
 export function inlineIssue(v: string): string | null {
-  if (/<\/?[a-z!][^>]*>/i.test(v)) return 'HTML is not allowed. Use the B and Link buttons.';
+  if (/<\/?[a-z!][^>]*>/i.test(v)) return 'HTML is not allowed. Use the buttons above the box.';
   for (const [, label, url] of v.matchAll(LINK_RE)) {
     if (!label?.trim()) return 'A link needs some text to click';
     if (!HREF_RE.test(url ?? ''))
@@ -31,26 +31,41 @@ export function inlineIssue(v: string): string | null {
   return null;
 }
 
-/** "Read **this** [guide](/x)" → pieces to draw: plain text, bold, links */
-export type InlinePiece =
-  { kind: 'text' | 'bold'; text: string } | { kind: 'link'; text: string; href: string };
+/**
+ * The marks running text may hold (Markdown, one line each; the website draws the same):
+ *   ***words***  bold and italic      **words**  bold      *words*  italic
+ *   ~~words~~    struck through        `words`    code      [words](/path | #anchor | https://…)  link
+ * A mark needs words right inside it ("*word*", not "* word *"), so "2 * 3 * 4" stays plain text.
+ */
+export const INLINE_RE =
+  /\*\*\*(?!\s)([^*\n]+?)(?<!\s)\*\*\*|\*\*(?!\s)([^*\n]+?)(?<!\s)\*\*|\*(?!\s)([^*\n]+?)(?<!\s)\*|~~(?!\s)([^~\n]+?)(?<!\s)~~|`([^`\n]+)`|\[([^\]\n]+)\]\(([^)\n]+)\)/g;
+
+export type InlineKind = 'text' | 'bold' | 'italic' | 'boldItalic' | 'strike' | 'code';
+/** "Read **this** [guide](/x)" → pieces to draw */
+export type InlinePiece = { kind: InlineKind; text: string } | { kind: 'link'; text: string; href: string };
+const KINDS: InlineKind[] = ['boldItalic', 'bold', 'italic', 'strike', 'code'];
+
 export function inlinePieces(v: string): InlinePiece[] {
   const out: InlinePiece[] = [];
-  const re = /\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\(([^)\n]+)\)/g;
   let at = 0;
-  for (const m of v.matchAll(re)) {
+  for (const m of v.matchAll(INLINE_RE)) {
     if (m.index! > at) out.push({ kind: 'text', text: v.slice(at, m.index) });
-    if (m[1] !== undefined) out.push({ kind: 'bold', text: m[1] });
-    else out.push({ kind: 'link', text: m[2]!, href: m[3]! });
+    const i = KINDS.findIndex((_, k) => m[k + 1] !== undefined);
+    out.push(i >= 0 ? { kind: KINDS[i]!, text: m[i + 1]! } : { kind: 'link', text: m[6]!, href: m[7]! });
     at = m.index! + m[0].length;
   }
   if (at < v.length) out.push({ kind: 'text', text: v.slice(at) });
   return out;
 }
 
-/** Every word a reader reads, without the ** and [](…) marks */
+/** Does the text hold any mark? (then the editor shows a preview) */
+export const hasInlineMarks = (v: string) => inlinePieces(v).some((p) => p.kind !== 'text');
+
+/** Every word a reader reads, without the marks */
 export const plainText = (v: string) =>
-  v.replace(/\[([^\]\n]*)\]\([^)\n]*\)/g, '$1').replace(/\*\*([^*\n]+)\*\*/g, '$1');
+  inlinePieces(v)
+    .map((p) => p.text)
+    .join('');
 
 // ───────── New article ─────────
 
