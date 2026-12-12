@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
+import { CategoriesLink } from '@/components/CategoriesLink';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { DataTable } from '@/components/DataTable';
@@ -15,9 +15,6 @@ import { useSiteOptions } from '../services/websites';
 import { SitesLine } from '../solutions/SitesLine';
 import { NewInsightModal } from './NewInsightModal';
 import { CATEGORIES_KEY, useCategories, type InsightRow } from './types';
-
-const linkButton =
-  'inline-flex w-full min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none sm:w-auto border border-ink/15 bg-surface/80 text-ink shadow-sm hover:bg-canvas';
 
 /** /insights — the blog articles of every website */
 export default function InsightsPage() {
@@ -40,9 +37,7 @@ export default function InsightsPage() {
             one to change it.
           </p>
         </div>
-        <Link href="/insights/categories" className={linkButton}>
-          Categories
-        </Link>
+        <CategoriesLink href="/insights/categories" />
       </header>
 
       <DataTable<InsightRow>

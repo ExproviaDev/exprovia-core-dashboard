@@ -8,7 +8,7 @@ import { lucideIconField, slugField } from './common';
 export const SERVICE_STATUSES = ['draft', 'published', 'archived'] as const;
 export type ServiceStatus = (typeof SERVICE_STATUSES)[number];
 
-/** A new main service starts with the brand violet */
+/** A new service category starts with the brand violet */
 export const DEFAULT_CATEGORY_COLOR = '#5B3DF5';
 
 export const MEDIA_TYPES = ['image', 'video'] as const;
@@ -53,7 +53,7 @@ export const hrefField = z
 export const newServiceForm = z.object({
   title: z.string().trim().min(1, 'Enter a name').max(255, 'At most 255 characters'),
   slug: slugField,
-  categoryId: z.string().uuid('Pick a main service'),
+  categoryId: z.string().uuid('Pick a category'),
   shortDescription: z
     .string()
     .trim()

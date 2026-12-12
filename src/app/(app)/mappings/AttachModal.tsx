@@ -57,7 +57,7 @@ export function AttachModal({
   const rows = (options.data?.data ?? []).filter((r) => {
     if (attached.has(r.id)) return false;
     if (!searchesHere(entityType) || !q) return true;
-    // the main services and solution groups lists have no search on the server: they are short, so filter here
+    // the service categories and solution categories lists have no search on the server: they are short, so filter here
     const { title, slug } = optionLabel(r);
     return `${title} ${slug}`.toLowerCase().includes(q.toLowerCase());
   });
@@ -77,8 +77,8 @@ export function AttachModal({
       <div className="space-y-3">
         {main && (
           <p className="rounded-2xl border border-line bg-canvas/60 p-3 text-sm text-ink-soft">
-            Added main services go to the end of the list, not featured. Turn on Featured to show one on the
-            home page.
+            Added service categories go to the end of the list, not featured. Turn on Featured to show one on
+            the home page.
           </p>
         )}
         <input
