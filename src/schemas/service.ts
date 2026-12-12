@@ -107,3 +107,21 @@ export function friendlyMessage(m: string) {
   if (/^Too small: expected number/.test(m)) return 'Must be 1 or more';
   return m;
 }
+
+// ───────── Case study panel ─────────
+
+/** What the panel shows for a case study; the same defaults the backend uses for an empty box */
+export const caseStudyPanel = (cs: {
+  slug: string;
+  headline: string;
+  summary: string;
+  metrics: { value: string; label: string }[];
+}) => ({
+  proofEnabled: true,
+  proofEyebrow: 'Case study',
+  proofHeading: cs.headline,
+  proofDescription: cs.summary,
+  proofPoints: cs.metrics.slice(0, 3).map((m) => `${m.value} ${m.label}`),
+  proofLinkLabel: 'Read the case study',
+  proofLinkHref: `/case-studies/${cs.slug}`,
+});

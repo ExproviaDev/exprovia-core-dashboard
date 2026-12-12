@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryForm, friendlyMessage, hrefField, newServiceForm } from './service';
+import { caseStudyPanel, categoryForm, friendlyMessage, hrefField, newServiceForm } from './service';
 import { emptyItem, fromApi, toApi, type FieldDef } from './serviceFields';
 
 const paths = (r: { success: boolean; error?: { issues: { path: PropertyKey[] }[] } }) =>
@@ -190,6 +190,23 @@ describe('a keep field', () => {
     expect(toApi(fields, fromApi(fields, { icon: 'LuStore', iconUrl: null }))).toEqual({
       icon: 'LuStore',
       iconUrl: '',
+    });
+  });
+});
+
+describe('case study panel', () => {
+  it('fills the panel from a case study: first 3 results, its page, panel on', () => {
+    const metrics = ['30%|AI resolution rate', '84 hrs|time avoided', '95%|QA pass rate', '25 sec|reply'].map(
+      (m) => ({ value: m.split('|')[0]!, label: m.split('|')[1]! }),
+    );
+    expect(caseStudyPanel({ slug: 'velora', headline: 'H', summary: 'S', metrics })).toEqual({
+      proofEnabled: true,
+      proofEyebrow: 'Case study',
+      proofHeading: 'H',
+      proofDescription: 'S',
+      proofPoints: ['30% AI resolution rate', '84 hrs time avoided', '95% QA pass rate'],
+      proofLinkLabel: 'Read the case study',
+      proofLinkHref: '/case-studies/velora',
     });
   });
 });

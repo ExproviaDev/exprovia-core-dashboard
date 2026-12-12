@@ -12,6 +12,7 @@ import { fmtDate } from '@/lib/format';
 import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { useLeaveGuard } from '@/lib/useLeaveGuard';
+import type { CaseStudyRow } from '../../case-studies/types';
 import { STATUS_LABEL, useCategories, type ServiceEditor as Service } from '../types';
 import { TabPanel } from './TabPanel';
 import { TABS, tabByKey } from './tabs';
@@ -28,6 +29,12 @@ export function ServiceEditor({ id }: { id: string }) {
   const categories = useCategories();
   const key = ['service', id];
   const service = useQuery({ queryKey: key, queryFn: () => api.get<Service>(`/services/${id}`) });
+  // for the case study panel: every case study (a draft is marked, its panel stays hidden until it is live)
+  const caseStudies = useQuery({
+    queryKey: ['case-study-options'],
+    queryFn: () => api.list<CaseStudyRow>('/case-studies?limit=100'),
+    staleTime: 30_000,
+  });
 
   // unsaved changes in the open tab: ask before switching tabs or leaving the page
   const dirty = useRef(false);
@@ -97,6 +104,12 @@ export function ServiceEditor({ id }: { id: string }) {
   const live = s.status === 'published';
   const options = {
     categoryId: (categories.data ?? []).map((c) => ({ value: c.id, label: c.name })),
+    proofCaseStudyId: [...(caseStudies.data?.data ?? [])]
+      .sort((a, b) => a.client.localeCompare(b.client))
+      .map((c) => ({
+        value: c.id,
+        label: `${c.client}: ${c.headline}${c.status === 'published' ? '' : ' (draft, not shown)'}`,
+      })),
   };
 
   return (
