@@ -1,12 +1,12 @@
 'use client';
 
 import { Controller, get, useFieldArray, useFormContext, useWatch } from 'react-hook-form';
-import { IconUrlField } from '@/components/IconUrlField';
 import { ColorField } from '@/components/ColorField';
 import { InlineTextField } from '@/components/InlineTextField';
+import { LucideIconField } from '@/components/LucideIconField';
 import { TagsInput } from '@/components/TagsInput';
 import { Button, Field, inputClass, Switch } from '@/components/ui';
-import { friendlyMessage, SERVICE_ICONS } from '@/schemas/service';
+import { friendlyMessage } from '@/schemas/service';
 import { emptyItem, type FieldDef } from '@/schemas/serviceFields';
 
 type Values = Record<string, unknown>;
@@ -78,7 +78,7 @@ export function FieldsEditor({
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {fields.map((f) =>
-        f.showIf && !f.showIf(item, parent) ? null : (
+        f.kind === 'keep' || (f.showIf && !f.showIf(item, parent)) ? null : (
           <div key={f.name} className={f.wide || f.kind === 'list' ? 'sm:col-span-2' : undefined}>
             <OneField f={f} path={join(base, f.name)} item={item} options={options} />
           </div>
@@ -123,13 +123,9 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
           )}
         </Field>
       );
-    case 'select':
-    case 'icon': {
-      const list =
-        f.kind === 'icon'
-          ? SERVICE_ICONS.map((v) => ({ value: v, label: v }))
-          : (options[f.name] ?? (f.options.length ? f.options : []));
-      const optional = f.kind === 'icon' ? f.optional : f.optional;
+    case 'select': {
+      const list = options[f.name] ?? (f.options.length ? f.options : []);
+      const optional = f.optional;
       return (
         <Field label={f.label} error={error} hint={f.hint}>
           {(id, describedBy) => (
@@ -172,16 +168,17 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
           )}
         />
       );
-    case 'iconUrl':
+    case 'icon':
       return (
         <Controller
           control={control}
           name={path}
           render={({ field }) => (
-            <IconUrlField
+            <LucideIconField
               label={f.label}
               hint={f.hint}
               error={error}
+              optional={f.optional}
               value={(field.value as string) ?? ''}
               onChange={field.onChange}
               onBlur={field.onBlur}
@@ -190,6 +187,8 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
           )}
         />
       );
+    case 'keep':
+      return null;
     case 'link':
       return (
         <fieldset className="space-y-1.5">

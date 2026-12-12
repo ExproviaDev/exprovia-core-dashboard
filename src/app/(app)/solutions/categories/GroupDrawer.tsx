@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm, useWatch, type FieldPath } from 'react-hook-form';
-import { IconUrlField } from '@/components/IconUrlField';
+import { LucideIconField } from '@/components/LucideIconField';
 import { Drawer, DrawerDelete } from '@/components/Drawer';
 import { Button, Field, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
@@ -21,7 +21,7 @@ const empty: GroupForm = {
   anchor: '',
   title: '',
   intro: '',
-  iconUrl: '',
+  icon: '',
   color: '',
   statLabel: '',
   badge: '',
@@ -61,7 +61,7 @@ export function GroupDrawer({
             anchor: g.anchor ?? '',
             title: g.title,
             intro: g.intro,
-            iconUrl: g.iconUrl ?? '',
+            icon: g.icon ?? '',
             color: g.color ?? '',
             statLabel: g.statLabel ?? '',
             badge: g.badge ?? '',
@@ -255,11 +255,12 @@ export function GroupDrawer({
           </Field>
           <Controller
             control={form.control}
-            name="iconUrl"
+            name="icon"
             render={({ field }) => (
-              <IconUrlField
-                label="Icon link (optional)"
-                error={errors.iconUrl?.message}
+              <LucideIconField
+                label="Icon (optional)"
+                optional
+                error={errors.icon?.message}
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}

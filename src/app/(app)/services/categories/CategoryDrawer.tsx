@@ -5,19 +5,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Drawer, DrawerDelete } from '@/components/Drawer';
+import { LucideIconField } from '@/components/LucideIconField';
 import { TagsInput } from '@/components/TagsInput';
 import { Field, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import { slugify } from '@/schemas/common';
-import {
-  categoryForm,
-  DEFAULT_CATEGORY_COLOR,
-  SERVICE_ICONS,
-  SERVICE_STATUSES,
-  type CategoryForm,
-} from '@/schemas/service';
+import { categoryForm, DEFAULT_CATEGORY_COLOR, SERVICE_STATUSES, type CategoryForm } from '@/schemas/service';
 import { CATEGORIES_KEY, STATUS_LABEL, type Category } from '../types';
 import { SiteChecks, SiteModeChoice, useSiteOptions } from '../websites';
 
@@ -28,7 +23,7 @@ const empty: CategoryForm = {
   description: '',
   cardDescription: '',
   tags: [],
-  icon: '' as CategoryForm['icon'],
+  icon: '',
   color: DEFAULT_CATEGORY_COLOR,
   imageUrl: '',
   status: 'draft',
@@ -94,7 +89,7 @@ export function CategoryDrawer({
           description: one.data.description,
           cardDescription: one.data.cardDescription,
           tags: one.data.tags,
-          icon: one.data.icon as CategoryForm['icon'],
+          icon: one.data.icon,
           color: one.data.color,
           imageUrl: one.data.imageUrl ?? '',
           status: one.data.status,
@@ -143,7 +138,7 @@ export function CategoryDrawer({
         form.setValue('slug', slugify(e.target.value, 100), { shouldValidate: form.formState.isSubmitted });
     },
   });
-  const select = (field: 'icon' | 'status', label: string, options: { value: string; label: string }[]) => (
+  const select = (field: 'status', label: string, options: { value: string; label: string }[]) => (
     <Field label={label} error={errors[field]?.message}>
       {(fid, d) => (
         <select
@@ -277,12 +272,21 @@ export function CategoryDrawer({
               />
             )}
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {select(
-              'icon',
-              'Icon',
-              SERVICE_ICONS.map((v) => ({ value: v, label: v })),
+          <Controller
+            control={form.control}
+            name="icon"
+            render={({ field }) => (
+              <LucideIconField
+                label="Icon"
+                error={errors.icon?.message}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
+              />
             )}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
             {select(
               'status',
               'On the websites',

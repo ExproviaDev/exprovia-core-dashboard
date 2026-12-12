@@ -95,7 +95,7 @@ export const TABS: SolutionTab[] = [
         label: 'Color',
         hint: 'Pick one, or type a code. Empty: by its place in the category (purple, orange, green …).',
       },
-      { kind: 'iconUrl', name: 'iconUrl', label: 'Icon link (optional)', wide: true },
+      { kind: 'icon', name: 'icon', label: 'Icon (optional)', optional: true, wide: true },
       {
         kind: 'text',
         name: 'imageUrl',
@@ -202,7 +202,9 @@ export const TABS: SolutionTab[] = [
           item: 'card',
           max: 12,
           fields: [
-            { kind: 'iconUrl', name: 'iconUrl', label: 'Icon link (optional)', wide: true },
+            { kind: 'icon', name: 'icon', label: 'Icon (optional)', optional: true, wide: true },
+            // an old Cloudinary icon stays until an icon is picked (the website draws icon first)
+            { kind: 'keep', name: 'iconUrl', label: 'Old icon link' },
             { kind: 'text', name: 'title', label: 'Title', wide: true },
             { kind: 'textarea', name: 'description', label: 'Text', wide: true, rows: 2 },
           ],

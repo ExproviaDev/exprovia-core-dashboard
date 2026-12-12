@@ -16,9 +16,10 @@ export type FieldDef =
   | (Base & { kind: 'inline'; rows?: number })
   | (Base & { kind: 'number'; placeholder?: string })
   | (Base & { kind: 'select'; options: readonly { value: string; label: string }[]; optional?: boolean })
+  /** a Lucide icon picker (react-icons/lu name, e.g. LuShoppingCart); optional: '' = no icon */
   | (Base & { kind: 'icon'; optional?: boolean })
-  /** a Cloudinary SVG link with a preview (solutions); '' = no icon */
-  | (Base & { kind: 'iconUrl' })
+  /** not shown: the value goes back to the API as it came (e.g. an old iconUrl the editor no longer edits) */
+  | (Base & { kind: 'keep' })
   /** a color picker and its #RRGGBB code (solutions); '' = Auto */
   | (Base & { kind: 'color' })
   | (Base & { kind: 'checkbox' })
