@@ -14,7 +14,7 @@ type SolutionSites = { siteIds: string[]; groupSiteIds: string[] };
 
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 const NO_GROUP =
-  'This site does not have its group, so it will not show in the menu or on /solutions. It will open only from its own link.';
+  'This site does not have its category, so it will not show in the menu or on /solutions. It will open only from its own link.';
 
 /** The Websites tab: which websites show this page (the same rows as Mappings → Solutions) */
 export function SolutionWebsitesPanel({

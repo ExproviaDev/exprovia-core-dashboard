@@ -51,7 +51,7 @@ export default function MappingsPage() {
 
   const refresh = (message = SAVED) => {
     qc.invalidateQueries({ queryKey: key });
-    // the Main services page lists each one's websites
+    // the Service categories page lists each one's websites
     if (main) qc.invalidateQueries({ queryKey: CATEGORIES_KEY });
     toast({ tone: 'green', message });
   };
@@ -94,8 +94,8 @@ export default function MappingsPage() {
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Mappings</h1>
         <p className="text-ink-soft">
-          Choose which services, main services, city pages, case studies and solutions each website shows, and
-          in what order.
+          Choose which services, service categories, city pages, case studies and solutions each website
+          shows, and in what order.
         </p>
       </header>
 
@@ -116,9 +116,9 @@ export default function MappingsPage() {
       )}
       {main && (
         <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
-          <strong className="text-ink">Featured</strong> main services are the home page cards. All of them
-          (featured or not) show in the mega menu and on their service pages. A main service that is not on
-          this list is hidden here with its services (403).
+          <strong className="text-ink">Featured</strong> service categories are the home page cards. All of
+          them (featured or not) show in the mega menu and on their service pages. A service category that is
+          not on this list is hidden here with its services (403).
         </p>
       )}
 

@@ -90,15 +90,15 @@ export const TABS: SolutionTab[] = [
       {
         kind: 'select',
         name: 'groupId',
-        label: 'Group',
+        label: 'Category',
         options: [], // filled by the editor
-        hint: 'A new group puts it at the end of that group.',
+        hint: 'A new category puts it at the end of that category.',
       },
       {
         kind: 'color',
         name: 'color',
         label: 'Color',
-        hint: 'Pick one, or type a code. Empty: by its place in the group (purple, orange, green …).',
+        hint: 'Pick one, or type a code. Empty: by its place in the category (purple, orange, green …).',
       },
       { kind: 'iconUrl', name: 'iconUrl', label: 'Icon link (optional)', wide: true },
       {
@@ -162,7 +162,7 @@ export const TABS: SolutionTab[] = [
         name: 'heroEyebrow',
         label: 'Small label above the heading (optional)',
         wide: true,
-        hint: 'Empty: the group’s badge.',
+        hint: 'Empty: the category’s badge.',
       },
       { kind: 'text', name: 'heroHeading', label: 'Heading', wide: true },
       { kind: 'textarea', name: 'heroIntro', label: 'Intro', wide: true, rows: 3 },
@@ -322,7 +322,7 @@ export const TABS: SolutionTab[] = [
     key: 'related',
     label: 'Related',
     group: 'Links',
-    text: 'Up to 3 other solutions at the end of the page. Fewer: the website fills up from the same group.',
+    text: 'Up to 3 other solutions at the end of the page. Fewer: the website fills up from the same category.',
     custom: 'related',
   },
 ];

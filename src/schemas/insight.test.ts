@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   categoryForm,
   inlineIssue,
+  hasInlineMarks,
   inlinePieces,
   newInsightForm,
   plainText,
@@ -37,6 +38,24 @@ describe('inlinePieces (the preview)', () => {
 
   it('plainText drops the marks', () => {
     expect(plainText('A **b** [c](/d)')).toBe('A b c');
+    expect(plainText('***x*** *y* ~~z~~ `w`')).toBe('x y z w');
+  });
+
+  it('reads every mark: bold, italic, both, struck, code', () => {
+    expect(inlinePieces('***a*** **b** *c* ~~d~~ `e`').filter((p) => p.kind !== 'text')).toEqual([
+      { kind: 'boldItalic', text: 'a' },
+      { kind: 'bold', text: 'b' },
+      { kind: 'italic', text: 'c' },
+      { kind: 'strike', text: 'd' },
+      { kind: 'code', text: 'e' },
+    ]);
+  });
+
+  it('a lone star or a mark with spaces inside stays plain text', () => {
+    for (const v of ['2 * 3 * 4', '* not italic *', 'a ** b ** c', 'price: 5*', '~~ x ~~'])
+      expect(inlinePieces(v)).toEqual([{ kind: 'text', text: v }]);
+    expect(hasInlineMarks('plain')).toBe(false);
+    expect(hasInlineMarks('an *idea*')).toBe(true);
   });
 });
 

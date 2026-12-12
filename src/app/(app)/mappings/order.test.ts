@@ -53,7 +53,7 @@ describe('solutions in Mappings', () => {
       expect(TYPE_LABEL[t]).toBeTruthy();
       expect(SOURCE[t]).toMatch(/^\//);
     }
-    expect(TYPE_LABEL.SOLUTION_GROUP).toBe('Solution groups');
+    expect(TYPE_LABEL.SOLUTION_GROUP).toBe('Solution categories');
     expect(SOURCE.SOLUTION).toBe('/solutions');
   });
 

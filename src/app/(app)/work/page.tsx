@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { CategoriesLink } from '@/components/CategoriesLink';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { DataTable } from '@/components/DataTable';
-import { Button, Badge, inputClass } from '@/components/ui';
+import { Badge, inputClass } from '@/components/ui';
 import { api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { useUrlState } from '@/lib/useUrlState';
@@ -34,16 +35,14 @@ export default function WorkPage() {
   const status = sp.get('status') ?? '';
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-ink">Work</h1>
-          <p className="text-ink-soft">Manage portfolio cards and detail pages.</p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Work</h1>
+          <p className="max-w-2xl text-ink-soft">
+            Each Work item is a portfolio card on /work, and can have its own page. Click one to change it.
+          </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/work/categories">
-            <Button>Categories</Button>
-          </Link>
-        </div>
+        <CategoriesLink href="/work/categories" />
       </header>
       <DataTable<WorkRow>
         path="/work"

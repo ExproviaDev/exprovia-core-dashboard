@@ -105,7 +105,7 @@ export function NewSolutionModal({
             'ecommerce-retail',
           )}
         </div>
-        <Field label="Group" error={errors.groupId?.message} hint="It goes to the end of this group.">
+        <Field label="Category" error={errors.groupId?.message} hint="It goes to the end of this category.">
           {(id, d) => (
             <select id={id} className={inputClass} aria-describedby={d} {...form.register('groupId')}>
               <option value="" disabled>
