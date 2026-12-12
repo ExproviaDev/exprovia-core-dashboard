@@ -60,7 +60,7 @@ export type CategoryRow = {
   tagline: string;
   icon: string;
   color: string; // #RRGGBB
-  imageUrl: string | null; // null only for main services made before pictures were links
+  imageUrl: string | null; // null only for service categories made before pictures were links
   position: number;
   status: ServiceStatus;
   updatedAt: string;
@@ -78,7 +78,7 @@ export type Category = Omit<CategoryRow, 'serviceCount'> & {
 
 export const CATEGORIES_KEY = ['service-categories'] as const;
 
-/** The 6 main services, for the category picker and the list filter */
+/** The 6 service categories, for the category picker and the list filter */
 export function useCategories() {
   return useQuery({
     queryKey: CATEGORIES_KEY,

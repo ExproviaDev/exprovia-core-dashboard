@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
+import { CategoriesLink, headerLinkClass } from '@/components/CategoriesLink';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { DataTable } from '@/components/DataTable';
@@ -19,9 +20,6 @@ import { useSiteOptions } from '../services/websites';
 import { NewSolutionModal } from './NewSolutionModal';
 import { SitesLine } from './SitesLine';
 import { GROUPS_KEY, useGroups, type SolutionRow } from './types';
-
-const linkButton =
-  'inline-flex w-full min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none sm:w-auto border border-ink/15 bg-surface/80 text-ink shadow-sm hover:bg-canvas';
 
 /** Clicks and keys inside it do not open the row */
 const Inert = ({ children }: { children: ReactNode }) => (
@@ -65,15 +63,13 @@ export default function SolutionsPage() {
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Solutions</h1>
           <p className="max-w-2xl text-ink-soft">
-            Each solution is a page at /solutions/&lt;slug&gt; and an item in its group’s menu column. Click
-            one to change it. Pick a group to change the order inside it.
+            Each solution is a page at /solutions/&lt;slug&gt; and an item in its category’s menu column.
+            Click one to change it. Pick a category to change the order inside it.
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Link href="/solutions/groups" className={linkButton}>
-            Groups
-          </Link>
-          <Link href="/solutions/default-process" className={linkButton}>
+          <CategoriesLink href="/solutions/categories" />
+          <Link href="/solutions/default-process" className={headerLinkClass}>
             Default process
           </Link>
         </div>
@@ -106,7 +102,7 @@ export default function SolutionsPage() {
               onChange={(e) => update({ groupId: e.target.value, page: undefined })}
               className={`${inputClass} w-full sm:w-52`}
             >
-              <option value="">All groups</option>
+              <option value="">All categories</option>
               {groups.data?.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.label}
@@ -130,7 +126,7 @@ export default function SolutionsPage() {
               variant="primary"
               className="w-full whitespace-nowrap sm:w-auto"
               disabled={!groups.data?.length}
-              title={groups.data?.length === 0 ? 'Add a group first' : undefined}
+              title={groups.data?.length === 0 ? 'Add a category first' : undefined}
               onClick={() => setCreating(true)}
             >
               <span aria-hidden className="text-lg leading-none">
@@ -160,7 +156,7 @@ export default function SolutionsPage() {
           },
           {
             key: 'group',
-            label: 'Group',
+            label: 'Category',
             className: 'hidden md:table-cell',
             render: (s) => <span className="whitespace-nowrap text-ink-soft">{s.groupLabel}</span>,
           },

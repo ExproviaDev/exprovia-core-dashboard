@@ -6,7 +6,7 @@ import { Button, inputClass } from '@/components/ui';
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
 /**
- * A color picker and its #RRGGBB code, the same as on Main services.
+ * A color picker and its #RRGGBB code, the same as on Service categories.
  * With `autoLabel`, empty is allowed: the hint says what the website then uses.
  */
 export function ColorField({

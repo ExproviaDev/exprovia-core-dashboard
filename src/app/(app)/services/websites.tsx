@@ -5,7 +5,7 @@ import { useId } from 'react';
 import { api } from '@/lib/api';
 import type { SiteOption } from '../sites/types';
 
-// Which websites show a main service or a service. Backend: src/services/siteAccess.service.ts
+// Which websites show a service category or a service. Backend: src/services/siteAccess.service.ts
 
 /** Every website (name and slug). Writers may read it, unlike /sites. Same cache as the Mappings page. */
 export function useSiteOptions() {

@@ -106,7 +106,7 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
               Lead form options
             </h2>
             <p className="mt-1 text-sm text-ink-soft">
-              Choose the main services and budget options visitors can select.
+              Choose the service categories and budget options visitors can select.
             </p>
           </div>
           <button
@@ -181,9 +181,9 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
               ) : (
                 <>
                   <fieldset className="space-y-3 rounded-2xl border border-line p-4">
-                    <legend className="px-1 text-sm font-semibold text-ink">Main services</legend>
+                    <legend className="px-1 text-sm font-semibold text-ink">Service categories</legend>
                     <p className="text-xs text-ink-faint">
-                      Choose the published main services mapped to this website. “Not sure yet” is always
+                      Choose the published service categories mapped to this website. “Not sure yet” is always
                       included.
                     </p>
                     {availableServices.length ? (
@@ -211,7 +211,7 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
                       </div>
                     ) : (
                       <p className="rounded-xl bg-canvas p-3 text-sm text-ink-soft">
-                        No published main services are mapped to this website yet.
+                        No published service categories are mapped to this website yet.
                       </p>
                     )}
                   </fieldset>
