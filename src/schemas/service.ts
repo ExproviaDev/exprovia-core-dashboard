@@ -1,36 +1,9 @@
 // Rules from exprovia-core-backend src/validators/service.validator.ts and src/db/schema/services.ts.
 // Backend is the source of truth: change it there first, then here, on the same day.
 import { z } from 'zod';
-import { slugField } from './common';
+import { lucideIconField, slugField } from './common';
 
 // ───────── Fixed lists (Postgres enums on the backend) ─────────
-
-/** The icons the website can draw (its serviceIconPaths.ts) */
-export const SERVICE_ICONS = [
-  'chat',
-  'target',
-  'connect',
-  'calendar',
-  'cart',
-  'book',
-  'users',
-  'globe',
-  'handoff',
-  'shield',
-  'chart',
-  'spark',
-  'form',
-  'lock',
-  'eye',
-  'refresh',
-  'mail',
-  'search',
-  'pen',
-  'code',
-  'launch',
-  'database',
-] as const;
-export type ServiceIcon = (typeof SERVICE_ICONS)[number];
 
 export const SERVICE_STATUSES = ['draft', 'published', 'archived'] as const;
 export type ServiceStatus = (typeof SERVICE_STATUSES)[number];
@@ -99,7 +72,7 @@ export const categoryForm = z
     description: z.string().trim().min(1, 'Write the text for /services').max(5000, 'Too long'),
     cardDescription: z.string().trim().min(1, 'Write the text for the home card').max(5000, 'Too long'),
     tags: z.array(z.string().trim().min(1).max(60, 'At most 60 characters')).max(8, 'At most 8 chips'),
-    icon: z.enum(SERVICE_ICONS, 'Pick an icon'),
+    icon: lucideIconField,
     color: z
       .string()
       .trim()
@@ -134,3 +107,21 @@ export function friendlyMessage(m: string) {
   if (/^Too small: expected number/.test(m)) return 'Must be 1 or more';
   return m;
 }
+
+// ───────── Case study panel ─────────
+
+/** What the panel shows for a case study; the same defaults the backend uses for an empty box */
+export const caseStudyPanel = (cs: {
+  slug: string;
+  headline: string;
+  summary: string;
+  metrics: { value: string; label: string }[];
+}) => ({
+  proofEnabled: true,
+  proofEyebrow: 'Case study',
+  proofHeading: cs.headline,
+  proofDescription: cs.summary,
+  proofPoints: cs.metrics.slice(0, 3).map((m) => `${m.value} ${m.label}`),
+  proofLinkLabel: 'Read the case study',
+  proofLinkHref: `/case-studies/${cs.slug}`,
+});

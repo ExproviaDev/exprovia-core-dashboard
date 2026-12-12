@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryForm, friendlyMessage, hrefField, newServiceForm } from './service';
+import { caseStudyPanel, categoryForm, friendlyMessage, hrefField, newServiceForm } from './service';
 import { emptyItem, fromApi, toApi, type FieldDef } from './serviceFields';
 
 const paths = (r: { success: boolean; error?: { issues: { path: PropertyKey[] }[] } }) =>
@@ -28,7 +28,7 @@ describe('category form', () => {
     description: 'd',
     cardDescription: 'c',
     tags: [],
-    icon: 'chat',
+    icon: 'LuMessageCircle',
     color: '#5b3df5',
     imageUrl: 'https://cdn.example.com/agents.png',
     status: 'draft',
@@ -36,8 +36,8 @@ describe('category form', () => {
     siteIds: [],
   };
   it('accepts a full category', () => expect(paths(categoryForm.safeParse(ok))).toEqual([]));
-  it('icon from the list, a #rrggbb color and an https picture link', () => {
-    expect(paths(categoryForm.safeParse({ ...ok, icon: 'rocket', color: 'violet', imageUrl: '' }))).toEqual([
+  it('a Lucide icon name, a #rrggbb color and an https picture link', () => {
+    expect(paths(categoryForm.safeParse({ ...ok, icon: 'chat', color: 'violet', imageUrl: '' }))).toEqual([
       'icon',
       'color',
       'imageUrl',
@@ -114,7 +114,7 @@ describe('form ↔ API', () => {
   it('filled values make the API shape', () => {
     const form = fromApi(fields, {
       title: 'x',
-      icon: 'chat',
+      icon: 'LuMessageCircle',
       chips: ['a'],
       cta: { label: 'Go', href: '#contact' },
       weeks: [1, 2],
@@ -124,7 +124,7 @@ describe('form ↔ API', () => {
     expect(form.weeks).toEqual({ start: '1', end: '2' });
     expect(toApi(fields, form)).toEqual({
       title: 'x',
-      icon: 'chat',
+      icon: 'LuMessageCircle',
       chips: ['a'],
       cta: { label: 'Go', href: '#contact' },
       weeks: [1, 2],
@@ -176,5 +176,37 @@ describe('server messages', () => {
     expect(friendlyMessage('Use #anchor, /path or an https:// link')).toBe(
       'Use #anchor, /path or an https:// link',
     );
+  });
+});
+
+describe('a keep field', () => {
+  it('is not edited but goes back to the API as it came', () => {
+    const fields: FieldDef[] = [
+      { kind: 'icon', name: 'icon', label: 'Icon', optional: true },
+      { kind: 'keep', name: 'iconUrl', label: 'Old icon link' },
+    ];
+    const url = 'https://res.cloudinary.com/demo/icons/chat.svg';
+    expect(toApi(fields, fromApi(fields, { icon: null, iconUrl: url }))).toEqual({ icon: '', iconUrl: url });
+    expect(toApi(fields, fromApi(fields, { icon: 'LuStore', iconUrl: null }))).toEqual({
+      icon: 'LuStore',
+      iconUrl: '',
+    });
+  });
+});
+
+describe('case study panel', () => {
+  it('fills the panel from a case study: first 3 results, its page, panel on', () => {
+    const metrics = ['30%|AI resolution rate', '84 hrs|time avoided', '95%|QA pass rate', '25 sec|reply'].map(
+      (m) => ({ value: m.split('|')[0]!, label: m.split('|')[1]! }),
+    );
+    expect(caseStudyPanel({ slug: 'velora', headline: 'H', summary: 'S', metrics })).toEqual({
+      proofEnabled: true,
+      proofEyebrow: 'Case study',
+      proofHeading: 'H',
+      proofDescription: 'S',
+      proofPoints: ['30% AI resolution rate', '84 hrs time avoided', '95% QA pass rate'],
+      proofLinkLabel: 'Read the case study',
+      proofLinkHref: '/case-studies/velora',
+    });
   });
 });

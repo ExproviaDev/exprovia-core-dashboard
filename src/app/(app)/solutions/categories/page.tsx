@@ -1,7 +1,7 @@
 'use client';
 
 import { CategoryCount, CategoryListPage } from '@/components/CategoryListPage';
-import { IconPreview } from '@/components/IconUrlField';
+import { SolutionIconPreview } from '@/components/IconPreview';
 import { Badge } from '@/components/ui';
 import { useSiteOptions } from '../../services/websites';
 import { STATUS_LABEL } from '../../services/types';
@@ -24,7 +24,7 @@ export default function SolutionGroupsPage() {
       queryKey={GROUPS_KEY}
       reorderPath="/solution-groups/reorder"
       name={(g) => g.label}
-      visual={(g) => <IconPreview url={g.iconUrl ?? ''} />}
+      visual={(g) => <SolutionIconPreview icon={g.icon} iconUrl={g.iconUrl} />}
       details={(g) => (
         <>
           <p className="flex flex-wrap items-center gap-2">

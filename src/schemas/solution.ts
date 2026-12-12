@@ -1,14 +1,9 @@
 // Rules from exprovia-core-backend src/validators/solution.validator.ts
 import { z } from 'zod';
+import { optionalLucideIconField } from './common';
 
-/** A Cloudinary SVG link: the only kind of icon the website draws */
+/** The old kind of icon, a Cloudinary SVG link: still shown in the lists until a Lucide icon is picked */
 export const CLOUDINARY_SVG_RE = /^https:\/\/res\.cloudinary\.com\/[^\s?#]+\.svg$/;
-export const CLOUDINARY_SVG_MSG = 'Use a Cloudinary SVG link: https://res.cloudinary.com/….svg';
-/** An optional icon link: empty, or a Cloudinary SVG */
-export const iconUrlField = z
-  .string()
-  .trim()
-  .refine((v) => v === '' || CLOUDINARY_SVG_RE.test(v), CLOUDINARY_SVG_MSG);
 
 /** Group ids, anchors and page slugs: "industry", "ecommerce-retail" */
 // same rule as the backend: a letter first, single hyphens, no hyphen at the end
@@ -37,7 +32,7 @@ export const groupForm = z
     anchor: z.union([z.literal(''), slug(100)]),
     title: text(255),
     intro: text(5000),
-    iconUrl: iconUrlField,
+    icon: optionalLucideIconField,
     color: colorField,
     statLabel: optionalText(100),
     badge: optionalText(100),
@@ -54,7 +49,7 @@ export type GroupForm = z.infer<typeof groupForm>;
 export const toGroupBody = ({ allSites: _a, siteIds: _s, ...v }: GroupForm) => ({
   ...v,
   anchor: v.anchor || null,
-  iconUrl: v.iconUrl || null,
+  icon: v.icon || null,
   color: v.color.toUpperCase() || null,
   statLabel: v.statLabel || null,
   badge: v.badge || null,

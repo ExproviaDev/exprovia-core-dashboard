@@ -13,7 +13,8 @@ export type GroupRow = {
   label: string;
   title: string;
   intro: string;
-  iconUrl: string | null;
+  icon: string | null; // Lucide name, e.g. LuFactory
+  iconUrl: string | null; // old Cloudinary SVG: the website draws it only while icon is null
   color: string | null; // #RRGGBB; null = Auto
   statLabel: string | null;
   badge: string | null;
@@ -31,7 +32,8 @@ export type SolutionRow = {
   slug: string;
   name: string;
   summary: string;
-  iconUrl: string | null;
+  icon: string | null; // Lucide name, e.g. LuFactory
+  iconUrl: string | null; // old Cloudinary SVG: the website draws it only while icon is null
   color: string | null; // #RRGGBB; null = Auto
   status: ServiceStatus;
   groupId: string;
