@@ -43,7 +43,7 @@ export type SolutionRow = {
   siteIds: string[];
 };
 
-type Head = { eyebrow: string | null; heading: string | null; intro: string | null };
+type Head = { enabled: boolean; eyebrow: string | null; heading: string | null; intro: string | null };
 
 /** GET /admin/solutions/:id — the columns, and every tab in the shape its PUT takes */
 export type SolutionEditor = {
@@ -54,7 +54,6 @@ export type SolutionEditor = {
   status: ServiceStatus;
   publishedAt: string | null;
   updatedAt: string;
-  useDefaultProcess: boolean;
   group: { id: string; slug: string; label: string };
   sections: Record<SolutionSectionKey, Head>;
   heroStats: unknown[];

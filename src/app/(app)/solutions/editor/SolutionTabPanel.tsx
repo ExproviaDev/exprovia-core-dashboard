@@ -1,7 +1,6 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useEffect, useMemo } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { FormCard } from '@/components/FormPage';
@@ -85,22 +84,17 @@ export function SolutionTabPanel({
   useEffect(() => {
     onDirty(isDirty);
   }, [isDirty, onDirty]);
-  const usesDefault = useWatch({ control: form.control, name: 'main.useDefaultProcess' }) as
-    boolean | undefined;
-  // the Process tab: its own heading and steps only matter when the default is off
-  const ownPart = !tab.processSwitch || usesDefault === false;
 
   const save = useMutation({
     mutationFn: async (v: Values) => {
       const base = `/solutions/${solution.id}`;
       if (tab.main) await part('main', () => api.patch(base, toApi(tab.main!, v.main)));
-      if (tab.section && ownPart)
+      if (tab.section)
         await part('head', () => api.put(`${base}/sections/${tab.section}`, toApi(headFields, v.head)));
-      if (ownPart)
-        for (const l of tab.lists ?? [])
-          await part(`lists.${l.name}`, () =>
-            api.put(`${base}/${l.path}`, toApi([l.field], v.lists[l.name] ?? { items: [] })),
-          );
+      for (const l of tab.lists ?? [])
+        await part(`lists.${l.name}`, () =>
+          api.put(`${base}/${l.path}`, toApi([l.field], v.lists[l.name] ?? { items: [] })),
+        );
     },
     onSuccess: async () => {
       await onSaved();
@@ -140,16 +134,7 @@ export function SolutionTabPanel({
         <FormCard title={tab.label} text={tab.text}>
           {tab.seoPreview && <SeoPreview s={solution} />}
           {tab.main && <FieldsEditor fields={tab.main} base="main" options={options} />}
-          {tab.processSwitch && usesDefault && (
-            <p className="rounded-2xl border border-line bg-canvas/60 p-3 text-sm text-ink-soft">
-              This page shows the default process.{' '}
-              <Link href="/solutions/default-process" className="font-medium text-accent hover:underline">
-                Change the default process
-              </Link>{' '}
-              (every page that uses it changes).
-            </p>
-          )}
-          {tab.section && ownPart && (
+          {tab.section && (
             <>
               <FieldsEditor fields={headFields} base="head" />
               <p className="text-xs text-ink-faint">
@@ -158,16 +143,15 @@ export function SolutionTabPanel({
             </>
           )}
         </FormCard>
-        {ownPart &&
-          (tab.lists ?? []).map((l) => (
-            <FormCard
-              key={l.name}
-              title={l.title}
-              text="Saved as a whole: the order here is the order on the page."
-            >
-              <FieldsEditor fields={[l.field]} base={`lists.${l.name}`} options={options} />
-            </FormCard>
-          ))}
+        {(tab.lists ?? []).map((l) => (
+          <FormCard
+            key={l.name}
+            title={l.title}
+            text="Saved as a whole: the order here is the order on the page."
+          >
+            <FieldsEditor fields={[l.field]} base={`lists.${l.name}`} options={options} />
+          </FormCard>
+        ))}
         <div className="sticky bottom-0 z-10 -mx-1 flex flex-col-reverse gap-2 rounded-2xl border border-line bg-surface/90 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
           <p className="hidden text-sm text-ink-soft sm:block">
             {isDirty ? 'You have unsaved changes in this tab.' : 'No changes in this tab.'}

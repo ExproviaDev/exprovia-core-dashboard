@@ -1,8 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
-import { CategoriesLink, headerLinkClass } from '@/components/CategoriesLink';
+import { CategoriesLink } from '@/components/CategoriesLink';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { DataTable } from '@/components/DataTable';
@@ -67,12 +66,7 @@ export default function SolutionsPage() {
             Click one to change it. Pick a category to change the order inside it.
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <CategoriesLink href="/solutions/categories" />
-          <Link href="/solutions/default-process" className={headerLinkClass}>
-            Default process
-          </Link>
-        </div>
+        <CategoriesLink href="/solutions/categories" />
       </header>
 
       <DataTable<SolutionRow>
