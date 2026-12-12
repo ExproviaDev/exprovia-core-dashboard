@@ -2,32 +2,81 @@
 
 import { useId, useRef, useState, type Ref } from 'react';
 import { Button, inputClass } from '@/components/ui';
-import { HREF_RE, inlineIssue, inlinePieces } from '@/schemas/insight';
+import { HREF_RE, hasInlineMarks, inlineIssue, inlinePieces, type InlineKind } from '@/schemas/insight';
 
-/** The pieces drawn as the website draws them: bold is bold, a link is a link */
+const PIECE_CLASS: Record<InlineKind, string> = {
+  text: '',
+  bold: 'font-bold text-ink',
+  italic: 'italic',
+  boldItalic: 'font-bold italic text-ink',
+  strike: 'line-through',
+  code: 'rounded bg-canvas px-1 font-mono text-[0.9em] text-ink',
+};
+
+/** The pieces drawn as the website draws them: bold is bold, a link is a link … */
 export function InlinePreview({ value }: { value: string }) {
   return (
     <>
       {inlinePieces(value).map((p, i) =>
-        p.kind === 'bold' ? (
-          <strong key={i} className="font-bold text-ink">
-            {p.text}
-          </strong>
-        ) : p.kind === 'link' ? (
+        p.kind === 'link' ? (
           <span key={i} className="font-medium text-accent underline" title={p.href}>
             {p.text}
           </span>
         ) : (
-          <span key={i}>{p.text}</span>
+          <span key={i} className={PIECE_CLASS[p.kind]}>
+            {p.text}
+          </span>
         ),
       )}
     </>
   );
 }
 
+/** The toolbar's marks: what each button writes around the chosen words */
+const MARKS = [
+  { mark: '**', label: 'B', name: 'Bold', className: 'font-bold', sample: 'bold text' },
+  { mark: '*', label: 'I', name: 'Italic', className: 'italic font-serif', sample: 'italic text' },
+  { mark: '~~', label: 'S', name: 'Strikethrough', className: 'line-through', sample: 'old text' },
+  { mark: '`', label: '</>', name: 'Code', className: 'font-mono text-xs', sample: 'code' },
+] as const;
+
+/** How to type each mark by hand: shown under every box that takes them */
+export function InlineHelp() {
+  const rows: [string, string, InlineKind | 'link'][] = [
+    ['**words**', 'bold', 'bold'],
+    ['*words*', 'italic', 'italic'],
+    ['***words***', 'bold and italic', 'boldItalic'],
+    ['~~words~~', 'struck through', 'strike'],
+    ['`words`', 'code', 'code'],
+    ['[words](/page)', 'a link: /page, #anchor or https://…', 'link'],
+  ];
+  return (
+    <details className="text-xs text-ink-faint">
+      <summary className="cursor-pointer select-none hover:text-ink">How to format</summary>
+      <div className="mt-1.5 space-y-1 rounded-xl border border-line bg-canvas/60 p-2.5">
+        <p>Select words and press a button, or type the marks yourself:</p>
+        <ul className="grid gap-1 sm:grid-cols-2">
+          {rows.map(([code, what, kind]) => (
+            <li key={code} className="flex flex-wrap items-baseline gap-x-2">
+              <code className="rounded bg-surface px-1 font-mono text-ink">{code}</code>
+              <span className={kind === 'link' ? 'text-accent underline' : PIECE_CLASS[kind]}>{what}</span>
+            </li>
+          ))}
+        </ul>
+        <p>
+          The marks must touch the words: <code className="font-mono">*word*</code> works,{' '}
+          <code className="font-mono">* word *</code> stays as it is. Underline is not offered: on the website
+          only links are underlined.
+        </p>
+      </div>
+    </details>
+  );
+}
+
 /**
- * Running text with a small toolbar: B wraps the chosen words in **…**, Link asks for an address and
- * writes [words](address). A preview under it shows bold and links for real, so nobody needs the marks.
+ * Running text with a small toolbar: B, I, S and </> wrap the chosen words in **…**, *…*, ~~…~~ and `…`;
+ * Link asks for an address and writes [words](address). A preview under it shows the marks for real,
+ * and "How to format" lists them for typing by hand.
  */
 export function InlineTextField({
   label,
@@ -59,7 +108,7 @@ export function InlineTextField({
   const [href, setHref] = useState('');
   const [hrefError, setHrefError] = useState<string>();
   const issue = value ? inlineIssue(value) : null;
-  const marked = /\*\*|\]\(/.test(value);
+  const marked = hasInlineMarks(value);
   const msg = error ?? issue ?? undefined;
 
   const setRef = (el: HTMLTextAreaElement | null) => {
@@ -77,12 +126,17 @@ export function InlineTextField({
       el.setSelectionRange(start + select[0], start + select[1]);
     });
   };
-  const bold = () => {
+  /** Wrap the chosen words (or a sample) in a mark; the words stay selected */
+  const wrap = (mark: string, sample: string) => {
     const el = box.current;
     const start = el?.selectionStart ?? value.length;
     const end = el?.selectionEnd ?? value.length;
-    const words = value.slice(start, end) || 'bold text';
-    replace(start, end, `**${words}**`, [2, 2 + words.length]);
+    // spaces stay outside the mark ("*word*", not "*word *"), or it would not count as one
+    const chosen = value.slice(start, end);
+    const words = chosen.trim() || sample;
+    const lead = chosen.length - chosen.trimStart().length;
+    const tail = chosen.trim() ? chosen.length - chosen.trimEnd().length : 0;
+    replace(start + lead, end - tail, `${mark}${words}${mark}`, [mark.length, mark.length + words.length]);
   };
   const openLink = () => {
     const el = box.current;
@@ -105,16 +159,19 @@ export function InlineTextField({
         <label htmlFor={id} className={hideLabel ? 'sr-only' : 'block text-sm font-semibold text-ink'}>
           {label}
         </label>
-        <span className="flex gap-1" role="toolbar" aria-label={`Format ${label}`}>
-          <Button
-            variant="subtle"
-            className="px-3 font-bold"
-            aria-label={`Bold in ${label}`}
-            title="Bold: select words, then press B"
-            onClick={bold}
-          >
-            B
-          </Button>
+        <span className="flex flex-wrap gap-1" role="toolbar" aria-label={`Format ${label}`}>
+          {MARKS.map((m) => (
+            <Button
+              key={m.name}
+              variant="subtle"
+              className={`px-3 ${m.className}`}
+              aria-label={`${m.name} in ${label}`}
+              title={`${m.name}: select words, then press ${m.label} (or type ${m.mark}words${m.mark})`}
+              onClick={() => wrap(m.mark, m.sample)}
+            >
+              {m.label}
+            </Button>
+          ))}
           <Button
             variant="subtle"
             className="px-3"
@@ -182,6 +239,7 @@ export function InlineTextField({
           <InlinePreview value={value} />
         </p>
       )}
+      {!hideLabel && <InlineHelp />}
       {msg ? (
         <p id={`${id}-msg`} role="alert" className="text-xs font-medium text-danger">
           {msg}

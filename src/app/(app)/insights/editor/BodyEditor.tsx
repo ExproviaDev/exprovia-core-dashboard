@@ -240,7 +240,7 @@ export function BodyEditor({
     >
       <FormCard
         title="Body"
-        text="Block by block, top to bottom. Use B and Link above the text boxes for bold and links. Saved as a whole."
+        text="Block by block, top to bottom. Use the B, I, S, </> and Link buttons above the text boxes ('How to format' lists the marks). Saved as a whole."
       >
         {blocks.length === 0 && (
           <p className="rounded-2xl border border-dashed border-line p-4 text-sm text-ink-soft">
