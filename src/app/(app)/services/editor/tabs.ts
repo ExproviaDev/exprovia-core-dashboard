@@ -512,7 +512,7 @@ export const TABS: EditorTab[] = [
     key: 'proof',
     label: 'Case study panel',
     group: 'Page sections',
-    text: 'A panel that shows one case study. Pick it here: the boxes below fill from it, so leave them empty unless you want other words.',
+    text: 'A panel that shows one case study. Pick it: the boxes below fill from it, then change any words you like before saving.',
     main: [
       { kind: 'checkbox', name: 'proofEnabled', label: 'Show the panel', wide: true },
       {
@@ -522,7 +522,7 @@ export const TABS: EditorTab[] = [
         options: [], // filled by the editor
         optional: true,
         wide: true,
-        hint: 'Its headline, summary, first 3 results and link fill the panel. The panel shows only on websites where this case study is live.',
+        hint: 'Picking one fills the boxes below (headline, summary, first 3 results, link). The panel shows only on websites where this case study is live.',
       },
       { kind: 'text', name: 'proofEyebrow', label: 'Small label (optional)', placeholder: 'Case study' },
       {
