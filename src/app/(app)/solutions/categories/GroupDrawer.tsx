@@ -103,7 +103,7 @@ export function GroupDrawer({
       // the id or the anchor is taken: say so under both, the message names both
       if (err instanceof ApiError && err.code === 'SLUG_TAKEN') {
         for (const f of ['slug', 'anchor'] as FieldPath<GroupForm>[])
-          form.setError(f, { message: 'This id or anchor is already used by another group' });
+          form.setError(f, { message: 'This id or anchor is already used by another category' });
         return;
       }
       showApiError(err, form.setError);
@@ -123,7 +123,7 @@ export function GroupDrawer({
   });
   const remove = useMutation({
     mutationFn: () => api.del(`/solution-groups/${id}`),
-    onSuccess: () => done(`${g?.label ?? 'The group'} was deleted`),
+    onSuccess: () => done(`${g?.label ?? 'The category'} was deleted`),
     onError: (err) => showApiError(err),
   });
 
@@ -184,7 +184,7 @@ export function GroupDrawer({
         </div>
       ) : id && one.isError ? (
         <div role="alert" className="space-y-3">
-          <p className="text-sm text-danger">This group could not be loaded.</p>
+          <p className="text-sm text-danger">This category could not be loaded.</p>
           <Button onClick={() => one.refetch()}>Try again</Button>
         </div>
       ) : (
@@ -207,7 +207,7 @@ export function GroupDrawer({
                 />
               )}
             </Field>
-            <Field label="Id (slug)" error={errors.slug?.message} hint="Pages point to their group by it.">
+            <Field label="Id (slug)" error={errors.slug?.message} hint="Pages point to their category by it.">
               {(fid, d) => (
                 <input
                   id={fid}
@@ -326,7 +326,7 @@ export function GroupDrawer({
                       sites={sites.data ?? []}
                       value={field.value}
                       onChange={field.onChange}
-                      legend="Websites that show this group"
+                      legend="Websites that show this category"
                       error={errors.siteIds?.message}
                     />
                   )}
@@ -334,7 +334,7 @@ export function GroupDrawer({
               ))}
             <p className="text-xs text-ink-faint">
               Each solution page has its own websites too (its Websites tab). The order on one website is set
-              under Mappings → Solution groups.
+              under Mappings → Solution categories.
             </p>
           </fieldset>
 

@@ -7,7 +7,7 @@ import { useSiteOptions } from '../websites';
 import { SitesLine } from '../../solutions/SitesLine';
 import { CategoryDrawer } from './CategoryDrawer';
 
-/** /services/categories — the main services: blocks on /services, mega menu columns, home cards */
+/** /services/categories — the service categories: blocks on /services, mega menu columns, home cards */
 export default function CategoriesPage() {
   const sites = useSiteOptions();
   return (
@@ -15,7 +15,7 @@ export default function CategoriesPage() {
       backHref="/services"
       backLabel="All services"
       title="Service categories"
-      intro="The main services: the big blocks on /services and in the mega menu (01/06 …). Each holds its service cards. A website shows the ones it is on; the featured ones (Mappings → Main services) are its home page cards. Moving one here sets this order on every website."
+      intro="The service categories: the big blocks on /services and in the mega menu (01/06 …). Each holds its service cards. A website shows the ones it is on; the featured ones (Mappings → Service categories) are its home page cards. Moving one here sets this order on every website."
       emptyText="A service needs a category first."
       query={useCategories()}
       queryKey={CATEGORIES_KEY}

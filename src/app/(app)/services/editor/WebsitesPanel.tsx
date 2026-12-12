@@ -106,8 +106,8 @@ export function WebsitesPanel({
       >
         {allIds.some((id) => !limited.includes(id)) && (
           <p className="rounded-2xl border border-warning/40 bg-warning/5 p-3 text-sm text-ink-soft">
-            Its main service is not on every website. On the others this service stays hidden, even when
-            ticked here. Change that under Main services or Mappings.
+            Its service category is not on every website. On the others this service stays hidden, even when
+            ticked here. Change that under Service categories or Mappings.
           </p>
         )}
         <SiteModeChoice
@@ -128,13 +128,14 @@ export function WebsitesPanel({
             error={error}
             warn={(site, checked) =>
               checked && !limited.includes(site.id)
-                ? 'Hidden here: its main service is not on this website'
+                ? 'Hidden here: its service category is not on this website'
                 : undefined
             }
           />
         )}
         <p className="text-xs text-ink-faint">
-          Its main service must be on a website too: it stays hidden on a website its main service is not on.
+          Its service category must be on a website too: it stays hidden on a website its service category is
+          not on.
         </p>
       </FormCard>
       <div className="sticky bottom-0 z-10 -mx-1 flex flex-col-reverse gap-2 rounded-2xl border border-line bg-surface/90 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { CategoriesLink } from '@/components/CategoriesLink';
 import { useRouter } from 'next/navigation';
 import { DataTable } from '@/components/DataTable';
 import { Badge, inputClass } from '@/components/ui';
@@ -26,16 +27,11 @@ export default function ServicesPage() {
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Services</h1>
           <p className="max-w-2xl text-ink-soft">
-            Each service is a card in one of the main services, and can have its own page. Click one to change
-            it.
+            Each service is a card in one of the service categories, and can have its own page. Click one to
+            change it.
           </p>
         </div>
-        <Link
-          href="/services/categories"
-          className={`${linkButton} border border-ink/15 bg-surface/80 text-ink shadow-sm hover:bg-canvas`}
-        >
-          Main services
-        </Link>
+        <CategoriesLink href="/services/categories" />
       </header>
 
       <DataTable<ServiceRow>
@@ -64,7 +60,7 @@ export default function ServicesPage() {
               onChange={(e) => update({ categoryId: e.target.value, page: undefined })}
               className={`${inputClass} w-full sm:w-56`}
             >
-              <option value="">All main services</option>
+              <option value="">All categories</option>
               {categories.data?.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -109,7 +105,7 @@ export default function ServicesPage() {
           },
           {
             key: 'category',
-            label: 'Main service',
+            label: 'Category',
             className: 'hidden md:table-cell',
             render: (s) => <span className="text-ink-soft">{s.categoryName}</span>,
           },

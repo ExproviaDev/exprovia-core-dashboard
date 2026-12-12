@@ -101,7 +101,7 @@ export const TABS: EditorTab[] = [
     key: 'card',
     label: 'Listing card',
     group: 'Listing',
-    text: 'The card in its main service block on the home page and /services, and in the menu.',
+    text: 'The card in its service category block on the home page and /services, and in the menu.',
     main: [
       { kind: 'text', name: 'title', label: 'Name' },
       {
@@ -111,7 +111,7 @@ export const TABS: EditorTab[] = [
         mono: true,
         hint: 'The page address: /services/<slug>',
       },
-      { kind: 'select', name: 'categoryId', label: 'Main service', options: [] }, // options filled by the editor
+      { kind: 'select', name: 'categoryId', label: 'Category', options: [] }, // options filled by the editor
       { kind: 'icon', name: 'iconName', label: 'Icon (optional)', optional: true },
       {
         kind: 'textarea',

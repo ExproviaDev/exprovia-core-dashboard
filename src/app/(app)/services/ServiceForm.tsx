@@ -25,7 +25,7 @@ export function ServiceForm() {
   const categories = useCategories();
   const form = useForm<NewServiceForm>({
     resolver: zodResolver(newServiceForm),
-    // ?categoryId= from the categories page picks the main service
+    // ?categoryId= from the categories page picks the service category
     defaultValues: {
       title: '',
       slug: '',
@@ -75,7 +75,7 @@ export function ServiceForm() {
 
       <FormCard
         title="Listing card"
-        text="The card in its main service block on the home page and /services."
+        text="The card in its service category block on the home page and /services."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name" error={errors.title?.message}>
@@ -111,7 +111,7 @@ export function ServiceForm() {
           </Field>
         </div>
         <Field
-          label="Main service"
+          label="Category"
           error={errors.categoryId?.message}
           hint="The block on /services this card sits in."
         >
@@ -125,7 +125,7 @@ export function ServiceForm() {
               {...form.register('categoryId')}
             >
               <option value="" disabled>
-                Pick a main service
+                Pick a category
               </option>
               {categories.data?.map((c) => (
                 <option key={c.id} value={c.id}>

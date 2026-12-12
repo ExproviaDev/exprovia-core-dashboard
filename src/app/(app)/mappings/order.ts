@@ -11,10 +11,10 @@ export type EntityType = (typeof ENTITY_TYPES)[number];
 
 export const TYPE_LABEL: Record<EntityType, string> = {
   SERVICE: 'Services',
-  SERVICE_CATEGORY: 'Main services',
+  SERVICE_CATEGORY: 'Service categories',
   LOCATION: 'City pages',
   CASE_STUDY: 'Case studies',
-  SOLUTION_GROUP: 'Solution groups',
+  SOLUTION_GROUP: 'Solution categories',
   SOLUTION: 'Solutions',
   INSIGHT: 'Insights',
 };
@@ -52,7 +52,7 @@ export const optionLabel = (r: SourceRow) => ({
   slug: r.slug ?? r.fullSlug ?? '',
 });
 
-/** Main services: only the ones on the list show on the website; Featured = the home page cards */
+/** Service categories: only the ones on the list show on the website; Featured = the home page cards */
 export const isMainService = (t: EntityType) => t === 'SERVICE_CATEGORY';
 
 /** Lists without search on the server (short): the picker filters them itself */

@@ -3,7 +3,7 @@
 import type { SiteOption } from '../sites/types';
 import { siteNames } from '../services/websites';
 
-/** "On every website" / "On no website" / "Only on: A, B", like the Main services list */
+/** "On every website" / "On no website" / "Only on: A, B", like the Service categories list */
 export function SitesLine({ sites, ids }: { sites: SiteOption[] | undefined; ids: string[] }) {
   return (
     <span className="text-xs text-ink-soft">

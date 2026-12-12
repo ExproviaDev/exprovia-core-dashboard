@@ -65,7 +65,7 @@ function PictureBox({ src }: { src: string }) {
   );
 }
 
-/** Add (id = null) or edit one service category (a main service), in the shared category drawer. */
+/** Add (id = null) or edit one service category (a main service on the website), in the shared category drawer. */
 export function CategoryDrawer({
   id,
   serviceCount,
@@ -133,7 +133,7 @@ export function CategoryDrawer({
   });
   const remove = useMutation({
     mutationFn: () => api.del(`/service-categories/${id}`),
-    onSuccess: () => done(`${one.data?.name ?? 'The main service'} was deleted`),
+    onSuccess: () => done(`${one.data?.name ?? 'The category'} was deleted`),
     onError: (err) => showApiError(err),
   });
 
@@ -375,7 +375,7 @@ export function CategoryDrawer({
                       sites={sites.data}
                       value={field.value}
                       onChange={field.onChange}
-                      legend="Websites that show this main service"
+                      legend="Websites that show this service category"
                       error={errors.siteIds?.message}
                     />
                   )}
@@ -384,7 +384,7 @@ export function CategoryDrawer({
             <p className="text-xs text-ink-faint">
               A website it is added to gets it at the end, not featured: turn on Featured in Mappings → Main
               services to show it on that home page. Each service also needs its own websites (its Websites
-              tab); its services stay hidden on a website this main service is not on.
+              tab); its services stay hidden on a website this service category is not on.
             </p>
           </fieldset>
         </>
