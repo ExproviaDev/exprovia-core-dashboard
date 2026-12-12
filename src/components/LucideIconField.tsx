@@ -237,7 +237,7 @@ function IconGrid({
         <p className="py-6 text-center text-sm text-ink-faint">No icon matches “{query}”.</p>
       ) : (
         <>
-          <ul className="grid max-h-64 grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 overflow-y-auto">
+          <ul className="grid max-h-64 grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 overflow-y-auto p-1">
             {shown.map((name) => (
               <li key={name}>
                 <button
@@ -246,8 +246,8 @@ function IconGrid({
                   aria-label={iconLabel(name)}
                   aria-pressed={name === value}
                   onClick={() => onPick(name)}
-                  className={`flex size-11 items-center justify-center rounded-lg text-ink transition hover:bg-accent/10 hover:text-accent ${
-                    name === value ? 'bg-accent/15 text-accent ring-2 ring-accent' : ''
+                  className={`flex size-11 items-center justify-center rounded-lg text-ink transition hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none focus-visible:ring-inset ${
+                    name === value ? 'bg-accent/15 text-accent ring-2 ring-accent ring-inset' : ''
                   }`}
                 >
                   {createElement(icons[name]!, { size: 20, 'aria-hidden': true })}
