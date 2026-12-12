@@ -5,7 +5,7 @@ import type { SolutionEditor } from '../types';
 /**
  * One tab of the solution editor, like the service editor's tabs. A tab saves, in this order:
  *   main    → PATCH /solutions/:id (columns of the solution itself)
- *   section → PUT /solutions/:id/sections/:key (eyebrow, heading, intro; empty = the website's default)
+ *   section → PUT /solutions/:id/sections/:key (on/off, eyebrow, heading, intro; empty = the website's default)
  *   lists   → PUT /solutions/:id/<path> { items } (each list whole, in order)
  * Tabs with `custom` draw their own panel (services, related, websites).
  */
@@ -24,15 +24,20 @@ export type SolutionTab = {
   main?: FieldDef[];
   section?: SolutionSectionKey;
   lists?: ListDef[];
-  /** the Process tab: heading and steps only count when the default process is off */
-  processSwitch?: boolean;
   /** a Google preview above the fields */
   seoPreview?: boolean;
   custom?: 'services' | 'related' | 'websites';
 };
 
-/** Section heading: all optional, the website has a default for each */
+/** Section on/off and heading (all optional, the website has a default for each), like the service editor */
 export const headFields: FieldDef[] = [
+  {
+    kind: 'checkbox',
+    name: 'enabled',
+    label: 'Show this section on the page',
+    wide: true,
+    hint: 'Off hides it without losing what is written here.',
+  },
   { kind: 'text', name: 'eyebrow', label: 'Small label above the heading (optional)' },
   {
     kind: 'text',
@@ -214,17 +219,7 @@ export const TABS: SolutionTab[] = [
     key: 'process',
     label: 'Process',
     group: 'Page',
-    text: 'How it is delivered. The default process is shared by every page that uses it.',
-    processSwitch: true,
-    main: [
-      {
-        kind: 'checkbox',
-        name: 'useDefaultProcess',
-        label: 'Use the default process',
-        wide: true,
-        hint: 'Off: this page shows its own heading and steps below.',
-      },
-    ],
+    text: 'How it is delivered: its own heading and steps.',
     section: 'process',
     lists: [
       {

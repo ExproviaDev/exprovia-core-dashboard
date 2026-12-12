@@ -69,14 +69,9 @@ export default function SolutionsPage() {
             one to change it. Pick a group to change the order inside it.
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Link href="/solutions/groups" className={linkButton}>
-            Groups
-          </Link>
-          <Link href="/solutions/default-process" className={linkButton}>
-            Default process
-          </Link>
-        </div>
+        <Link href="/solutions/groups" className={linkButton}>
+          Groups
+        </Link>
       </header>
 
       <DataTable<SolutionRow>
