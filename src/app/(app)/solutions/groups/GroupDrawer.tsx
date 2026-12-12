@@ -2,13 +2,12 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
 import { Controller, useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { IconUrlField } from '@/components/IconUrlField';
-import { Button, ConfirmButton, Field, inputClass, Spinner } from '@/components/ui';
+import { Drawer, DrawerDelete } from '@/components/Drawer';
+import { Button, Field, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
-import { LEAVE_MESSAGE } from '@/lib/useLeaveGuard';
 import { showApiError } from '@/lib/formErrors';
 import { slugify } from '@/schemas/common';
 import { ColorField } from '@/components/ColorField';
@@ -31,8 +30,7 @@ const empty: GroupForm = {
 };
 
 /**
- * Add (id = null) or edit one group, in a panel from the right like UserFormDrawer.
- * Native <dialog>: Esc and the backdrop close it, focus stays inside while it is open.
+ * Add (id = null) or edit one solution category (group), in the shared category drawer.
  */
 export function GroupDrawer({
   id,
@@ -43,21 +41,6 @@ export function GroupDrawer({
   solutionCount: number;
   onClose: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const hiding = useRef(false);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    hiding.current = false;
-    if (!d.open) d.showModal();
-    // a page Next keeps hidden must not keep a modal open over the next page
-    return () => {
-      if (!d.open) return;
-      hiding.current = true;
-      d.close();
-    };
-  }, []);
-
   const qc = useQueryClient();
   const one = useQuery({
     queryKey: ['solution-group', id],
@@ -88,10 +71,6 @@ export function GroupDrawer({
         : undefined,
   });
   const { errors, isDirty } = form.formState;
-  // Esc, a click outside and the × ask first when there are unsaved changes
-  const dismiss = () => {
-    if (!isDirty || window.confirm(LEAVE_MESSAGE)) onClose();
-  };
   const slug = useWatch({ control: form.control, name: 'slug' });
   const anchor = useWatch({ control: form.control, name: 'anchor' });
   const allSites = useWatch({ control: form.control, name: 'allSites' });
@@ -177,139 +156,127 @@ export function GroupDrawer({
   const live = g?.status === 'published';
 
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby="group-form-title"
-      onCancel={(e) => {
-        // Esc in the nested "Delete?" dialog lands here too: leave that one alone
-        if (e.target !== ref.current) return;
-        e.preventDefault();
-        dismiss();
-      }}
-      onClose={(e) => {
-        if (e.target !== ref.current || hiding.current || ref.current?.open) return;
-        if (!isDirty || window.confirm(LEAVE_MESSAGE)) onClose();
-        else ref.current?.showModal(); // stay: open it again
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) dismiss(); // backdrop
-      }}
-      className="my-0 mr-0 ml-auto h-full max-h-none w-full max-w-xl border-l border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
+    <Drawer
+      title={id ? `Edit ${g?.label ?? 'category'}` : 'New solution category'}
+      subtitle={g && (live ? 'Live on the websites it is on' : 'Draft: not on any website yet')}
+      dirty={isDirty}
+      onClose={onClose}
+      onSubmit={(e) => form.handleSubmit((v) => save.mutate(v))(e)}
+      submitLabel={id ? 'Save changes' : 'Add category'}
+      saving={save.isPending}
+      submitDisabled={!!id && !isDirty}
+      footerStart={
+        id &&
+        g && (
+          <DrawerDelete
+            name={g.label}
+            count={solutionCount}
+            noun={['solution', 'solutions']}
+            loading={remove.isPending}
+            onConfirm={() => remove.mutate()}
+          />
+        )
+      }
     >
-      <form noValidate onSubmit={form.handleSubmit((v) => save.mutate(v))} className="flex h-full flex-col">
-        <div className="flex items-start justify-between gap-4 border-b border-line p-5">
-          <div className="min-w-0 space-y-1">
-            <h2 id="group-form-title" className="text-lg font-semibold break-words">
-              {id ? `Edit ${g?.label ?? 'group'}` : 'New solution group'}
-            </h2>
-            {g && (
-              <p className="text-xs text-ink-soft">
-                {live ? 'Live on the websites it is on' : 'Draft: not on any website yet'}
-              </p>
-            )}
-          </div>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={dismiss}
-            className="rounded-lg p-1.5 text-ink-faint transition hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              className="size-5"
-              aria-hidden
-            >
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
+      {id && (one.isPending || !allIds) ? (
+        <div className="flex flex-1 justify-center py-10">
+          <Spinner />
         </div>
-
-        {id && (one.isPending || !allIds) ? (
-          <div className="flex flex-1 justify-center py-10">
-            <Spinner />
-          </div>
-        ) : id && one.isError ? (
-          <div role="alert" className="flex-1 space-y-3 p-5">
-            <p className="text-sm text-danger">This group could not be loaded.</p>
-            <Button onClick={() => one.refetch()}>Try again</Button>
-          </div>
-        ) : (
-          <div className="flex-1 space-y-5 overflow-y-auto p-5">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                label="Label"
-                error={errors.label?.message}
-                hint="Menu column title and small label on /solutions."
-              >
-                {(fid, d) => (
-                  <input
-                    id={fid}
-                    autoComplete="off"
-                    placeholder="By industry"
-                    className={inputClass}
-                    aria-invalid={!!errors.label}
-                    aria-describedby={d}
-                    {...label}
-                  />
-                )}
-              </Field>
-              <Field label="Id (slug)" error={errors.slug?.message} hint="Pages point to their group by it.">
-                {(fid, d) => (
-                  <input
-                    id={fid}
-                    autoComplete="off"
-                    spellCheck={false}
-                    placeholder="industry"
-                    className={`${inputClass} font-mono`}
-                    aria-invalid={!!errors.slug}
-                    aria-describedby={d}
-                    {...form.register('slug')}
-                  />
-                )}
-              </Field>
-            </div>
+      ) : id && one.isError ? (
+        <div role="alert" className="space-y-3">
+          <p className="text-sm text-danger">This group could not be loaded.</p>
+          <Button onClick={() => one.refetch()}>Try again</Button>
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label="Anchor (optional)"
-              error={errors.anchor?.message}
-              hint={`“View all” opens /solutions#${anchor || slug || '…'}. Empty: the id.`}
+              label="Label"
+              error={errors.label?.message}
+              hint="Menu column title and small label on /solutions."
             >
               {(fid, d) => (
                 <input
                   id={fid}
                   autoComplete="off"
-                  spellCheck={false}
-                  placeholder="industries"
-                  className={`${inputClass} font-mono`}
-                  aria-invalid={!!errors.anchor}
+                  placeholder="By industry"
+                  className={inputClass}
+                  aria-invalid={!!errors.label}
                   aria-describedby={d}
-                  {...form.register('anchor')}
+                  {...label}
                 />
               )}
             </Field>
-            {input('title', 'Section heading', 'The heading of its section on /solutions.')}
-            <Field label="Intro" error={errors.intro?.message} hint="One or two sentences under the heading.">
+            <Field label="Id (slug)" error={errors.slug?.message} hint="Pages point to their group by it.">
               {(fid, d) => (
-                <textarea
+                <input
                   id={fid}
-                  rows={3}
-                  className={`${inputClass} resize-y`}
-                  aria-invalid={!!errors.intro}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="industry"
+                  className={`${inputClass} font-mono`}
+                  aria-invalid={!!errors.slug}
                   aria-describedby={d}
-                  {...form.register('intro')}
+                  {...form.register('slug')}
                 />
               )}
             </Field>
+          </div>
+          <Field
+            label="Anchor (optional)"
+            error={errors.anchor?.message}
+            hint={`“View all” opens /solutions#${anchor || slug || '…'}. Empty: the id.`}
+          >
+            {(fid, d) => (
+              <input
+                id={fid}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="industries"
+                className={`${inputClass} font-mono`}
+                aria-invalid={!!errors.anchor}
+                aria-describedby={d}
+                {...form.register('anchor')}
+              />
+            )}
+          </Field>
+          {input('title', 'Section heading', 'The heading of its section on /solutions.')}
+          <Field label="Intro" error={errors.intro?.message} hint="One or two sentences under the heading.">
+            {(fid, d) => (
+              <textarea
+                id={fid}
+                rows={3}
+                className={`${inputClass} resize-y`}
+                aria-invalid={!!errors.intro}
+                aria-describedby={d}
+                {...form.register('intro')}
+              />
+            )}
+          </Field>
+          <Controller
+            control={form.control}
+            name="iconUrl"
+            render={({ field }) => (
+              <IconUrlField
+                label="Icon link (optional)"
+                error={errors.iconUrl?.message}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
+              />
+            )}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
             <Controller
               control={form.control}
-              name="iconUrl"
+              name="color"
               render={({ field }) => (
-                <IconUrlField
-                  label="Icon link (optional)"
-                  error={errors.iconUrl?.message}
+                <ColorField
+                  label="Color"
+                  hint="Pick one, or type a code. Empty: purple, orange, green by its place."
+                  autoLabel="Auto"
+                  error={errors.color?.message}
                   value={field.value}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
@@ -317,123 +284,79 @@ export function GroupDrawer({
                 />
               )}
             />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Controller
-                control={form.control}
-                name="color"
-                render={({ field }) => (
-                  <ColorField
-                    label="Color"
-                    hint="Pick one, or type a code. Empty: purple, orange, green by its place."
-                    autoLabel="Auto"
-                    error={errors.color?.message}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    ref={field.ref}
-                  />
-                )}
-              />
-              {input(
-                'statLabel',
-                'Counter label (optional)',
-                'The /solutions hero counter: “7 industries”.',
-                'industries',
-              )}
-            </div>
             {input(
-              'badge',
-              'Badge (optional)',
-              'Label on its pages and their related cards. Empty: the label.',
-              'Industry solution',
-            )}
-
-            <fieldset className="space-y-3 rounded-2xl border border-line p-4">
-              <legend className="px-1 text-sm font-semibold text-ink">Websites</legend>
-              <Controller
-                control={form.control}
-                name="allSites"
-                render={({ field }) => (
-                  <SiteModeChoice
-                    all={field.value}
-                    onChange={field.onChange}
-                    everyText="Its menu column and /solutions section show on all websites."
-                    onlyText="Other websites leave it out of the menu and /solutions. Its pages still open by link."
-                  />
-                )}
-              />
-              {!allSites &&
-                (sites.isError ? (
-                  <p role="alert" className="text-sm text-danger">
-                    The websites could not be loaded. Close this and try again.
-                  </p>
-                ) : (
-                  <Controller
-                    control={form.control}
-                    name="siteIds"
-                    render={({ field }) => (
-                      <SiteChecks
-                        sites={sites.data ?? []}
-                        value={field.value}
-                        onChange={field.onChange}
-                        legend="Websites that show this group"
-                        error={errors.siteIds?.message}
-                      />
-                    )}
-                  />
-                ))}
-              <p className="text-xs text-ink-faint">
-                Each solution page has its own websites too (its Websites tab). The order on one website is
-                set under Mappings → Solution groups.
-              </p>
-            </fieldset>
-
-            {g && (
-              <div className="space-y-2 rounded-2xl border border-line p-4">
-                <p className="text-sm font-semibold text-ink">On the websites</p>
-                <p className="text-xs text-ink-soft">
-                  {live
-                    ? 'Live: its column and section show on the websites it is on.'
-                    : 'Draft: hidden everywhere until you put it live.'}
-                </p>
-                <Button
-                  variant={live ? 'default' : 'primary'}
-                  loading={status.isPending}
-                  onClick={() => status.mutate(live ? 'unpublish' : 'publish')}
-                >
-                  {live ? 'Take offline' : 'Put live'}
-                </Button>
-              </div>
+              'statLabel',
+              'Counter label (optional)',
+              'The /solutions hero counter: “7 industries”.',
+              'industries',
             )}
           </div>
-        )}
-
-        <div className="flex flex-col-reverse gap-2 border-t border-line p-5 sm:flex-row sm:items-center sm:justify-between">
-          {id && g ? (
-            solutionCount > 0 ? (
-              <p className="text-xs text-ink-faint">
-                To delete it, first move or delete its {solutionCount}{' '}
-                {solutionCount === 1 ? 'solution' : 'solutions'}.
-              </p>
-            ) : (
-              <ConfirmButton
-                label="Delete group"
-                message={`Delete ${g.label}? It leaves every website. This cannot be undone.`}
-                loading={remove.isPending}
-                onConfirm={() => remove.mutate()}
-              />
-            )
-          ) : (
-            <span />
+          {input(
+            'badge',
+            'Badge (optional)',
+            'Label on its pages and their related cards. Empty: the label.',
+            'Industry solution',
           )}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row">
-            <Button onClick={onClose}>Cancel</Button>
-            <Button type="submit" variant="primary" loading={save.isPending} disabled={!!id && !isDirty}>
-              {id ? 'Save changes' : 'Add group'}
-            </Button>
-          </div>
-        </div>
-      </form>
-    </dialog>
+
+          <fieldset className="space-y-3 rounded-2xl border border-line p-4">
+            <legend className="px-1 text-sm font-semibold text-ink">Websites</legend>
+            <Controller
+              control={form.control}
+              name="allSites"
+              render={({ field }) => (
+                <SiteModeChoice
+                  all={field.value}
+                  onChange={field.onChange}
+                  everyText="Its menu column and /solutions section show on all websites."
+                  onlyText="Other websites leave it out of the menu and /solutions. Its pages still open by link."
+                />
+              )}
+            />
+            {!allSites &&
+              (sites.isError ? (
+                <p role="alert" className="text-sm text-danger">
+                  The websites could not be loaded. Close this and try again.
+                </p>
+              ) : (
+                <Controller
+                  control={form.control}
+                  name="siteIds"
+                  render={({ field }) => (
+                    <SiteChecks
+                      sites={sites.data ?? []}
+                      value={field.value}
+                      onChange={field.onChange}
+                      legend="Websites that show this group"
+                      error={errors.siteIds?.message}
+                    />
+                  )}
+                />
+              ))}
+            <p className="text-xs text-ink-faint">
+              Each solution page has its own websites too (its Websites tab). The order on one website is set
+              under Mappings → Solution groups.
+            </p>
+          </fieldset>
+
+          {g && (
+            <div className="space-y-2 rounded-2xl border border-line p-4">
+              <p className="text-sm font-semibold text-ink">On the websites</p>
+              <p className="text-xs text-ink-soft">
+                {live
+                  ? 'Live: its column and section show on the websites it is on.'
+                  : 'Draft: hidden everywhere until you put it live.'}
+              </p>
+              <Button
+                variant={live ? 'default' : 'primary'}
+                loading={status.isPending}
+                onClick={() => status.mutate(live ? 'unpublish' : 'publish')}
+              >
+                {live ? 'Take offline' : 'Put live'}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </Drawer>
   );
 }
