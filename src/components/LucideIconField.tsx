@@ -1,6 +1,14 @@
 'use client';
 
-import { createElement, useDeferredValue, useEffect, useState, type Ref } from 'react';
+import {
+  createElement,
+  useDeferredValue,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+  type Ref,
+} from 'react';
 import type { IconType } from 'react-icons';
 import { Field, inputClass } from './ui';
 
@@ -74,7 +82,9 @@ export function LucideIconPreview({
 const GRID_LIMIT = 180;
 
 /**
- * Pick a Lucide icon: the chosen icon, a button that opens a search box and a grid of icons.
+ * Pick a Lucide icon: the chosen icon, and a button that opens a search box and a grid of icons.
+ * The grid floats over the form (it does not push the fields below), above the button when
+ * there is more room there. A click outside or Esc closes it.
  * Controlled: use it with react-hook-form's Controller (value, onChange, onBlur, ref).
  * optional: shows "No icon" to clear it ('' = no icon).
  */
@@ -98,6 +108,17 @@ export function LucideIconField({
   ref?: Ref<HTMLButtonElement>;
 }) {
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const openGrid = () => {
+    // open upwards when the space below the field is too small for the grid
+    const r = box.current?.getBoundingClientRect();
+    if (r) {
+      const below = window.innerHeight - r.bottom;
+      setUp(below < 420 && r.top > below);
+    }
+    setOpen(true);
+  };
   const close = () => {
     setOpen(false);
     onBlur?.();
@@ -109,7 +130,7 @@ export function LucideIconField({
       hint={hint ?? 'The website draws this Lucide icon in the page colour.'}
     >
       {(id, describedBy) => (
-        <div className="space-y-2">
+        <div ref={box} className="relative">
           <div className="flex flex-wrap items-center gap-2">
             <LucideIconPreview name={value} />
             <button
@@ -118,7 +139,7 @@ export function LucideIconField({
               type="button"
               aria-expanded={open}
               aria-describedby={describedBy}
-              onClick={() => (open ? close() : setOpen(true))}
+              onClick={() => (open ? close() : openGrid())}
               className={`${inputClass} w-auto min-w-0 flex-1 text-left ${error ? 'border-danger' : ''}`}
             >
               {value ? (
@@ -142,6 +163,8 @@ export function LucideIconField({
           </div>
           {open && (
             <IconGrid
+              anchor={box}
+              up={up}
               value={value}
               onPick={(name) => {
                 onChange(name);
@@ -157,16 +180,28 @@ export function LucideIconField({
 }
 
 function IconGrid({
+  anchor,
+  up,
   value,
   onPick,
   onClose,
 }: {
+  /** the field: a click outside it closes the grid */
+  anchor: RefObject<HTMLDivElement | null>;
+  up: boolean;
   value: string;
   onPick: (name: string) => void;
   onClose: () => void;
 }) {
   const icons = useLucideIcons();
   const [query, setQuery] = useState('');
+  useEffect(() => {
+    const outside = (e: PointerEvent) => {
+      if (!anchor.current?.contains(e.target as Node)) onClose();
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [anchor, onClose]);
   const q = useDeferredValue(query.trim().toLowerCase().replace(/\s+/g, ''));
   const names = icons ? Object.keys(icons) : [];
   const matches = q ? names.filter((n) => n.slice(2).toLowerCase().includes(q)) : names;
@@ -175,7 +210,11 @@ function IconGrid({
   if (value && icons?.[value] && !shown.includes(value) && matches.includes(value)) shown.unshift(value);
   return (
     <div
-      className="space-y-2 rounded-xl border border-line bg-surface p-3 shadow-sm"
+      role="dialog"
+      aria-label="Choose an icon"
+      className={`absolute inset-x-0 z-30 space-y-2 rounded-xl border border-line bg-surface p-3 shadow-xl ${
+        up ? 'bottom-full mb-2' : 'top-full mt-2'
+      }`}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
           e.stopPropagation();
@@ -198,7 +237,7 @@ function IconGrid({
         <p className="py-6 text-center text-sm text-ink-faint">No icon matches “{query}”.</p>
       ) : (
         <>
-          <ul className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 overflow-y-auto">
+          <ul className="grid max-h-64 grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 overflow-y-auto">
             {shown.map((name) => (
               <li key={name}>
                 <button
