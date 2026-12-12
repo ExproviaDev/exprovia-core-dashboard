@@ -10,6 +10,7 @@ import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import { fromApi, toApi } from '@/schemas/serviceFields';
 import type { ServiceEditor } from '../types';
+import { CaseStudyAutofill } from './CaseStudyAutofill';
 import { FieldsEditor } from './FieldsEditor';
 import { headFields, type EditorTab } from './tabs';
 
@@ -112,6 +113,7 @@ export function TabPanel({
       >
         <FormCard title={tab.label} text={tab.text}>
           {tab.main && <FieldsEditor fields={tab.main} base="main" options={options} />}
+          {tab.key === 'proof' && <CaseStudyAutofill />}
           {tab.section && (
             <>
               <FieldsEditor fields={headFields(tab)} base="head" />
