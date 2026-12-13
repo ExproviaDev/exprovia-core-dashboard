@@ -94,7 +94,10 @@ export default function ReviewsPage() {
                 <span className="min-w-0">
                   <span className="block font-medium break-words text-ink">{r.name}</span>
                   {r.project && <span className="block text-xs text-ink-faint">{r.project}</span>}
-                  <span className="line-clamp-2 block text-xs break-words text-ink-soft">{r.quote}</span>
+                  {/* at most 3 lines, then "…"; the whole review opens in the drawer (click the row) */}
+                  <span title={r.quote} className="line-clamp-3 text-xs break-words text-ink-soft">
+                    {r.quote}
+                  </span>
                 </span>
               </span>
             ),
