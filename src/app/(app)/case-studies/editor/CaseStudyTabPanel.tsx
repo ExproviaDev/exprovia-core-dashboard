@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { FormCard } from '@/components/FormPage';
@@ -10,6 +10,7 @@ import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import { fromApi, toApi } from '@/schemas/serviceFields';
 import { FieldsEditor } from '../../services/editor/FieldsEditor';
+import type { WorkRow } from '../../work/types';
 import type { CaseStudyEditor } from '../types';
 import { MediaPreview } from './MediaPreview';
 import type { CaseStudyTab } from './tabs';
@@ -83,6 +84,26 @@ export function CaseStudyTabPanel({
   onDirty: (dirty: boolean) => void;
 }) {
   const values = useMemo(() => toForm(tab, caseStudy), [tab, caseStudy]);
+  // the Project select: every Work item, live ones first (a draft's page is not linked)
+  const needsWork = !!tab.main?.some((f) => f.name === 'workId');
+  const work = useQuery({
+    queryKey: ['work-options'],
+    queryFn: () => api.list<WorkRow>('/work?limit=100'),
+    enabled: needsWork,
+    staleTime: 30_000,
+  });
+  const options = {
+    workId: [...(work.data?.data ?? [])]
+      .sort(
+        (a, b) =>
+          Number(b.status === 'published') - Number(a.status === 'published') ||
+          a.client.localeCompare(b.client),
+      )
+      .map((w) => ({
+        value: w.id,
+        label: `${w.client}: ${w.headline}${w.status === 'published' && w.hasPage ? '' : ' (no live page, not linked)'}`,
+      })),
+  };
   // values: the form follows the case study; after a save the fresh data resets it
   const form = useForm<Values>({ values });
   const { isDirty } = form.formState;
@@ -136,7 +157,7 @@ export function CaseStudyTabPanel({
         {hasTop && (
           <FormCard title={tab.label} text={tab.text}>
             {tab.coverPreview && <CoverPreview />}
-            {tab.main && <FieldsEditor fields={tab.main} base="main" />}
+            {tab.main && <FieldsEditor fields={tab.main} base="main" options={options} />}
           </FormCard>
         )}
         {(tab.lists ?? []).map((l) => (
