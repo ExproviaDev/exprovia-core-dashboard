@@ -54,6 +54,8 @@ export type WorkEditor = WorkRow & {
   ctaHref: string | null;
   categories: WorkCategory[];
   categoryIds: string[];
+  /** the case studies about this project (set in the case study editor) */
+  caseStudies?: { id: string; slug: string; client: string; headline: string; status: WorkStatus }[];
   tags: string[];
   results: { value: string; label: string; detail: string | null }[];
   stack: string[];
