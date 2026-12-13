@@ -10,7 +10,15 @@ import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { CATEGORIES_KEY } from '../services/types';
 import { AttachModal } from './AttachModal';
-import { ENTITY_TYPES, featuredLabel, isMainService, move, readType, TYPE_LABEL } from './order';
+import {
+  ENTITY_TYPES,
+  featuredLabel,
+  featuredLimit,
+  isMainService,
+  move,
+  readType,
+  TYPE_LABEL,
+} from './order';
 
 type Mapping = {
   id: string;
@@ -86,6 +94,10 @@ export default function MappingsPage() {
   });
 
   const noun = TYPE_LABEL[type].toLowerCase();
+  // reviews: at most 6 featured (the home page); when full, only the featured ones can be switched (off)
+  const limit = featuredLimit(type);
+  const featuredCount = rows.filter((r) => r.isFeatured).length;
+  const full = limit !== null && featuredCount >= limit;
   // reorder takes the content ids (entityId), in the new order
   const ids = rows.map((r) => r.entityId);
 
@@ -112,6 +124,14 @@ export default function MappingsPage() {
           The live solutions on this list have a page on this website.{' '}
           <strong className="text-ink">Most requested</strong> marks the highlighted one on /solutions (the
           first one wins). The order inside a group is set on the Solutions page.
+        </p>
+      )}
+      {type === 'REVIEW' && (
+        <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
+          <strong className="text-ink">On the home page</strong>: the reviews this website shows on its home
+          page, at most {limit}
+          {mappings.data ? ` (${featuredCount} of ${limit} now)` : ''}. The first of them is also quoted at
+          the top of /reviews. Every live review on this list shows on /reviews.
         </p>
       )}
       {main && (
@@ -200,7 +220,9 @@ export default function MappingsPage() {
                   <Switch
                     label={featuredLabel(type)}
                     checked={m.isFeatured}
-                    disabled={feature.isPending && feature.variables?.id === m.id}
+                    disabled={
+                      (feature.isPending && feature.variables?.id === m.id) || (full && !m.isFeatured)
+                    }
                     onChange={() => feature.mutate(m)}
                   />
                   <div className="flex gap-1">
