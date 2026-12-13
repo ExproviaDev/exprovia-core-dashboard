@@ -55,6 +55,8 @@ describe('solutions in Mappings', () => {
     }
     expect(TYPE_LABEL.SOLUTION_GROUP).toBe('Solution categories');
     expect(SOURCE.SOLUTION).toBe('/solutions');
+    expect(TYPE_LABEL.REVIEW).toBe('Reviews');
+    expect(SOURCE.REVIEW).toBe('/reviews');
   });
 
   it('groups: searched in the picker, Featured = on the home page; solutions: Featured = Most requested', () => {
