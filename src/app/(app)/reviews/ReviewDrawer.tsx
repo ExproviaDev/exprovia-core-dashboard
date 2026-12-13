@@ -4,48 +4,40 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { ColorField } from '@/components/ColorField';
 import { Drawer } from '@/components/Drawer';
 import { Button, ConfirmButton, Field, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
-import { slugify } from '@/schemas/common';
-import {
-  AVATAR_RE,
-  REVIEW_TONES,
-  reviewForm,
-  TONE_HEX,
-  TONE_LABEL,
-  toReviewBody,
-  type ReviewForm,
-} from '@/schemas/review';
+import { AVATAR_RE, DEFAULT_REVIEW_COLOR, reviewForm, toReviewBody, type ReviewForm } from '@/schemas/review';
 import { SiteChecks, SiteModeChoice, useSiteOptions } from '../services/websites';
+import type { WorkRow } from '../work/types';
 import type { Review } from './types';
 
 export const REVIEWS_KEY = ['list', '/reviews'] as const;
 
 const empty: ReviewForm = {
   name: '',
-  slug: '',
-  project: '',
+  workId: '',
   quote: '',
   rating: 5,
   avatarUrl: '',
-  tone: '',
+  color: '',
   allSites: true,
   siteIds: [],
 };
 
-/** The round photo, as the website shows it; without one, the first letter on the tone colour */
+/** The round photo, as the website shows it; without one, the first letter on its colour */
 export function ReviewAvatar({
   name,
   avatarUrl,
-  tone,
+  color,
   size = 'md',
 }: {
   name: string;
   avatarUrl: string | null;
-  tone: string | null;
+  color: string | null;
   size?: 'sm' | 'md';
 }) {
   const [broken, setBroken] = useState<string | null>(null);
@@ -64,7 +56,7 @@ export function ReviewAvatar({
     <span
       aria-hidden
       className={`${box} flex shrink-0 items-center justify-center rounded-full font-bold text-white`}
-      style={{ backgroundColor: TONE_HEX[(tone as 'p' | 's' | 't') || 'p'] }}
+      style={{ backgroundColor: color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : DEFAULT_REVIEW_COLOR }}
     >
       {(name.trim()[0] ?? '?').toUpperCase()}
     </span>
@@ -125,22 +117,31 @@ export function ReviewDrawer({ id, onClose }: { id: string | null; onClose: () =
       r && allIds
         ? {
             name: r.name,
-            slug: r.slug,
-            project: r.project ?? '',
+            workId: r.workId ?? '',
             quote: r.quote,
             rating: r.rating,
             avatarUrl: r.avatarUrl ?? '',
-            tone: r.tone ?? '',
+            color: r.color ?? '',
             allSites: allIds.length > 0 && allIds.every((s) => r.siteIds.includes(s)),
             siteIds: r.siteIds,
           }
         : undefined,
   });
   const { errors, isDirty } = form.formState;
-  const [name, avatarUrl, tone, allSites] = useWatch({
+  const [name, avatarUrl, color, allSites] = useWatch({
     control: form.control,
-    name: ['name', 'avatarUrl', 'tone', 'allSites'],
+    name: ['name', 'avatarUrl', 'color', 'allSites'],
   });
+  // the projects to pick from: every Work item, live ones first (a draft's headline is not shown)
+  const work = useQuery({
+    queryKey: ['work-options'],
+    queryFn: () => api.list<WorkRow>('/work?limit=100'),
+    staleTime: 30_000,
+  });
+  const workOptions = [...(work.data?.data ?? [])].sort(
+    (a, b) =>
+      Number(b.status === 'published') - Number(a.status === 'published') || a.client.localeCompare(b.client),
+  );
 
   const done = (msg: string) => {
     qc.invalidateQueries({ queryKey: REVIEWS_KEY });
@@ -164,7 +165,7 @@ export function ReviewDrawer({ id, onClose }: { id: string | null; onClose: () =
       return saved;
     },
     onSuccess: (s) => done(id ? `${s.name} was saved` : `${s.name} was added as a draft`),
-    onError: (err) => showApiError(err, form.setError, 'slug'),
+    onError: (err) => showApiError(err, form.setError),
   });
   const status = useMutation({
     mutationFn: (to: 'publish' | 'unpublish') => api.post<Review>(`/reviews/${id}/${to}`),
@@ -184,33 +185,6 @@ export function ReviewDrawer({ id, onClose }: { id: string | null; onClose: () =
     onError: (err) => showApiError(err),
   });
 
-  const nameField = form.register('name', {
-    onChange: (e) => {
-      if (!id && !form.getFieldState('slug').isDirty)
-        form.setValue('slug', slugify(e.target.value, 100), { shouldValidate: form.formState.isSubmitted });
-    },
-  });
-  const input = (
-    field: 'slug' | 'project' | 'avatarUrl',
-    label: string,
-    hint: string,
-    placeholder: string,
-  ) => (
-    <Field label={label} error={errors[field]?.message} hint={hint}>
-      {(fid, d) => (
-        <input
-          id={fid}
-          autoComplete="off"
-          spellCheck={field === 'project' ? undefined : false}
-          placeholder={placeholder}
-          className={`${inputClass} ${field === 'project' ? '' : 'font-mono'}`}
-          aria-invalid={!!errors[field]}
-          aria-describedby={d}
-          {...form.register(field)}
-        />
-      )}
-    </Field>
-  );
   const live = r?.status === 'published';
 
   return (
@@ -250,28 +224,41 @@ export function ReviewDrawer({ id, onClose }: { id: string | null; onClose: () =
       ) : (
         <>
           <div className="flex items-center gap-3 rounded-2xl border border-line bg-canvas/60 p-3">
-            <ReviewAvatar name={name} avatarUrl={avatarUrl || null} tone={tone || null} />
+            <ReviewAvatar name={name} avatarUrl={avatarUrl || null} color={color || null} />
             <p className="text-xs text-ink-soft">
               As the website shows it: the photo, or the first letter of the name.
             </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Name" error={errors.name?.message} hint="As published, with permission.">
-              {(fid, d) => (
-                <input
-                  id={fid}
-                  autoComplete="off"
-                  placeholder="Sarah Lee"
-                  className={inputClass}
-                  aria-invalid={!!errors.name}
-                  aria-describedby={d}
-                  {...nameField}
-                />
-              )}
-            </Field>
-            {input('slug', 'Id (slug)', 'Stable id the website uses.', 'sarah-lee')}
-          </div>
-          {input('project', 'Project (optional)', 'Shown under the name.', 'AI support chatbot')}
+          <Field label="Name" error={errors.name?.message} hint="As published, with permission.">
+            {(fid, d) => (
+              <input
+                id={fid}
+                autoComplete="off"
+                placeholder="Sarah Lee"
+                className={inputClass}
+                aria-invalid={!!errors.name}
+                aria-describedby={d}
+                {...form.register('name')}
+              />
+            )}
+          </Field>
+          <Field
+            label="Project (optional)"
+            error={errors.workId?.message ?? (work.isError ? 'The projects could not be loaded.' : undefined)}
+            hint="A Work item. The website shows its headline under the name while that item is live."
+          >
+            {(fid, d) => (
+              <select id={fid} className={inputClass} aria-describedby={d} {...form.register('workId')}>
+                <option value="">None</option>
+                {workOptions.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.client}: {w.headline}
+                    {w.status === 'published' ? '' : ' (draft, not shown)'}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
           <Field label="Review" error={errors.quote?.message} hint="Without quotation marks.">
             {(fid, d) => (
               <textarea
@@ -295,28 +282,40 @@ export function ReviewDrawer({ id, onClose }: { id: string | null; onClose: () =
               />
             )}
           </Field>
-          {input(
-            'avatarUrl',
-            'Photo or logo (optional)',
-            'A square picture, at least 96 × 96: an https:// Cloudinary link or a /path. Empty: the first letter.',
-            'https://res.cloudinary.com/…/client.png',
-          )}
           <Field
-            label="Colour behind the letter (optional)"
-            error={errors.tone?.message}
-            hint="Used when there is no photo. Auto: by its place in the list."
+            label="Photo or logo (optional)"
+            error={errors.avatarUrl?.message}
+            hint="A square picture, at least 96 × 96: an https:// Cloudinary link or a /path. Empty: the first letter."
           >
             {(fid, d) => (
-              <select id={fid} className={inputClass} aria-describedby={d} {...form.register('tone')}>
-                <option value="">Auto</option>
-                {REVIEW_TONES.map((t) => (
-                  <option key={t} value={t}>
-                    {TONE_LABEL[t]}
-                  </option>
-                ))}
-              </select>
+              <input
+                id={fid}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="https://res.cloudinary.com/…/client.png"
+                className={`${inputClass} font-mono`}
+                aria-invalid={!!errors.avatarUrl}
+                aria-describedby={d}
+                {...form.register('avatarUrl')}
+              />
             )}
           </Field>
+          <Controller
+            control={form.control}
+            name="color"
+            render={({ field }) => (
+              <ColorField
+                label="Colour behind the letter (optional)"
+                hint="Used when there is no photo. Pick one, or type a code. Auto: by its place in the list."
+                autoLabel="Auto"
+                error={errors.color?.message}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
+              />
+            )}
+          />
 
           <fieldset className="space-y-3 rounded-2xl border border-line p-4">
             <legend className="px-1 text-sm font-semibold text-ink">Websites</legend>

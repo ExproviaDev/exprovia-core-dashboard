@@ -3,12 +3,11 @@ import { reviewForm, toReviewBody, type ReviewForm } from './review';
 
 const ok: ReviewForm = {
   name: 'Demo Client',
-  slug: 'demo-client',
-  project: '',
+  workId: '',
   quote: 'Great work.',
   rating: 5,
   avatarUrl: '',
-  tone: '',
+  color: '',
   allSites: true,
   siteIds: [],
 };
@@ -22,13 +21,16 @@ describe('review form', () => {
     expect(paths(ok)).toEqual([]);
     expect(toReviewBody(ok)).toEqual({
       name: 'Demo Client',
-      slug: 'demo-client',
-      project: null,
+      workId: null,
       quote: 'Great work.',
       rating: 5,
       avatarUrl: null,
-      tone: null,
+      color: null,
     });
+  });
+  it('a picked colour goes as #RRGGBB in capitals; anything else is an error', () => {
+    expect(toReviewBody({ ...ok, color: '#0b8f6e' }).color).toBe('#0B8F6E');
+    for (const color of ['purple', '#12345', '0B8F6E']) expect(paths({ ...ok, color })).toEqual(['color']);
   });
   it('1 to 5 whole stars', () => {
     for (const rating of [0, 6, 4.5]) expect(paths({ ...ok, rating })).toEqual(['rating']);

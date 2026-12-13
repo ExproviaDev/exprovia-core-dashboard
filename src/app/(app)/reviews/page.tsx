@@ -49,7 +49,7 @@ export default function ReviewsPage() {
           status: (SERVICE_STATUSES as readonly string[]).includes(String(p.status)) ? p.status : undefined,
         })}
         noun={['review', 'reviews']}
-        searchPlaceholder="Search by name, project or slug"
+        searchPlaceholder="Search by name, review or project"
         onRowClick={(r) => setEditing(r.id)}
         rowLabel={(r) => `Edit the review by ${r.name}`}
         emptyText={
@@ -90,7 +90,7 @@ export default function ReviewsPage() {
             label: 'Review',
             render: (r) => (
               <span className="flex max-w-md min-w-0 items-start gap-3">
-                <ReviewAvatar name={r.name} avatarUrl={r.avatarUrl} tone={r.tone} size="sm" />
+                <ReviewAvatar name={r.name} avatarUrl={r.avatarUrl} color={r.color} size="sm" />
                 <span className="min-w-0">
                   <span className="block font-medium break-words text-ink">{r.name}</span>
                   {r.project && <span className="block text-xs text-ink-faint">{r.project}</span>}
