@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useRef } from 'react';
-import { DeleteCard, LoadError } from '@/components/FormPage';
+import { DeleteCard, FormCard, LoadError } from '@/components/FormPage';
 import { Badge, Button, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
@@ -210,6 +210,45 @@ export function WorkEditor({ id }: { id: string }) {
               onSaved={refresh}
               onDirty={onDirty}
             />
+          )}
+          {tab.key === 'card' && (
+            <FormCard
+              title="Case studies about this project"
+              text="Its Work page lists them, and each one links back here. Pick the project in a case study's Basic tab."
+            >
+              {item.caseStudies?.length ? (
+                <ul className="divide-y divide-line rounded-2xl border border-line">
+                  {item.caseStudies.map((cs) => (
+                    <li key={cs.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+                      <span className="min-w-0">
+                        <span className="block font-medium break-words text-ink">
+                          {cs.client}: {cs.headline}
+                        </span>
+                        <span className="block font-mono text-xs break-all text-ink-faint">
+                          /case-studies/{cs.slug}
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <Badge tone={cs.status === 'published' ? 'green' : 'gray'}>
+                          {cs.status === 'published' ? 'Live' : 'Draft'}
+                        </Badge>
+                        <Link
+                          href={`/case-studies/edit?id=${cs.id}`}
+                          className="text-sm font-medium text-accent hover:underline"
+                        >
+                          Open
+                        </Link>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-ink-soft">
+                  None yet. Open a case study, and in its Basic tab pick this project under Project (Work
+                  item).
+                </p>
+              )}
+            </FormCard>
           )}
           {tab.key === 'card' && (
             <DeleteCard

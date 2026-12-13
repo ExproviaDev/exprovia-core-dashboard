@@ -34,6 +34,8 @@ export type CaseStudyEditor = {
   headline: string;
   summary: string;
   demo: boolean;
+  /** the project (Work item) it is about */
+  workId: string | null;
   coverUrl: string | null;
   coverAlt: string | null;
   heroHeadline: string | null;

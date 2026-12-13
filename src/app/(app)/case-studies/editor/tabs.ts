@@ -71,6 +71,15 @@ export const TABS: CaseStudyTab[] = [
         hint: 'On: the page says it is a demonstration, and it stays out of Google and the sitemap.',
       },
       {
+        kind: 'select',
+        name: 'workId',
+        label: 'Project (Work item)',
+        options: [], // filled by the panel
+        optional: true,
+        wide: true,
+        hint: 'The project this case study is about. Its Work page lists this case study, and this page links back to it while that Work page is live.',
+      },
+      {
         kind: 'text',
         name: 'coverUrl',
         label: 'Cover picture link',
