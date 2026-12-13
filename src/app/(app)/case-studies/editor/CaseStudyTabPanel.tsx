@@ -8,6 +8,7 @@ import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
+import { workOptions } from '@/schemas/caseStudy';
 import { fromApi, toApi } from '@/schemas/serviceFields';
 import { FieldsEditor } from '../../services/editor/FieldsEditor';
 import type { WorkRow } from '../../work/types';
@@ -84,7 +85,7 @@ export function CaseStudyTabPanel({
   onDirty: (dirty: boolean) => void;
 }) {
   const values = useMemo(() => toForm(tab, caseStudy), [tab, caseStudy]);
-  // the Project select: every Work item, live ones first (a draft's page is not linked)
+  // the Project select: every Work item; those without a live page are marked (not linked)
   const needsWork = !!tab.main?.some((f) => f.name === 'workId');
   const work = useQuery({
     queryKey: ['work-options'],
@@ -92,18 +93,7 @@ export function CaseStudyTabPanel({
     enabled: needsWork,
     staleTime: 30_000,
   });
-  const options = {
-    workId: [...(work.data?.data ?? [])]
-      .sort(
-        (a, b) =>
-          Number(b.status === 'published') - Number(a.status === 'published') ||
-          a.client.localeCompare(b.client),
-      )
-      .map((w) => ({
-        value: w.id,
-        label: `${w.client}: ${w.headline}${w.status === 'published' && w.hasPage ? '' : ' (no live page, not linked)'}`,
-      })),
-  };
+  const options = { workId: workOptions(work.data?.data ?? []) };
   // values: the form follows the case study; after a save the fresh data resets it
   const form = useForm<Values>({ values });
   const { isDirty } = form.formState;

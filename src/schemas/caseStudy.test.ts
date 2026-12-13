@@ -7,7 +7,14 @@ import {
   roadmapForm,
 } from '@/app/(app)/case-studies/editor/roadmap/blocks';
 import type { ApiPhase } from '@/app/(app)/case-studies/types';
-import { BLOCK_TYPES, metricsSchema, patchCaseStudySchema, roadmapSchema } from './caseStudy';
+import {
+  BLOCK_TYPES,
+  metricsSchema,
+  patchCaseStudySchema,
+  roadmapSchema,
+  workHasLivePage,
+  workOptions,
+} from './caseStudy';
 
 // The same samples as exprovia-core-backend test/case-studies.test.ts
 const ALL_BLOCKS = [
@@ -359,5 +366,40 @@ describe('the roadmap form', () => {
     );
     expect(friendlyPath('phases.1.title', form)).toBe('Phase 2 › Title');
     expect(friendlyPath('phases.1.sections.0.anchor', form)).toBe('Phase 2 › results › Anchor');
+  });
+});
+
+describe('Project (Work item) select', () => {
+  const work = (client: string, over: Partial<Parameters<typeof workHasLivePage>[0]> = {}) => ({
+    id: client,
+    client,
+    headline: `${client} project`,
+    status: 'published',
+    hasPage: true,
+    pagePublished: true,
+    ...over,
+  });
+
+  it('a Work item is linked only with a live page: published, page on, page published', () => {
+    expect(workHasLivePage(work('A'))).toBe(true);
+    expect(workHasLivePage(work('A', { pagePublished: false }))).toBe(false);
+    expect(workHasLivePage(work('A', { hasPage: false }))).toBe(false);
+    expect(workHasLivePage(work('A', { status: 'draft' }))).toBe(false);
+  });
+
+  it('marks the others "not linked" and lists live pages first', () => {
+    const opts = workOptions([
+      work('Zeta'),
+      work('Alpha', { pagePublished: false }),
+      work('Beta'),
+      work('Gamma', { status: 'draft' }),
+    ]);
+    expect(opts.map((o) => o.label)).toEqual([
+      'Beta: Beta project',
+      'Zeta: Zeta project',
+      'Alpha: Alpha project (no live page, not linked)',
+      'Gamma: Gamma project (no live page, not linked)',
+    ]);
+    expect(opts[0]).toEqual({ value: 'Beta', label: 'Beta: Beta project' });
   });
 });

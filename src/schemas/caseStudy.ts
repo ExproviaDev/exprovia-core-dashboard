@@ -345,3 +345,32 @@ export type BlockType = CaseStudyBlockInput['type'];
 /** New case study: the four fields POST /case-studies takes */
 export const newCaseStudyForm = createCaseStudySchema;
 export type NewCaseStudyForm = z.infer<typeof newCaseStudyForm>;
+
+// ───────── Project (Work item) select ─────────
+
+type WorkOption = {
+  id: string;
+  client: string;
+  headline: string;
+  status: string;
+  hasPage: boolean;
+  pagePublished: boolean;
+};
+
+/**
+ * The backend's rule for "The project" (caseStudyPage.service.ts → projectOf), except the website
+ * mapping, which depends on the website: live, with its detail page on and published.
+ */
+export const workHasLivePage = (w: Pick<WorkOption, 'status' | 'hasPage' | 'pagePublished'>) =>
+  w.status === 'published' && w.hasPage && w.pagePublished;
+
+/** The Project select: Work items with a live page first, then by client; the others are marked */
+export const workOptions = (rows: WorkOption[]) =>
+  [...rows]
+    .sort(
+      (a, b) => Number(workHasLivePage(b)) - Number(workHasLivePage(a)) || a.client.localeCompare(b.client),
+    )
+    .map((w) => ({
+      value: w.id,
+      label: `${w.client}: ${w.headline}${workHasLivePage(w) ? '' : ' (no live page, not linked)'}`,
+    }));
