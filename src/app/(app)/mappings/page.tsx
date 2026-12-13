@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { SiteOption } from '@/app/(app)/sites/types';
 import { Button, ConfirmButton, inputClass, Spinner, Switch } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
-import { api } from '@/lib/api';
+import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { CATEGORIES_KEY } from '../services/types';
@@ -81,10 +81,24 @@ export default function MappingsPage() {
     },
   });
 
+  /** Reviews: the home page already has its six, so this one cannot be featured */
+  const homePageFull = () =>
+    toast({
+      tone: 'red',
+      title: 'The home page is full',
+      message: `At most ${featuredLimit(type) ?? 6} reviews can be on the home page of one website. Turn one off first, then turn this one on.`,
+    });
   const feature = useMutation({
     mutationFn: (m: Mapping) => api.patch<Mapping>(`/mappings/${m.id}`, { isFeatured: !m.isFeatured }),
     onSuccess: (m) => refresh(m.isFeatured ? 'Featured — the website is refreshing.' : SAVED),
-    onError: (err) => showApiError(err),
+    // the server checks too (someone else may have featured one meanwhile)
+    onError: (err) => {
+      if (err instanceof ApiError && err.code === 'FEATURED_LIMIT') {
+        qc.invalidateQueries({ queryKey: key });
+        return homePageFull();
+      }
+      showApiError(err);
+    },
   });
 
   const detach = useMutation({
@@ -94,7 +108,7 @@ export default function MappingsPage() {
   });
 
   const noun = TYPE_LABEL[type].toLowerCase();
-  // reviews: at most 6 featured (the home page); when full, only the featured ones can be switched (off)
+  // reviews: at most 6 featured (the home page); when full, turning another one on explains why not
   const limit = featuredLimit(type);
   const featuredCount = rows.filter((r) => r.isFeatured).length;
   const full = limit !== null && featuredCount >= limit;
@@ -220,10 +234,8 @@ export default function MappingsPage() {
                   <Switch
                     label={featuredLabel(type)}
                     checked={m.isFeatured}
-                    disabled={
-                      (feature.isPending && feature.variables?.id === m.id) || (full && !m.isFeatured)
-                    }
-                    onChange={() => feature.mutate(m)}
+                    disabled={feature.isPending && feature.variables?.id === m.id}
+                    onChange={() => (full && !m.isFeatured ? homePageFull() : feature.mutate(m))}
                   />
                   <div className="flex gap-1">
                     <Button
