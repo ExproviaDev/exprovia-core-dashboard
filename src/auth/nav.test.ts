@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canSee, safeNext } from './nav';
+import { canSee, NAV, safeNext } from './nav';
 
 describe('safeNext', () => {
   it('keeps a path on this site', () => {
@@ -35,5 +35,15 @@ describe('canSee', () => {
     expect(canSee('CONTENT_WRITER', [])).toBe(false);
     expect(canSee('CONTENT_WRITER', ['CONTENT_WRITER'])).toBe(true);
     expect(canSee('LEAD_MANAGER', ['CONTENT_WRITER'])).toBe(false);
+  });
+});
+
+describe('reviews in the sidebar', () => {
+  it('content writers and super admins see Reviews, lead managers do not', () => {
+    const reviews = NAV.find((n) => n.href === '/reviews')!;
+    expect(reviews.label).toBe('Reviews');
+    expect(canSee('CONTENT_WRITER', reviews.roles)).toBe(true);
+    expect(canSee('SUPER_ADMIN', reviews.roles)).toBe(true);
+    expect(canSee('LEAD_MANAGER', reviews.roles)).toBe(false);
   });
 });
