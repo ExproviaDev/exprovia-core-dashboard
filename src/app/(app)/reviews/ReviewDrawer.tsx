@@ -352,7 +352,8 @@ export function ReviewDrawer({ id, onClose }: { id: string | null; onClose: () =
                 />
               ))}
             <p className="text-xs text-ink-faint">
-              The order on one website and which review is quoted at the top of /reviews: Mappings → Reviews.
+              The order on one website, and which reviews show on its home page (at most 6): Mappings →
+              Reviews.
             </p>
           </fieldset>
 

@@ -70,8 +70,11 @@ export const featuredLabel = (t: EntityType) =>
       : t === 'INSIGHT'
         ? 'Editor’s pick'
         : t === 'REVIEW'
-          ? 'Top of /reviews'
+          ? 'On the home page'
           : 'Featured';
+
+/** How many items one website may feature (the backend says 400 FEATURED_LIMIT past it); null = no limit */
+export const featuredLimit = (t: EntityType): number | null => (t === 'REVIEW' ? 6 : null);
 
 /** ?entityType= from the URL; anything else → SERVICE */
 export const readType = (v: string | null): EntityType =>

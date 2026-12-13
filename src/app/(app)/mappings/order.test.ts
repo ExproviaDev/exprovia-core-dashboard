@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ENTITY_TYPES,
   featuredLabel,
+  featuredLimit,
   move,
   optionLabel,
   readType,
@@ -57,6 +58,9 @@ describe('solutions in Mappings', () => {
     expect(SOURCE.SOLUTION).toBe('/solutions');
     expect(TYPE_LABEL.REVIEW).toBe('Reviews');
     expect(SOURCE.REVIEW).toBe('/reviews');
+    expect(featuredLabel('REVIEW')).toBe('On the home page');
+    expect(featuredLimit('REVIEW')).toBe(6);
+    expect(featuredLimit('SERVICE')).toBeNull();
   });
 
   it('groups: searched in the picker, Featured = on the home page; solutions: Featured = Most requested', () => {
