@@ -18,6 +18,7 @@ import {
   HOME_LIMIT,
   isMainService,
   limitToast,
+  NOT_LIVE_TOAST,
   move,
   readType,
   TYPE_LABEL,
@@ -108,6 +109,9 @@ export default function MappingsPage() {
         qc.invalidateQueries({ queryKey: key });
         return full('home');
       }
+      // a draft: only live articles can be on the home page
+      if (err instanceof ApiError && err.details.some((d) => d.path === 'isOnHome'))
+        return toast({ tone: 'red', ...NOT_LIVE_TOAST });
       showApiError(err);
     },
   });
@@ -170,7 +174,8 @@ export default function MappingsPage() {
           <strong className="text-ink">On the home page</strong>: the articles this website shows on its home
           page, in this list’s order, at most {HOME_LIMIT}
           {mappings.data ? ` (${homeCount} of ${HOME_LIMIT} now)` : ''}. Nothing else is added when there are
-          fewer. Every live article on this list shows on /insights.
+          fewer. Only live articles can be on it: taking one offline takes it off the home page by itself.
+          Every live article on this list shows on /insights.
         </p>
       )}
       {main && (
