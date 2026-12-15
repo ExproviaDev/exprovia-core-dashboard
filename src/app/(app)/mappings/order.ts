@@ -2,6 +2,7 @@ export const ENTITY_TYPES = [
   'SERVICE',
   'SERVICE_CATEGORY',
   'CASE_STUDY',
+  'WORK',
   'SOLUTION_GROUP',
   'SOLUTION',
   'INSIGHT',
@@ -13,6 +14,7 @@ export const TYPE_LABEL: Record<EntityType, string> = {
   SERVICE: 'Services',
   SERVICE_CATEGORY: 'Service categories',
   CASE_STUDY: 'Case studies',
+  WORK: 'Work',
   SOLUTION_GROUP: 'Solution categories',
   SOLUTION: 'Solutions',
   INSIGHT: 'Insights',
@@ -24,6 +26,7 @@ export const SOURCE: Record<EntityType, string> = {
   SERVICE: '/services',
   SERVICE_CATEGORY: '/service-categories', // not paged and no search: filtered in the picker
   CASE_STUDY: '/case-studies',
+  WORK: '/work',
   SOLUTION_GROUP: '/solution-groups', // not paged and no search: filtered in the picker
   SOLUTION: '/solutions',
   INSIGHT: '/insights',
@@ -51,6 +54,9 @@ export const isMainService = (t: EntityType) => t === 'SERVICE_CATEGORY';
 
 /** Lists without search on the server (short): the picker filters them itself */
 export const searchesHere = (t: EntityType) => t === 'SERVICE_CATEGORY' || t === 'SOLUTION_GROUP';
+
+/** Work has no Featured switch here: a work item's own Featured (its editor) marks it on /work */
+export const hasFeatured = (t: EntityType) => t !== 'WORK';
 
 /** What the Featured switch means for each list */
 export const featuredLabel = (t: EntityType) =>
