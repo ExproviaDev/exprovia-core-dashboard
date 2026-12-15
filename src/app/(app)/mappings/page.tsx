@@ -14,7 +14,10 @@ import {
   ENTITY_TYPES,
   featuredLabel,
   featuredLimit,
+  hasHomeSwitch,
+  HOME_LIMIT,
   isMainService,
+  limitToast,
   move,
   readType,
   TYPE_LABEL,
@@ -27,6 +30,8 @@ type Mapping = {
   entityId: string;
   displayOrder: number;
   isFeatured: boolean;
+  /** insights only: on this website's home page */
+  isOnHome: boolean;
   entity: { title: string; slug: string } | null;
 };
 
@@ -81,13 +86,8 @@ export default function MappingsPage() {
     },
   });
 
-  /** Reviews: the home page already has its six, so this one cannot be featured */
-  const homePageFull = () =>
-    toast({
-      tone: 'red',
-      title: 'The home page is full',
-      message: `At most ${featuredLimit(type) ?? 6} reviews can be on the home page of one website. Turn one off first, then turn this one on.`,
-    });
+  /** The website already has as many as it may (reviews: 6 on the home page; insights: 1 pick, 6 on home) */
+  const full = (which: 'featured' | 'home') => toast({ tone: 'red', ...limitToast(type, which) });
   const feature = useMutation({
     mutationFn: (m: Mapping) => api.patch<Mapping>(`/mappings/${m.id}`, { isFeatured: !m.isFeatured }),
     onSuccess: (m) => refresh(m.isFeatured ? 'Featured — the website is refreshing.' : SAVED),
@@ -95,7 +95,18 @@ export default function MappingsPage() {
     onError: (err) => {
       if (err instanceof ApiError && err.code === 'FEATURED_LIMIT') {
         qc.invalidateQueries({ queryKey: key });
-        return homePageFull();
+        return full('featured');
+      }
+      showApiError(err);
+    },
+  });
+  const toHome = useMutation({
+    mutationFn: (m: Mapping) => api.patch<Mapping>(`/mappings/${m.id}`, { isOnHome: !m.isOnHome }),
+    onSuccess: (m) => refresh(m.isOnHome ? 'On the home page — the website is refreshing.' : SAVED),
+    onError: (err) => {
+      if (err instanceof ApiError && err.code === 'HOME_LIMIT') {
+        qc.invalidateQueries({ queryKey: key });
+        return full('home');
       }
       showApiError(err);
     },
@@ -108,10 +119,14 @@ export default function MappingsPage() {
   });
 
   const noun = TYPE_LABEL[type].toLowerCase();
-  // reviews: at most 6 featured (the home page); when full, turning another one on explains why not
+  // reviews: at most 6 featured (the home page); insights: 1 Editor's pick and 6 on the home page.
+  // When one is full, turning another one on explains why not (a toast), instead of a greyed-out switch.
   const limit = featuredLimit(type);
   const featuredCount = rows.filter((r) => r.isFeatured).length;
-  const full = limit !== null && featuredCount >= limit;
+  const featuredFull = limit !== null && featuredCount >= limit;
+  const homeSwitch = hasHomeSwitch(type);
+  const homeCount = rows.filter((r) => r.isOnHome).length;
+  const homeFull = homeCount >= HOME_LIMIT;
   // reorder takes the content ids (entityId), in the new order
   const ids = rows.map((r) => r.entityId);
 
@@ -146,6 +161,16 @@ export default function MappingsPage() {
           page, at most {limit}
           {mappings.data ? ` (${featuredCount} of ${limit} now)` : ''}. The first of them is also quoted at
           the top of /reviews. Every live review on this list shows on /reviews.
+        </p>
+      )}
+      {type === 'INSIGHT' && (
+        <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
+          <strong className="text-ink">Editor’s pick</strong>: the big card at the top of /insights, only 1
+          {mappings.data ? ` (${featuredCount} of 1 now)` : ''}.{' '}
+          <strong className="text-ink">On the home page</strong>: the articles this website shows on its home
+          page, in this list’s order, at most {HOME_LIMIT}
+          {mappings.data ? ` (${homeCount} of ${HOME_LIMIT} now)` : ''}. Nothing else is added when there are
+          fewer. Every live article on this list shows on /insights.
         </p>
       )}
       {main && (
@@ -235,8 +260,16 @@ export default function MappingsPage() {
                     label={featuredLabel(type)}
                     checked={m.isFeatured}
                     disabled={feature.isPending && feature.variables?.id === m.id}
-                    onChange={() => (full && !m.isFeatured ? homePageFull() : feature.mutate(m))}
+                    onChange={() => (featuredFull && !m.isFeatured ? full('featured') : feature.mutate(m))}
                   />
+                  {homeSwitch && (
+                    <Switch
+                      label="On the home page"
+                      checked={m.isOnHome}
+                      disabled={toHome.isPending && toHome.variables?.id === m.id}
+                      onChange={() => (homeFull && !m.isOnHome ? full('home') : toHome.mutate(m))}
+                    />
+                  )}
                   <div className="flex gap-1">
                     <Button
                       variant="subtle"
