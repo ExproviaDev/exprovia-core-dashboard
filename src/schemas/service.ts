@@ -64,25 +64,30 @@ export type NewServiceForm = z.infer<typeof newServiceForm>;
 
 // ───────── Category ─────────
 
-export const categoryForm = z
-  .object({
-    name: z.string().trim().min(1, 'Enter a name').max(255, 'At most 255 characters'),
-    slug: slugField.max(100, 'At most 100 characters'),
-    tagline: z.string().trim().min(1, 'Enter a tagline').max(255, 'At most 255 characters'),
-    description: z.string().trim().min(1, 'Write the text for /services').max(5000, 'Too long'),
-    cardDescription: z.string().trim().min(1, 'Write the text for the home card').max(5000, 'Too long'),
-    tags: z.array(z.string().trim().min(1).max(60, 'At most 60 characters')).max(8, 'At most 8 chips'),
-    icon: lucideIconField,
-    color: z
-      .string()
-      .trim()
-      .regex(/^#[0-9a-fA-F]{6}$/, 'Pick a color, or type one like #5B3DF5'),
-    imageUrl: z
-      .string()
-      .trim()
-      .max(2000, 'At most 2000 characters')
-      .regex(/^https:\/\/\S+$/, 'Add the picture as an https:// link'),
-    status: z.enum(SERVICE_STATUSES),
+/** A service category's own fields (PATCH /service-categories/:id); the editor's tabs each check a part */
+export const categoryFields = z.object({
+  name: z.string().trim().min(1, 'Enter a name').max(255, 'At most 255 characters'),
+  slug: slugField.max(100, 'At most 100 characters'),
+  tagline: z.string().trim().min(1, 'Enter a tagline').max(255, 'At most 255 characters'),
+  description: z.string().trim().min(1, 'Write the text for /services').max(5000, 'Too long'),
+  cardDescription: z.string().trim().min(1, 'Write the text for the home card').max(5000, 'Too long'),
+  tags: z.array(z.string().trim().min(1).max(60, 'At most 60 characters')).max(8, 'At most 8 chips'),
+  icon: lucideIconField,
+  color: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Pick a color, or type one like #5B3DF5'),
+  imageUrl: z
+    .string()
+    .trim()
+    .max(2000, 'At most 2000 characters')
+    .regex(/^https:\/\/\S+$/, 'Add the picture as an https:// link'),
+  status: z.enum(SERVICE_STATUSES),
+});
+
+/** The new category form: its fields and the websites that show it */
+export const categoryForm = categoryFields
+  .extend({
     // which websites show it: every one, or only the ticked ones (sent apart, to PUT /service-categories/:id/sites)
     allSites: z.boolean(),
     siteIds: z.array(z.string()),

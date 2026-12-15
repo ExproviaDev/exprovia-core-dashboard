@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient, type QueryKey, type UseQueryResult } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import { move } from '@/app/(app)/mappings/order';
 import { LoadError } from '@/components/FormPage';
 import { Button, Spinner } from '@/components/ui';
@@ -29,6 +30,7 @@ export function CategoryListPage<T extends { id: string }>({
   visual,
   details,
   drawer,
+  editHref,
 }: {
   backHref: string;
   /** "All services" */
@@ -49,7 +51,10 @@ export function CategoryListPage<T extends { id: string }>({
   details: (item: T) => ReactNode;
   /** the editor: item = null to add one */
   drawer: (item: T | null, close: () => void) => ReactNode;
+  /** a page that edits one (tabs, like the service editor): Edit goes there, the drawer only adds */
+  editHref?: (item: T) => string;
 }) {
+  const router = useRouter();
   const qc = useQueryClient();
   // undefined = closed, null = new, id = edit
   const [editing, setEditing] = useState<string | null | undefined>(undefined);
@@ -147,7 +152,7 @@ export function CategoryListPage<T extends { id: string }>({
                 >
                   ↓
                 </Button>
-                <Button onClick={() => setEditing(x.id)}>Edit</Button>
+                <Button onClick={() => (editHref ? router.push(editHref(x)) : setEditing(x.id))}>Edit</Button>
               </div>
             </li>
           ))}

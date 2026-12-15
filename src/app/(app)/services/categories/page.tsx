@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { CategoryCount, CategoryListPage } from '@/components/CategoryListPage';
 import { Badge } from '@/components/ui';
 import { CATEGORIES_KEY, STATUS_LABEL, useCategories } from '../types';
@@ -63,24 +62,13 @@ export default function CategoriesPage() {
           <p>
             <SitesLine sites={sites.data} ids={c.siteIds} />
           </p>
-          <p className="text-xs text-ink-faint">
-            <Link
-              href={`/services/categories/overview?id=${c.id}`}
-              className="font-semibold text-accent hover:underline"
-            >
-              {c.overviewTitle ? 'Edit page Overview' : 'Add page Overview'} →
-            </Link>{' '}
-            {c.overviewTitle ? (
-              <span className="break-words">· {c.overviewTitle}</span>
-            ) : (
-              <span>· its page shows none yet</span>
-            )}
+          <p className="text-xs break-words text-ink-faint">
+            Page Overview: {c.overviewTitle ?? 'none yet (Edit → Overview)'}
           </p>
         </>
       )}
-      drawer={(c, close) => (
-        <CategoryDrawer id={c?.id ?? null} serviceCount={c?.serviceCount ?? 0} onClose={close} />
-      )}
+      editHref={(c) => `/services/categories/edit?id=${c.id}`}
+      drawer={(_c, close) => <CategoryDrawer onClose={close} />}
     />
   );
 }
