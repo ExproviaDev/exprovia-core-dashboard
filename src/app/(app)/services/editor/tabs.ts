@@ -184,7 +184,7 @@ export const TABS: EditorTab[] = [
         label: 'Picture or video (optional)',
         optional: true,
         options: opts(MEDIA_TYPES, (v) => (v === 'image' ? 'Picture' : 'Video')),
-        hint: 'Saved now; the website shows it once it supports it.',
+        hint: 'Picture: shown beside the hero. Video: the website shows it once it can play videos.',
       },
       {
         kind: 'text',
@@ -195,11 +195,17 @@ export const TABS: EditorTab[] = [
       },
       {
         kind: 'text',
+        name: 'heroMediaAlt',
+        label: 'What the picture or video shows (optional)',
+        placeholder: 'e.g. A chatbot answering a customer on WhatsApp',
+        hint: 'Read out to blind visitors and used by Google. Empty: the hero heading is used.',
+      },
+      {
+        kind: 'text',
         name: 'heroMediaPoster',
         label: 'Video cover picture (optional)',
         mono: true,
         placeholder: 'https://…',
-        wide: true,
       },
     ],
   },
