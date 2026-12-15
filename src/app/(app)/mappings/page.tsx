@@ -18,6 +18,7 @@ import {
   HOME_LIMIT,
   isMainService,
   limitToast,
+  notLiveToast,
   move,
   readType,
   TYPE_LABEL,
@@ -97,6 +98,9 @@ export default function MappingsPage() {
         qc.invalidateQueries({ queryKey: key });
         return full('featured');
       }
+      // a draft article: only live articles can be the Editor's pick
+      if (err instanceof ApiError && err.details.some((d) => d.path === 'isFeatured'))
+        return toast({ tone: 'red', ...notLiveToast('featured') });
       showApiError(err);
     },
   });
@@ -108,6 +112,9 @@ export default function MappingsPage() {
         qc.invalidateQueries({ queryKey: key });
         return full('home');
       }
+      // a draft: only live articles can be on the home page
+      if (err instanceof ApiError && err.details.some((d) => d.path === 'isOnHome'))
+        return toast({ tone: 'red', ...notLiveToast('home') });
       showApiError(err);
     },
   });
@@ -170,7 +177,8 @@ export default function MappingsPage() {
           <strong className="text-ink">On the home page</strong>: the articles this website shows on its home
           page, in this list’s order, at most {HOME_LIMIT}
           {mappings.data ? ` (${homeCount} of ${HOME_LIMIT} now)` : ''}. Nothing else is added when there are
-          fewer. Every live article on this list shows on /insights.
+          fewer. Only live articles can be the pick or on the home page: taking one offline turns both off by
+          itself. Every live article on this list shows on /insights.
         </p>
       )}
       {main && (
@@ -181,8 +189,9 @@ export default function MappingsPage() {
         </p>
       )}
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      {/* the website and Add on one line; the content types below, wrapping instead of running off the side */}
+      <div className="space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <select
             aria-label="Website"
             value={siteId ?? ''}
@@ -198,29 +207,34 @@ export default function MappingsPage() {
               </option>
             ))}
           </select>
-          <div
-            role="group"
-            aria-label="Content type"
-            className="grid grid-cols-2 gap-1 rounded-2xl border border-line p-1 sm:flex sm:gap-0"
+          <Button
+            variant="primary"
+            className="shrink-0 whitespace-nowrap"
+            disabled={!siteId || !mappings.data}
+            onClick={() => setAttachOpen(true)}
           >
-            {ENTITY_TYPES.map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={t === type}
-                onClick={() => update({ entityType: t === 'SERVICE' ? undefined : t })}
-                className={`flex-1 rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap transition ${
-                  t === type ? 'bg-ink text-surface' : 'text-ink-soft hover:text-ink'
-                }`}
-              >
-                {TYPE_LABEL[t]}
-              </button>
-            ))}
-          </div>
+            Add {noun}
+          </Button>
         </div>
-        <Button variant="primary" disabled={!siteId || !mappings.data} onClick={() => setAttachOpen(true)}>
-          Add {noun}
-        </Button>
+        <div
+          role="group"
+          aria-label="Content type"
+          className="grid grid-cols-2 gap-1 rounded-2xl border border-line p-1 sm:flex sm:flex-wrap"
+        >
+          {ENTITY_TYPES.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={t === type}
+              onClick={() => update({ entityType: t === 'SERVICE' ? undefined : t })}
+              className={`flex-1 rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap transition ${
+                t === type ? 'bg-ink text-surface' : 'text-ink-soft hover:text-ink'
+              }`}
+            >
+              {TYPE_LABEL[t]}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className={box}>
@@ -244,8 +258,9 @@ export default function MappingsPage() {
           </div>
         ) : (
           <ol className="divide-y divide-line" aria-label={`${TYPE_LABEL[type]} on ${site?.name}, in order`}>
+            {/* the switches sit under the name until the screen is wide enough for both on one line */}
             {rows.map((m, i) => (
-              <li key={m.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:px-6">
+              <li key={m.id} className="flex flex-col gap-3 p-4 sm:px-6 xl:flex-row xl:items-center xl:gap-4">
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <span className="mt-0.5 w-6 shrink-0 text-right text-sm text-ink-faint tabular-nums">
                     {i + 1}
@@ -255,7 +270,7 @@ export default function MappingsPage() {
                     <p className="truncate font-mono text-xs text-ink-soft">{m.entity?.slug}</p>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 pl-9 sm:pl-0">
+                <div className="flex flex-wrap items-center gap-2 pl-9 xl:shrink-0 xl:pl-0">
                   <Switch
                     label={featuredLabel(type)}
                     checked={m.isFeatured}
