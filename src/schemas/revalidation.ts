@@ -15,7 +15,6 @@ export const KNOWN_TAGS = [
   'service-categories',
   'service-pages',
   'service-page:<slug>',
-  'locations',
   'case-studies',
   'solution-groups',
   'solution-pages',

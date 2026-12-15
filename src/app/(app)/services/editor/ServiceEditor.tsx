@@ -218,9 +218,9 @@ export function ServiceEditor({ id }: { id: string }) {
           {tab.key === TABS[0]!.key && (
             <DeleteCard
               title="Delete this service"
-              text="Its page, its city pages and its place on every website are removed. This cannot be undone."
+              text="Its page and its place on every website are removed. This cannot be undone."
               label="Delete service"
-              confirm={`Delete ${s.title}? Its page, its city pages and its place on every website are removed too. This cannot be undone.`}
+              confirm={`Delete ${s.title}? Its page and its place on every website are removed too. This cannot be undone.`}
               deleting={remove.isPending}
               onDelete={() => remove.mutate()}
             />

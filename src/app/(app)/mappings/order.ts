@@ -1,7 +1,6 @@
 export const ENTITY_TYPES = [
   'SERVICE',
   'SERVICE_CATEGORY',
-  'LOCATION',
   'CASE_STUDY',
   'SOLUTION_GROUP',
   'SOLUTION',
@@ -13,7 +12,6 @@ export type EntityType = (typeof ENTITY_TYPES)[number];
 export const TYPE_LABEL: Record<EntityType, string> = {
   SERVICE: 'Services',
   SERVICE_CATEGORY: 'Service categories',
-  LOCATION: 'City pages',
   CASE_STUDY: 'Case studies',
   SOLUTION_GROUP: 'Solution categories',
   SOLUTION: 'Solutions',
@@ -25,7 +23,6 @@ export const TYPE_LABEL: Record<EntityType, string> = {
 export const SOURCE: Record<EntityType, string> = {
   SERVICE: '/services',
   SERVICE_CATEGORY: '/service-categories', // not paged and no search: filtered in the picker
-  LOCATION: '/locations',
   CASE_STUDY: '/case-studies',
   SOLUTION_GROUP: '/solution-groups', // not paged and no search: filtered in the picker
   SOLUTION: '/solutions',
@@ -41,18 +38,12 @@ export type SourceRow = {
   headline?: string;
   client?: string;
   name?: string;
-  localizedTitle?: string;
   slug?: string;
-  fullSlug?: string;
 };
 export const optionLabel = (r: SourceRow) => ({
   title:
-    r.title ??
-    (r.client && r.headline ? `${r.client}: ${r.headline}` : undefined) ??
-    r.localizedTitle ??
-    r.name ??
-    '(no title)',
-  slug: r.slug ?? r.fullSlug ?? '',
+    r.title ?? (r.client && r.headline ? `${r.client}: ${r.headline}` : undefined) ?? r.name ?? '(no title)',
+  slug: r.slug ?? '',
 });
 
 /** Service categories: only the ones on the list show on the website; Featured = the home page cards */

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Sign in · Exprovia Admin' };
 const FEATURES = [
   {
     title: 'Services & pages',
-    text: 'Write services, city pages and case studies once.',
+    text: 'Write services, solutions and case studies once.',
     icon: 'M4 5h16M4 10h16M4 15h10M4 20h7',
     tint: 'bg-accent',
   },

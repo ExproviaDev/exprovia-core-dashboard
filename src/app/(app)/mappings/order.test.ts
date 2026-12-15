@@ -29,7 +29,7 @@ describe('move', () => {
 
 describe('readType and optionLabel', () => {
   it('falls back to services for a wrong ?entityType=', () => {
-    expect(readType('LOCATION')).toBe('LOCATION');
+    expect(readType('LOCATION')).toBe('SERVICE'); // city pages are out for now
     expect(readType('SERVICE_CATEGORY')).toBe('SERVICE_CATEGORY');
     expect(readType('SOLUTION_GROUP')).toBe('SOLUTION_GROUP');
     expect(readType('SOLUTION')).toBe('SOLUTION');
@@ -41,13 +41,6 @@ describe('readType and optionLabel', () => {
     expect(optionLabel({ id: '1', name: 'AI Agents', slug: 'ai-agents' })).toEqual({
       title: 'AI Agents',
       slug: 'ai-agents',
-    });
-  });
-
-  it('reads a city page the same way as a service', () => {
-    expect(optionLabel({ id: '1', localizedTitle: 'Cloud in Dhaka', fullSlug: 'cloud-dhaka' })).toEqual({
-      title: 'Cloud in Dhaka',
-      slug: 'cloud-dhaka',
     });
   });
 });
