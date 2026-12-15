@@ -1,31 +1,22 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { CategoriesLink } from '@/components/CategoriesLink';
 import { useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { DataTable } from '@/components/DataTable';
 import { SolutionIconPreview } from '@/components/IconPreview';
 import { Badge, Button, inputClass } from '@/components/ui';
-import { api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
-import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { SERVICE_STATUSES } from '@/schemas/service';
 import { isUuid } from '../locations/types';
-import { move } from '../mappings/order';
 import { STATUS_LABEL } from '../services/types';
 import { useSiteOptions } from '../services/websites';
 import { NewSolutionModal } from './NewSolutionModal';
 import { SitesLine } from './SitesLine';
 import { GROUPS_KEY, useGroups, type SolutionRow } from './types';
-
-/** Clicks and keys inside it do not open the row */
-const Inert = ({ children }: { children: ReactNode }) => (
-  <span className="flex gap-1" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-    {children}
-  </span>
-);
 
 export default function SolutionsPage() {
   const router = useRouter();
@@ -36,25 +27,6 @@ export default function SolutionsPage() {
   const [creating, setCreating] = useState(false);
   const groupId = isUuid(sp.get('groupId') ?? '') ? sp.get('groupId')! : '';
   const status = sp.get('status') ?? '';
-  // ↑ ↓ only when one group is shown in its own order (no search, no other sort)
-  const canOrder = !!groupId && !sp.get('q') && !sp.get('sortBy') && !status;
-
-  // the whole group in order, for the ↑ ↓ buttons (a page of the table may hold only part of it)
-  const inGroup = useQuery({
-    queryKey: ['solutions-in-group', groupId],
-    queryFn: () =>
-      api.list<SolutionRow>(`/solutions?groupId=${groupId}&limit=200&sortBy=position&sortOrder=asc`),
-    enabled: canOrder,
-  });
-  const order = (inGroup.data?.data ?? []).map((s) => s.id);
-  const reorder = useMutation({
-    mutationFn: (ids: string[]) => api.put(`/solution-groups/${groupId}/solutions/reorder`, { ids }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['list', '/solutions'] });
-      qc.invalidateQueries({ queryKey: ['solutions-in-group', groupId] });
-    },
-    onError: (err) => showApiError(err),
-  });
 
   return (
     <div className="space-y-6">
@@ -63,7 +35,11 @@ export default function SolutionsPage() {
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Solutions</h1>
           <p className="max-w-2xl text-ink-soft">
             Each solution is a page at /solutions/&lt;slug&gt; and an item in its category’s menu column.
-            Click one to change it. Pick a category to change the order inside it.
+            Click one to change it. The order on each website is set in{' '}
+            <Link href="/mappings?entityType=SOLUTION" className="font-semibold text-accent hover:underline">
+              Mappings → Solutions
+            </Link>
+            .
           </p>
         </div>
         <CategoriesLink href="/solutions/categories" />
@@ -173,39 +149,6 @@ export default function SolutionsPage() {
             className: 'hidden lg:table-cell',
             render: (s) => <span className="whitespace-nowrap text-ink-soft">{fmtDate(s.updatedAt)}</span>,
           },
-          ...(canOrder
-            ? [
-                {
-                  key: 'order',
-                  label: 'Order',
-                  render: (s: SolutionRow) => {
-                    const i = order.indexOf(s.id);
-                    return (
-                      <Inert>
-                        <Button
-                          variant="subtle"
-                          className="size-10 px-0"
-                          aria-label={`Move ${s.name} up`}
-                          disabled={i <= 0 || reorder.isPending}
-                          onClick={() => reorder.mutate(move(order, i, i - 1))}
-                        >
-                          ↑
-                        </Button>
-                        <Button
-                          variant="subtle"
-                          className="size-10 px-0"
-                          aria-label={`Move ${s.name} down`}
-                          disabled={i < 0 || i === order.length - 1 || reorder.isPending}
-                          onClick={() => reorder.mutate(move(order, i, i + 1))}
-                        >
-                          ↓
-                        </Button>
-                      </Inert>
-                    );
-                  },
-                },
-              ]
-            : []),
         ]}
       />
 
@@ -215,7 +158,6 @@ export default function SolutionsPage() {
           onClose={() => setCreating(false)}
           onCreated={(id) => {
             qc.invalidateQueries({ queryKey: ['list', '/solutions'] });
-            qc.invalidateQueries({ queryKey: ['solutions-in-group'] });
             qc.invalidateQueries({ queryKey: GROUPS_KEY });
             router.push(`/solutions/edit?id=${id}`);
           }}

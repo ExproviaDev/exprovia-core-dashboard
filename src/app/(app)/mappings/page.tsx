@@ -159,7 +159,14 @@ export default function MappingsPage() {
         <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
           The live solutions on this list have a page on this website.{' '}
           <strong className="text-ink">Most requested</strong> marks the highlighted one on /solutions (the
-          first one wins). The order inside a group is set on the Solutions page.
+          first one wins). This order is the order of the solutions inside each category on the website (its
+          menu column and its /solutions section).
+        </p>
+      )}
+      {type === 'SERVICE' && (
+        <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
+          This order is the order of the services inside each service category on the website: the mega menu,
+          /services and the category page. A service whose category is not on this website stays hidden.
         </p>
       )}
       {type === 'REVIEW' && (
