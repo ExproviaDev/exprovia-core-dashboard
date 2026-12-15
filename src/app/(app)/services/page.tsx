@@ -8,7 +8,7 @@ import { Badge, inputClass } from '@/components/ui';
 import { fmtDate } from '@/lib/format';
 import { useUrlState } from '@/lib/useUrlState';
 import { SERVICE_STATUSES } from '@/schemas/service';
-import { isUuid } from '../locations/types';
+import { isUuid } from '@/lib/listParams';
 import { STATUS_LABEL, useCategories, type ServiceRow } from './types';
 
 const linkButton =

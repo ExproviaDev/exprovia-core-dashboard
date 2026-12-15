@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
 import { Button, ConfirmButton } from './ui';
 
-// The pieces every content form shares (services, locations, case studies),
+// The pieces every content form shares (services, case studies, email …),
 // so all edit pages look and behave the same.
 
 const box = 'rounded-3xl border border-line bg-surface shadow-sm';

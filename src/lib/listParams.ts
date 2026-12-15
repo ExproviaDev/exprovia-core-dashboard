@@ -26,3 +26,7 @@ export const toQuery = (p: Record<string, unknown>) =>
       .filter(([, v]) => v !== undefined && v !== '')
       .map(([k, v]) => [k, String(v)]),
   ).toString();
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** A filter id from the URL (?groupId=, ?categoryId=): anything else is left out instead of a 400 */
+export const isUuid = (v: string | null | undefined) => !!v && UUID.test(v);

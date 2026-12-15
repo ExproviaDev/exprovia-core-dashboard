@@ -9,7 +9,7 @@ import { Badge, inputClass } from '@/components/ui';
 import { api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { useUrlState } from '@/lib/useUrlState';
-import { isUuid } from '../locations/types';
+import { isUuid } from '@/lib/listParams';
 import type { WorkCategory, WorkRow, WorkStatus } from './types';
 
 const linkButton =
