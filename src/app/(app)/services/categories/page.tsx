@@ -62,11 +62,13 @@ export default function CategoriesPage() {
           <p>
             <SitesLine sites={sites.data} ids={c.siteIds} />
           </p>
+          <p className="text-xs break-words text-ink-faint">
+            Page Overview: {c.overviewTitle ?? 'none yet (Edit → Overview)'}
+          </p>
         </>
       )}
-      drawer={(c, close) => (
-        <CategoryDrawer id={c?.id ?? null} serviceCount={c?.serviceCount ?? 0} onClose={close} />
-      )}
+      editHref={(c) => `/services/categories/edit?id=${c.id}`}
+      drawer={(_c, close) => <CategoryDrawer onClose={close} />}
     />
   );
 }
