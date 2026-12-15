@@ -6,7 +6,7 @@ import {
   hasHomeSwitch,
   HOME_LIMIT,
   limitToast,
-  NOT_LIVE_TOAST,
+  notLiveToast,
   move,
   optionLabel,
   readType,
@@ -75,7 +75,8 @@ describe('solutions in Mappings', () => {
     expect(limitToast('INSIGHT', 'featured').message).toMatch(/Only 1 article can be the Editor’s pick/);
     expect(limitToast('INSIGHT', 'home').message).toMatch(/At most 6 articles can be on the home page/);
     expect(limitToast('REVIEW', 'featured').message).toMatch(/At most 6 reviews/);
-    expect(NOT_LIVE_TOAST.message).toMatch(/Only live articles can be on the home page/);
+    expect(notLiveToast('home').message).toMatch(/Only live articles can be on the home page/);
+    expect(notLiveToast('featured').message).toMatch(/Only live articles can be the Editor’s pick/);
   });
 
   it('groups: searched in the picker, Featured = on the home page; solutions: Featured = Most requested', () => {

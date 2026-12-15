@@ -105,11 +105,17 @@ export function limitToast(t: EntityType, which: 'featured' | 'home') {
 export const readType = (v: string | null): EntityType =>
   (ENTITY_TYPES as readonly string[]).includes(v ?? '') ? (v as EntityType) : 'SERVICE';
 
-/** The toast when the home page switch is turned on for an article that is not live (the server says 400 on isOnHome) */
-export const NOT_LIVE_TOAST = {
-  title: 'This article is not live',
-  message: 'Only live articles can be on the home page. Put it live in its editor first, then turn this on.',
-};
+/**
+ * The toast when an article that is not live is made the Editor’s pick or put on the home page (the server
+ * says 400 on isFeatured / isOnHome): only live articles can be either.
+ */
+export function notLiveToast(which: 'featured' | 'home') {
+  const where = which === 'home' ? 'on the home page' : 'the Editor’s pick';
+  return {
+    title: 'This article is not live',
+    message: `Only live articles can be ${where}. Put it live in its editor first, then turn this on.`,
+  };
+}
 
 /** Move one item: ↑ = move(ids, i, i - 1). Out-of-range moves return the list unchanged. */
 export function move<T>(arr: T[], from: number, to: number) {
