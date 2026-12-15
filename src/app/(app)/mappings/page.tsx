@@ -207,7 +207,12 @@ export default function MappingsPage() {
               </option>
             ))}
           </select>
-          <Button variant="primary" disabled={!siteId || !mappings.data} onClick={() => setAttachOpen(true)}>
+          <Button
+            variant="primary"
+            className="shrink-0 whitespace-nowrap"
+            disabled={!siteId || !mappings.data}
+            onClick={() => setAttachOpen(true)}
+          >
             Add {noun}
           </Button>
         </div>
