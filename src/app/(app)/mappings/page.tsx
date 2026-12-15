@@ -142,8 +142,8 @@ export default function MappingsPage() {
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Mappings</h1>
         <p className="text-ink-soft">
-          Choose which services, service categories, city pages, case studies and solutions each website
-          shows, and in what order.
+          Choose which services, service categories, case studies and solutions each website shows, and in
+          what order.
         </p>
       </header>
 

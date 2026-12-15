@@ -12,7 +12,7 @@ import { fmtDate } from '@/lib/format';
 import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { SERVICE_STATUSES } from '@/schemas/service';
-import { isUuid } from '../locations/types';
+import { isUuid } from '@/lib/listParams';
 import { move } from '../mappings/order';
 import { STATUS_LABEL } from '../services/types';
 import { useSiteOptions } from '../services/websites';
