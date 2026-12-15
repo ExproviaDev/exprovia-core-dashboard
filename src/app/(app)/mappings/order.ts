@@ -75,7 +75,7 @@ export const featuredLabel = (t: EntityType) =>
 
 /** How many items one website may feature (the backend says 400 FEATURED_LIMIT past it); null = no limit */
 export const featuredLimit = (t: EntityType): number | null =>
-  t === 'REVIEW' ? 6 : t === 'INSIGHT' ? 1 : null;
+  t === 'REVIEW' || t === 'SERVICE_CATEGORY' ? 6 : t === 'INSIGHT' ? 1 : null;
 
 /** Insights only: how many articles one website shows on its home page (400 HOME_LIMIT past it) */
 export const HOME_LIMIT = 6;
@@ -95,9 +95,10 @@ export function limitToast(t: EntityType, which: 'featured' | 'home') {
       message:
         'Only 1 article can be the Editor’s pick on one website. Turn the other one off first, then turn this one on.',
     };
+  const what = t === 'SERVICE_CATEGORY' ? 'service categories' : 'reviews';
   return {
     title: 'The home page is full',
-    message: `At most ${featuredLimit(t) ?? 6} reviews can be on the home page of one website. Turn one off first, then turn this one on.`,
+    message: `At most ${featuredLimit(t) ?? 6} ${what} can be on the home page of one website. Turn one off first, then turn this one on.`,
   };
 }
 

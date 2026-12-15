@@ -126,7 +126,7 @@ export default function MappingsPage() {
   });
 
   const noun = TYPE_LABEL[type].toLowerCase();
-  // reviews: at most 6 featured (the home page); insights: 1 Editor's pick and 6 on the home page.
+  // reviews and service categories: at most 6 featured (the home page); insights: 1 Editor's pick and 6 on the home page.
   // When one is full, turning another one on explains why not (a toast), instead of a greyed-out switch.
   const limit = featuredLimit(type);
   const featuredCount = rows.filter((r) => r.isFeatured).length;
@@ -183,9 +183,11 @@ export default function MappingsPage() {
       )}
       {main && (
         <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
-          <strong className="text-ink">Featured</strong> service categories are the home page cards. All of
-          them (featured or not) show in the mega menu and on their service pages. A service category that is
-          not on this list is hidden here with its services (403).
+          <strong className="text-ink">Featured</strong> service categories are the home page cards, at most{' '}
+          {limit}
+          {mappings.data ? ` (${featuredCount} of ${limit} now)` : ''}. All of them (featured or not) show in
+          the mega menu and on their service pages. A service category that is not on this list is hidden here
+          with its services (403).
         </p>
       )}
 

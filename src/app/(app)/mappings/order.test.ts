@@ -65,6 +65,8 @@ describe('solutions in Mappings', () => {
     expect(featuredLabel('REVIEW')).toBe('On the home page');
     expect(featuredLimit('REVIEW')).toBe(6);
     expect(featuredLimit('SERVICE')).toBeNull();
+    expect(featuredLimit('SERVICE_CATEGORY')).toBe(6);
+    expect(limitToast('SERVICE_CATEGORY', 'featured').message).toMatch(/At most 6 service categories/);
   });
 
   it('insights: 1 Editor’s pick and 6 on the home page, each with its own message', () => {
