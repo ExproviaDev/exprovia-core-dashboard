@@ -13,6 +13,7 @@ import { AttachModal } from './AttachModal';
 import {
   ENTITY_TYPES,
   featuredLabel,
+  hasFeatured,
   featuredLimit,
   hasHomeSwitch,
   HOME_LIMIT,
@@ -142,8 +143,8 @@ export default function MappingsPage() {
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Mappings</h1>
         <p className="text-ink-soft">
-          Choose which services, service categories, city pages, case studies and solutions each website
-          shows, and in what order.
+          Choose which services, service categories, city pages, case studies, work, solutions, insights and
+          reviews each website shows, and in what order.
         </p>
       </header>
 
@@ -167,6 +168,12 @@ export default function MappingsPage() {
         <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
           This order is the order of the services inside each service category on the website: the mega menu,
           /services and the category page. A service whose category is not on this website stays hidden.
+        </p>
+      )}
+      {type === 'WORK' && (
+        <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
+          The live work items on this list show on this website’s /work page, in this order. A work item is
+          marked Featured in its own editor.
         </p>
       )}
       {type === 'REVIEW' && (
@@ -278,12 +285,14 @@ export default function MappingsPage() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pl-9 xl:shrink-0 xl:pl-0">
-                  <Switch
-                    label={featuredLabel(type)}
-                    checked={m.isFeatured}
-                    disabled={feature.isPending && feature.variables?.id === m.id}
-                    onChange={() => (featuredFull && !m.isFeatured ? full('featured') : feature.mutate(m))}
-                  />
+                  {hasFeatured(type) && (
+                    <Switch
+                      label={featuredLabel(type)}
+                      checked={m.isFeatured}
+                      disabled={feature.isPending && feature.variables?.id === m.id}
+                      onChange={() => (featuredFull && !m.isFeatured ? full('featured') : feature.mutate(m))}
+                    />
+                  )}
                   {homeSwitch && (
                     <Switch
                       label="On the home page"

@@ -3,6 +3,7 @@ import {
   ENTITY_TYPES,
   featuredLabel,
   featuredLimit,
+  hasFeatured,
   hasHomeSwitch,
   HOME_LIMIT,
   limitToast,
@@ -65,6 +66,17 @@ describe('solutions in Mappings', () => {
     expect(featuredLabel('REVIEW')).toBe('On the home page');
     expect(featuredLimit('REVIEW')).toBe(6);
     expect(featuredLimit('SERVICE')).toBeNull();
+  });
+
+  it('work: ordered here, with no Featured switch (its editor marks it)', () => {
+    expect(TYPE_LABEL.WORK).toBe('Work');
+    expect(SOURCE.WORK).toBe('/work');
+    expect(hasFeatured('WORK')).toBe(false);
+    expect(hasFeatured('CASE_STUDY')).toBe(true);
+    expect(optionLabel({ id: '1', client: 'Acme', headline: 'A new store', slug: 'acme' })).toEqual({
+      title: 'Acme: A new store',
+      slug: 'acme',
+    });
   });
 
   it('insights: 1 Editor’s pick and 6 on the home page, each with its own message', () => {
