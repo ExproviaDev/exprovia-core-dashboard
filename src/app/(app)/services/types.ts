@@ -61,6 +61,8 @@ export type CategoryRow = {
   icon: string;
   color: string; // #RRGGBB
   imageUrl: string | null; // null only for service categories made before pictures were links
+  /** the title of its page's Overview; null: the page shows none */
+  overviewTitle: string | null;
   position: number;
   status: ServiceStatus;
   updatedAt: string;
@@ -74,6 +76,17 @@ export type Category = Omit<CategoryRow, 'serviceCount'> & {
   description: string;
   cardDescription: string;
   tags: string[];
+  overview: CategoryOverview;
+};
+
+/** A category page's Overview, as the editor saves it (PUT /admin/service-categories/:id/overview) */
+export type CategoryOverview = {
+  title: string | null;
+  accent: string | null;
+  intro: string[];
+  fit: string[];
+  benefits: { title: string; text: string }[];
+  steps: { title: string; text: string }[];
 };
 
 export const CATEGORIES_KEY = ['service-categories'] as const;

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { CategoryCount, CategoryListPage } from '@/components/CategoryListPage';
 import { Badge } from '@/components/ui';
 import { CATEGORIES_KEY, STATUS_LABEL, useCategories } from '../types';
@@ -61,6 +62,19 @@ export default function CategoriesPage() {
           </p>
           <p>
             <SitesLine sites={sites.data} ids={c.siteIds} />
+          </p>
+          <p className="text-xs text-ink-faint">
+            <Link
+              href={`/services/categories/overview?id=${c.id}`}
+              className="font-semibold text-accent hover:underline"
+            >
+              {c.overviewTitle ? 'Edit page Overview' : 'Add page Overview'} →
+            </Link>{' '}
+            {c.overviewTitle ? (
+              <span className="break-words">· {c.overviewTitle}</span>
+            ) : (
+              <span>· its page shows none yet</span>
+            )}
           </p>
         </>
       )}
