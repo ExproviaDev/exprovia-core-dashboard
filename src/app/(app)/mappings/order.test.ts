@@ -3,6 +3,9 @@ import {
   ENTITY_TYPES,
   featuredLabel,
   featuredLimit,
+  hasHomeSwitch,
+  HOME_LIMIT,
+  limitToast,
   move,
   optionLabel,
   readType,
@@ -61,6 +64,16 @@ describe('solutions in Mappings', () => {
     expect(featuredLabel('REVIEW')).toBe('On the home page');
     expect(featuredLimit('REVIEW')).toBe(6);
     expect(featuredLimit('SERVICE')).toBeNull();
+  });
+
+  it('insights: 1 Editor’s pick and 6 on the home page, each with its own message', () => {
+    expect(featuredLimit('INSIGHT')).toBe(1);
+    expect(HOME_LIMIT).toBe(6);
+    expect(hasHomeSwitch('INSIGHT')).toBe(true);
+    expect(hasHomeSwitch('REVIEW')).toBe(false);
+    expect(limitToast('INSIGHT', 'featured').message).toMatch(/Only 1 article can be the Editor’s pick/);
+    expect(limitToast('INSIGHT', 'home').message).toMatch(/At most 6 articles can be on the home page/);
+    expect(limitToast('REVIEW', 'featured').message).toMatch(/At most 6 reviews/);
   });
 
   it('groups: searched in the picker, Featured = on the home page; solutions: Featured = Most requested', () => {

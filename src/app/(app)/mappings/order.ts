@@ -74,7 +74,32 @@ export const featuredLabel = (t: EntityType) =>
           : 'Featured';
 
 /** How many items one website may feature (the backend says 400 FEATURED_LIMIT past it); null = no limit */
-export const featuredLimit = (t: EntityType): number | null => (t === 'REVIEW' ? 6 : null);
+export const featuredLimit = (t: EntityType): number | null =>
+  t === 'REVIEW' ? 6 : t === 'INSIGHT' ? 1 : null;
+
+/** Insights only: how many articles one website shows on its home page (400 HOME_LIMIT past it) */
+export const HOME_LIMIT = 6;
+/** Only insights have the "On the home page" switch (reviews use Featured for it) */
+export const hasHomeSwitch = (t: EntityType) => t === 'INSIGHT';
+
+/** The toast when a switch cannot go on: the website already has as many as it may */
+export function limitToast(t: EntityType, which: 'featured' | 'home') {
+  if (which === 'home')
+    return {
+      title: 'The home page is full',
+      message: `At most ${HOME_LIMIT} articles can be on the home page of one website. Turn one off first, then turn this one on.`,
+    };
+  if (t === 'INSIGHT')
+    return {
+      title: 'There is already an Editor’s pick',
+      message:
+        'Only 1 article can be the Editor’s pick on one website. Turn the other one off first, then turn this one on.',
+    };
+  return {
+    title: 'The home page is full',
+    message: `At most ${featuredLimit(t) ?? 6} reviews can be on the home page of one website. Turn one off first, then turn this one on.`,
+  };
+}
 
 /** ?entityType= from the URL; anything else → SERVICE */
 export const readType = (v: string | null): EntityType =>
