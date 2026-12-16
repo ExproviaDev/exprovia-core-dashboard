@@ -3,7 +3,20 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
-type Toast = { id: number; tone: 'red' | 'green'; title?: string; message: string };
+type Toast = {
+  id: number;
+  tone: 'red' | 'green';
+  title?: string;
+  message: string;
+  /**
+   * A new toast takes the place of the one with the same tag, instead of piling up on the screen.
+   * Leave it out and every toast shares one tag: one toast at a time. Give two toasts different
+   * tags only when both must stay on the screen together.
+   */
+  tag: string;
+};
+
+const SHARED_TAG = 'toast';
 
 // Tiny global store, so toast() works anywhere (also outside components, e.g. in showApiError)
 let items: Toast[] = [];
@@ -20,9 +33,14 @@ export function dismissToast(id: number) {
   emit();
 }
 
-export function toast(t: Omit<Toast, 'id'>) {
-  const item = { ...t, id: nextId++ };
-  items = [...items, item];
+/** The toasts on the screen now (for tests) */
+export const shownToasts = (): readonly Toast[] => items;
+
+export function toast(t: Omit<Toast, 'id' | 'tag'> & { tag?: string }) {
+  // a new id: the old toast's timer finds nothing to close, and this one gets its full 6 seconds
+  const item: Toast = { ...t, tag: t.tag ?? SHARED_TAG, id: nextId++ };
+  const same = items.findIndex((x) => x.tag === item.tag);
+  items = same === -1 ? [...items, item] : items.map((x, i) => (i === same ? item : x));
   const open = typeof document === 'undefined' ? [] : document.querySelectorAll('dialog:modal');
   host = (open[open.length - 1] as HTMLDialogElement | undefined) ?? null;
   emit();
