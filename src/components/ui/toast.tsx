@@ -14,9 +14,13 @@ type Toast = {
    * tags only when both must stay on the screen together.
    */
   tag: string;
+  /** sliding away: gone from the list once its animation is over */
+  leaving?: boolean;
 };
 
 const SHARED_TAG = 'toast';
+/** How long a toast takes to slide away (the toast-out animation in globals.css) */
+export const LEAVE_MS = 200;
 
 // Tiny global store, so toast() works anywhere (also outside components, e.g. in showApiError)
 let items: Toast[] = [];
@@ -27,24 +31,49 @@ let host: HTMLDialogElement | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 let nextId = 1;
+/** tag → the toast that comes in once the one it replaces has slid away (the newest wins) */
+const waiting = new Map<string, Toast>();
 
 export function dismissToast(id: number) {
-  items = items.filter((x) => x.id !== id);
+  if (!items.some((x) => x.id === id && !x.leaving)) return;
+  items = items.map((x) => (x.id === id ? { ...x, leaving: true } : x));
   emit();
+  setTimeout(() => {
+    items = items.filter((x) => x.id !== id);
+    emit();
+  }, LEAVE_MS);
 }
 
-/** The toasts on the screen now (for tests) */
-export const shownToasts = (): readonly Toast[] => items;
+/** On the screen, in the place of the one of its tag that slid away (or at the end), for 6 seconds */
+function show(item: Toast) {
+  const gone = items.findIndex((x) => x.tag === item.tag && x.leaving);
+  items = gone === -1 ? [...items, item] : items.map((x, i) => (i === gone ? item : x));
+  emit();
+  setTimeout(() => dismissToast(item.id), 6000);
+}
+
+/** The toasts on the screen now, not the ones sliding away (for tests) */
+export const shownToasts = (): readonly Toast[] => items.filter((x) => !x.leaving);
 
 export function toast(t: Omit<Toast, 'id' | 'tag'> & { tag?: string }) {
   // a new id: the old toast's timer finds nothing to close, and this one gets its full 6 seconds
   const item: Toast = { ...t, tag: t.tag ?? SHARED_TAG, id: nextId++ };
-  const same = items.findIndex((x) => x.tag === item.tag);
-  items = same === -1 ? [...items, item] : items.map((x, i) => (i === same ? item : x));
   const open = typeof document === 'undefined' ? [] : document.querySelectorAll('dialog:modal');
   host = (open[open.length - 1] as HTMLDialogElement | undefined) ?? null;
+  // the old one is already sliding away: the newest comes in after it
+  if (waiting.has(item.tag)) return void waiting.set(item.tag, item);
+  const old = items.find((x) => x.tag === item.tag && !x.leaving);
+  if (!old) return show(item);
+  // the old one slides away first, then the new one slides up into its place: the change shows,
+  // even when the new toast says the same thing
+  waiting.set(item.tag, item);
+  items = items.map((x) => (x === old ? { ...x, leaving: true } : x));
   emit();
-  setTimeout(() => dismissToast(item.id), 6000);
+  setTimeout(() => {
+    const next = waiting.get(item.tag)!;
+    waiting.delete(item.tag);
+    show(next);
+  }, LEAVE_MS);
 }
 
 /** That dialog closed or was removed: the toasts go back to the page, not away with it */
@@ -111,7 +140,8 @@ export function Toaster() {
           <div
             key={t.id}
             role="status"
-            className="relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-2xl border border-line bg-surface p-4 pl-5 text-sm shadow-xl shadow-ink/10"
+            aria-hidden={t.leaving || undefined}
+            className={`relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-2xl border border-line bg-surface p-4 pl-5 text-sm shadow-xl shadow-ink/10 ${t.leaving ? 'pointer-events-none motion-safe:animate-toast-out motion-reduce:opacity-0' : 'motion-safe:animate-toast-in'}`}
           >
             <span className={`absolute inset-y-0 left-0 w-1.5 ${tone.bar}`} />
             <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${tone.icon}`}>
