@@ -8,6 +8,7 @@ import {
   HOME_LIMIT,
   limitToast,
   notLiveToast,
+  offlineLabel,
   move,
   optionLabel,
   readType,
@@ -82,8 +83,32 @@ describe('solutions in Mappings', () => {
     expect(limitToast('INSIGHT', 'featured').message).toMatch(/Only 1 article can be the Editor’s pick/);
     expect(limitToast('INSIGHT', 'home').message).toMatch(/At most 6 articles can be on the home page/);
     expect(limitToast('REVIEW', 'featured').message).toMatch(/At most 6 reviews/);
-    expect(notLiveToast('home').message).toMatch(/Only live articles can be on the home page/);
-    expect(notLiveToast('featured').message).toMatch(/Only live articles can be the Editor’s pick/);
+    expect(notLiveToast('INSIGHT', 'home').message).toMatch(/Only live articles can be on the home page/);
+    expect(notLiveToast('INSIGHT', 'featured').message).toMatch(
+      /Only live articles can be the Editor’s pick/,
+    );
+  });
+
+  it('every list: a draft or archived item cannot be switched on, and the toast says it in its own words', () => {
+    expect(notLiveToast('SERVICE_CATEGORY', 'featured')).toEqual({
+      title: 'This service category is not live',
+      message:
+        'Only live service categories can be featured. Put it live in its editor first, then turn this on.',
+    });
+    expect(notLiveToast('REVIEW', 'featured').message).toMatch(
+      /^Only live reviews can be on the home page\./,
+    );
+    expect(notLiveToast('SOLUTION_GROUP', 'featured').message).toMatch(
+      /^Only live solution categories can be on the home page\./,
+    );
+    expect(notLiveToast('SOLUTION', 'featured').message).toMatch(
+      /^Only live solutions can be Most requested\./,
+    );
+    expect(notLiveToast('SERVICE', 'featured').message).toMatch(/^Only live services can be featured\./);
+    expect(offlineLabel('draft')).toBe('Draft');
+    expect(offlineLabel('archived')).toBe('Archived');
+    expect(offlineLabel('published')).toBeNull();
+    expect(offlineLabel(null)).toBeNull();
   });
 
   it('groups: searched in the picker, Featured = on the home page; solutions: Featured = Most requested', () => {

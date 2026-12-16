@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { SiteOption } from '@/app/(app)/sites/types';
-import { Button, ConfirmButton, inputClass, Spinner, Switch } from '@/components/ui';
+import { Badge, Button, ConfirmButton, inputClass, Spinner, Switch } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
@@ -20,6 +20,7 @@ import {
   isMainService,
   limitToast,
   notLiveToast,
+  offlineLabel,
   move,
   readType,
   TYPE_LABEL,
@@ -34,7 +35,8 @@ type Mapping = {
   isFeatured: boolean;
   /** insights only: on this website's home page */
   isOnHome: boolean;
-  entity: { title: string; slug: string } | null;
+  /** status: draft / published / archived (null: the item was deleted) */
+  entity: { title: string; slug: string; status: string | null } | null;
 };
 
 const box = 'rounded-3xl border border-line bg-surface shadow-sm';
@@ -88,6 +90,9 @@ export default function MappingsPage() {
     },
   });
 
+  /** A draft or archived item cannot be switched on: the reason, instead of a greyed-out switch */
+  const notLive = (which: 'featured' | 'home') => toast({ tone: 'red', ...notLiveToast(type, which) });
+  const offline = (m: Mapping) => offlineLabel(m.entity?.status) !== null;
   /** The website already has as many as it may (reviews: 6 on the home page; insights: 1 pick, 6 on home) */
   const full = (which: 'featured' | 'home') => toast({ tone: 'red', ...limitToast(type, which) });
   const feature = useMutation({
@@ -101,7 +106,7 @@ export default function MappingsPage() {
       }
       // a draft article: only live articles can be the Editor's pick
       if (err instanceof ApiError && err.details.some((d) => d.path === 'isFeatured'))
-        return toast({ tone: 'red', ...notLiveToast('featured') });
+        return toast({ tone: 'red', ...notLiveToast(type, 'featured') });
       showApiError(err);
     },
   });
@@ -115,7 +120,7 @@ export default function MappingsPage() {
       }
       // a draft: only live articles can be on the home page
       if (err instanceof ApiError && err.details.some((d) => d.path === 'isOnHome'))
-        return toast({ tone: 'red', ...notLiveToast('home') });
+        return toast({ tone: 'red', ...notLiveToast(type, 'home') });
       showApiError(err);
     },
   });
@@ -130,10 +135,11 @@ export default function MappingsPage() {
   // reviews and service categories: at most 6 featured (the home page); insights: 1 Editor's pick and 6 on the home page.
   // When one is full, turning another one on explains why not (a toast), instead of a greyed-out switch.
   const limit = featuredLimit(type);
-  const featuredCount = rows.filter((r) => r.isFeatured).length;
+  // live ones only: the server counts the same way (a draft never holds a place)
+  const featuredCount = rows.filter((r) => r.isFeatured && !offline(r)).length;
   const featuredFull = limit !== null && featuredCount >= limit;
   const homeSwitch = hasHomeSwitch(type);
-  const homeCount = rows.filter((r) => r.isOnHome).length;
+  const homeCount = rows.filter((r) => r.isOnHome && !offline(r)).length;
   const homeFull = homeCount >= HOME_LIMIT;
   // reorder takes the content ids (entityId), in the new order
   const ids = rows.map((r) => r.entityId);
@@ -153,7 +159,7 @@ export default function MappingsPage() {
           The live groups on this list are this website’s Solutions menu columns and /solutions sections, in
           this order. A group that is not here is left out of the menu; its pages still open by link.{' '}
           <strong className="text-ink">On the home page</strong> shows the group and its pages on the home
-          page.
+          page. Only live groups can be on the home page: taking one offline turns it off by itself.
         </p>
       )}
       {type === 'SOLUTION' && (
@@ -161,7 +167,8 @@ export default function MappingsPage() {
           The live solutions on this list have a page on this website.{' '}
           <strong className="text-ink">Most requested</strong> marks the highlighted one on /solutions (the
           first one wins). This order is the order of the solutions inside each category on the website (its
-          menu column and its /solutions section).
+          menu column and its /solutions section). Only live solutions can be Most requested: taking one
+          offline turns it off by itself.
         </p>
       )}
       {type === 'SERVICE' && (
@@ -181,7 +188,8 @@ export default function MappingsPage() {
           <strong className="text-ink">On the home page</strong>: the reviews this website shows on its home
           page, at most {limit}
           {mappings.data ? ` (${featuredCount} of ${limit} now)` : ''}. The first of them is also quoted at
-          the top of /reviews. Every live review on this list shows on /reviews.
+          the top of /reviews. Every live review on this list shows on /reviews. Only live reviews can be on
+          the home page: taking one offline turns it off by itself.
         </p>
       )}
       {type === 'INSIGHT' && (
@@ -201,7 +209,8 @@ export default function MappingsPage() {
           {limit}
           {mappings.data ? ` (${featuredCount} of ${limit} now)` : ''}. All of them (featured or not) show in
           the mega menu and on their service pages. A service category that is not on this list is hidden here
-          with its services (403).
+          with its services (403). Only live service categories can be featured: taking one offline turns it
+          off by itself.
         </p>
       )}
 
@@ -282,7 +291,14 @@ export default function MappingsPage() {
                     {i + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className="font-medium break-words text-ink">{m.entity?.title ?? '(deleted)'}</p>
+                    <p className="font-medium break-words text-ink">
+                      {m.entity?.title ?? '(deleted)'}
+                      {offlineLabel(m.entity?.status) && (
+                        <span className="ml-2 align-middle">
+                          <Badge>{offlineLabel(m.entity?.status)}</Badge>
+                        </span>
+                      )}
+                    </p>
                     <p className="truncate font-mono text-xs text-ink-soft">{m.entity?.slug}</p>
                   </div>
                 </div>
@@ -292,7 +308,15 @@ export default function MappingsPage() {
                       label={featuredLabel(type)}
                       checked={m.isFeatured}
                       disabled={feature.isPending && feature.variables?.id === m.id}
-                      onChange={() => (featuredFull && !m.isFeatured ? full('featured') : feature.mutate(m))}
+                      onChange={() =>
+                        m.isFeatured
+                          ? feature.mutate(m)
+                          : offline(m)
+                            ? notLive('featured')
+                            : featuredFull
+                              ? full('featured')
+                              : feature.mutate(m)
+                      }
                     />
                   )}
                   {homeSwitch && (
@@ -300,7 +324,15 @@ export default function MappingsPage() {
                       label="On the home page"
                       checked={m.isOnHome}
                       disabled={toHome.isPending && toHome.variables?.id === m.id}
-                      onChange={() => (homeFull && !m.isOnHome ? full('home') : toHome.mutate(m))}
+                      onChange={() =>
+                        m.isOnHome
+                          ? toHome.mutate(m)
+                          : offline(m)
+                            ? notLive('home')
+                            : homeFull
+                              ? full('home')
+                              : toHome.mutate(m)
+                      }
                     />
                   )}
                   <div className="flex gap-1">
