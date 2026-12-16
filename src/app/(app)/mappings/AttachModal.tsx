@@ -25,7 +25,6 @@ export function AttachModal({
   siteId,
   siteName,
   entityType,
-  attached,
   onSaved,
 }: {
   open: boolean;
@@ -33,7 +32,6 @@ export function AttachModal({
   siteId: string;
   siteName: string;
   entityType: EntityType;
-  attached: Set<string>;
   onSaved: (r: BulkResult) => void;
 }) {
   const [text, setText] = useState('');
@@ -53,8 +51,22 @@ export function AttachModal({
     enabled: open,
     placeholderData: keepPreviousData,
   });
+  // which of these options this website already shows (the list is paged, so ask about these ones)
+  const optionIds = (options.data?.data ?? []).map((r) => r.id);
+  const onSite = useQuery({
+    queryKey: ['mappings', siteId, entityType, 'attached', optionIds],
+    queryFn: () =>
+      api.list<{ entityId: string }>(
+        `/mappings?siteId=${siteId}&entityType=${entityType}&limit=100&entityIds=${optionIds.join(',')}`,
+      ),
+    enabled: open && optionIds.length > 0,
+    placeholderData: keepPreviousData,
+  });
+  const attached = new Set(onSite.data?.data.map((r) => r.entityId));
   const main = isMainService(entityType);
-  const rows = (options.data?.data ?? []).filter((r) => {
+  // until the answer comes, nothing to pick (an item already on the website must not show as new)
+  const checked = !optionIds.length || (!!onSite.data && !onSite.isPlaceholderData);
+  const rows = (checked ? (options.data?.data ?? []) : []).filter((r) => {
     if (attached.has(r.id)) return false;
     if (!searchesHere(entityType) || !q) return true;
     // the service categories and solution categories lists have no search on the server: they are short, so filter here
@@ -91,14 +103,16 @@ export function AttachModal({
         />
 
         <div className="max-h-80 overflow-y-auto rounded-2xl border border-line">
-          {options.isPending ? (
+          {options.isPending || (!checked && !onSite.isError) ? (
             <div className="flex justify-center py-10">
               <Spinner />
             </div>
-          ) : options.isError ? (
+          ) : options.isError || onSite.isError ? (
             <div role="alert" className="space-y-2 p-6 text-center text-sm">
               <p className="text-ink">Could not load the list.</p>
-              <Button onClick={() => options.refetch()}>Try again</Button>
+              <Button onClick={() => (options.isError ? options.refetch() : onSite.refetch())}>
+                Try again
+              </Button>
             </div>
           ) : rows.length === 0 ? (
             <p className="p-6 text-center text-sm text-ink-soft">
