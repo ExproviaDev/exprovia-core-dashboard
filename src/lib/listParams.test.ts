@@ -1,11 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { readParams, toQuery } from './listParams';
+import { apiParams, readParams, toQuery } from './listParams';
 
 const read = (qs: string, filters?: string[]) => readParams(new URLSearchParams(qs), filters);
 
 describe('readParams', () => {
   it('uses defaults for an empty URL', () => {
-    expect(read('')).toEqual({ page: 1, limit: 20, q: undefined, sortBy: undefined, sortOrder: 'desc' });
+    expect(read('')).toEqual({
+      page: 1,
+      cursor: undefined,
+      limit: 20,
+      q: undefined,
+      sortBy: undefined,
+      sortOrder: 'desc',
+    });
+  });
+
+  it('keeps the cursor; the page number is only for the screen, the backend never gets it', () => {
+    const p = read('page=3&cursor=abc123&status=draft', ['status']);
+    expect(p).toMatchObject({ page: 3, cursor: 'abc123', status: 'draft' });
+    expect(toQuery(apiParams(p))).toBe('?cursor=abc123&limit=20&sortOrder=desc&status=draft');
+    expect(read(`cursor=${'x'.repeat(2001)}`).cursor).toBeUndefined();
   });
 
   it('reads good values', () => {

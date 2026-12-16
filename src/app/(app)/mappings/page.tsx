@@ -1,12 +1,14 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { SiteOption } from '@/app/(app)/sites/types';
+import { Pager, pagePlace } from '@/components/Pager';
 import { Badge, Button, ConfirmButton, inputClass, Spinner, Switch } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
+import { readParams } from '@/lib/listParams';
 import { useUrlState } from '@/lib/useUrlState';
 import { CATEGORIES_KEY } from '../services/types';
 import { AttachModal } from './AttachModal';
@@ -20,8 +22,8 @@ import {
   isMainService,
   limitToast,
   notLiveToast,
+  NOUN,
   offlineLabel,
-  move,
   readType,
   TYPE_LABEL,
 } from './order';
@@ -56,36 +58,45 @@ export default function MappingsPage() {
   const siteId = site?.id;
   const type = readType(sp.get('entityType'));
   const main = isMainService(type);
-  const key = ['mappings', siteId, type];
+  // 20 a page: ?cursor= says where the page starts, ?page= is only the number shown
+  const { cursor, page: urlPage, limit: pageSize } = readParams(sp);
+  const base = ['mappings', siteId, type];
 
   const mappings = useQuery({
-    queryKey: key,
+    queryKey: [...base, cursor ?? null, pageSize],
     queryFn: () =>
-      api.list<Mapping>(`/mappings?siteId=${siteId}&entityType=${type}&limit=500`).then((r) => r.data),
+      api.list<Mapping>(
+        `/mappings?siteId=${siteId}&entityType=${type}&limit=${pageSize}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
+      ),
     enabled: !!siteId,
+    // the old page stays on screen while the next one loads, but never another website's or type's
+    placeholderData: (prev, prevQuery) =>
+      prevQuery?.queryKey[1] === siteId && prevQuery?.queryKey[2] === type ? prev : undefined,
   });
-  const rows = mappings.data ?? [];
+  const rows = mappings.data?.data ?? [];
+  const meta = mappings.data?.meta;
+  const place = pagePlace(meta, urlPage, rows.length);
+  // a cursor the backend does not take (an old link): start over at page 1
+  const badCursor =
+    mappings.error instanceof ApiError && mappings.error.details.some((d) => d.path === 'cursor') && !!cursor;
+  useEffect(() => {
+    if (badCursor) update({ page: undefined }, 'replace');
+  }, [badCursor]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refresh = (message = SAVED) => {
-    qc.invalidateQueries({ queryKey: key });
+    qc.invalidateQueries({ queryKey: base });
     // the Service categories page lists each one's websites
     if (main) qc.invalidateQueries({ queryKey: CATEGORIES_KEY });
     toast({ tone: 'green', message });
   };
 
-  const reorder = useMutation({
-    mutationFn: (ids: string[]) => api.put('/mappings/reorder', { siteId, entityType: type, entityIds: ids }),
-    // show the new order at once; the refetch confirms it
-    onMutate: (ids) => {
-      const byId = new Map(rows.map((r) => [r.entityId, r]));
-      qc.setQueryData<Mapping[]>(
-        key,
-        ids.map((id) => byId.get(id)!),
-      );
-    },
+  // ↑ / ↓ on the server: it swaps the item with the one before or after it, also across a page break
+  const moveItem = useMutation({
+    mutationFn: ({ m, direction }: { m: Mapping; direction: 'up' | 'down' }) =>
+      api.post<{ moved: boolean }>(`/mappings/${m.id}/move`, { direction }),
     onSuccess: () => refresh(),
     onError: (err) => {
-      qc.invalidateQueries({ queryKey: key });
+      qc.invalidateQueries({ queryKey: base });
       showApiError(err);
     },
   });
@@ -101,7 +112,7 @@ export default function MappingsPage() {
     // the server checks too (someone else may have featured one meanwhile)
     onError: (err) => {
       if (err instanceof ApiError && err.code === 'FEATURED_LIMIT') {
-        qc.invalidateQueries({ queryKey: key });
+        qc.invalidateQueries({ queryKey: base });
         return full('featured');
       }
       // a draft article: only live articles can be the Editor's pick
@@ -115,7 +126,7 @@ export default function MappingsPage() {
     onSuccess: (m) => refresh(m.isOnHome ? 'On the home page — the website is refreshing.' : SAVED),
     onError: (err) => {
       if (err instanceof ApiError && err.code === 'HOME_LIMIT') {
-        qc.invalidateQueries({ queryKey: key });
+        qc.invalidateQueries({ queryKey: base });
         return full('home');
       }
       // a draft: only live articles can be on the home page
@@ -135,14 +146,12 @@ export default function MappingsPage() {
   // reviews and service categories: at most 6 featured (the home page); insights: 1 Editor's pick and 6 on the home page.
   // When one is full, turning another one on explains why not (a toast), instead of a greyed-out switch.
   const limit = featuredLimit(type);
-  // live ones only: the server counts the same way (a draft never holds a place)
-  const featuredCount = rows.filter((r) => r.isFeatured && !offline(r)).length;
+  // over every page, live ones only (a draft never holds a place): the server counts them
+  const featuredCount = meta?.counts?.featured ?? 0;
   const featuredFull = limit !== null && featuredCount >= limit;
   const homeSwitch = hasHomeSwitch(type);
-  const homeCount = rows.filter((r) => r.isOnHome && !offline(r)).length;
+  const homeCount = meta?.counts?.onHome ?? 0;
   const homeFull = homeCount >= HOME_LIMIT;
-  // reorder takes the content ids (entityId), in the new order
-  const ids = rows.map((r) => r.entityId);
 
   return (
     <div className="space-y-6">
@@ -187,30 +196,29 @@ export default function MappingsPage() {
         <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
           <strong className="text-ink">On the home page</strong>: the reviews this website shows on its home
           page, at most {limit}
-          {mappings.data ? ` (${featuredCount} of ${limit} now)` : ''}. The first of them is also quoted at
-          the top of /reviews. Every live review on this list shows on /reviews. Only live reviews can be on
-          the home page: taking one offline turns it off by itself.
+          {meta ? ` (${featuredCount} of ${limit} now)` : ''}. The first of them is also quoted at the top of
+          /reviews. Every live review on this list shows on /reviews. Only live reviews can be on the home
+          page: taking one offline turns it off by itself.
         </p>
       )}
       {type === 'INSIGHT' && (
         <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
           <strong className="text-ink">Editor’s pick</strong>: the big card at the top of /insights, only 1
-          {mappings.data ? ` (${featuredCount} of 1 now)` : ''}.{' '}
-          <strong className="text-ink">On the home page</strong>: the articles this website shows on its home
-          page, in this list’s order, at most {HOME_LIMIT}
-          {mappings.data ? ` (${homeCount} of ${HOME_LIMIT} now)` : ''}. Nothing else is added when there are
-          fewer. Only live articles can be the pick or on the home page: taking one offline turns both off by
-          itself. Every live article on this list shows on /insights.
+          {meta ? ` (${featuredCount} of 1 now)` : ''}. <strong className="text-ink">On the home page</strong>
+          : the articles this website shows on its home page, in this list’s order, at most {HOME_LIMIT}
+          {meta ? ` (${homeCount} of ${HOME_LIMIT} now)` : ''}. Nothing else is added when there are fewer.
+          Only live articles can be the pick or on the home page: taking one offline turns both off by itself.
+          Every live article on this list shows on /insights.
         </p>
       )}
       {main && (
         <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
           <strong className="text-ink">Featured</strong> service categories are the home page cards, at most{' '}
           {limit}
-          {mappings.data ? ` (${featuredCount} of ${limit} now)` : ''}. All of them (featured or not) show in
-          the mega menu and on their service pages. A service category that is not on this list is hidden here
-          with its services (403). Only live service categories can be featured: taking one offline turns it
-          off by itself.
+          {meta ? ` (${featuredCount} of ${limit} now)` : ''}. All of them (featured or not) show in the mega
+          menu and on their service pages. A service category that is not on this list is hidden here with its
+          services (403). Only live service categories can be featured: taking one offline turns it off by
+          itself.
         </p>
       )}
 
@@ -221,7 +229,7 @@ export default function MappingsPage() {
             aria-label="Website"
             value={siteId ?? ''}
             disabled={!sites.data?.length}
-            onChange={(e) => update({ siteId: e.target.value })}
+            onChange={(e) => update({ siteId: e.target.value, page: undefined })}
             className={`${inputClass} w-full sm:max-w-xs`}
           >
             {sites.isPending && <option value="">Loading websites…</option>}
@@ -251,7 +259,7 @@ export default function MappingsPage() {
               key={t}
               type="button"
               aria-pressed={t === type}
-              onClick={() => update({ entityType: t === 'SERVICE' ? undefined : t })}
+              onClick={() => update({ entityType: t === 'SERVICE' ? undefined : t, page: undefined })}
               className={`flex-1 rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap transition ${
                 t === type ? 'bg-ink text-surface' : 'text-ink-soft hover:text-ink'
               }`}
@@ -274,7 +282,7 @@ export default function MappingsPage() {
           <div className="flex justify-center py-12">
             <Spinner />
           </div>
-        ) : rows.length === 0 ? (
+        ) : rows.length === 0 && !meta?.prevCursor ? (
           <div className="space-y-3 p-8 text-center">
             <p className="text-ink-soft">
               {site?.name} shows no {noun} yet.
@@ -288,7 +296,7 @@ export default function MappingsPage() {
               <li key={m.id} className="flex flex-col gap-3 p-4 sm:px-6 xl:flex-row xl:items-center xl:gap-4">
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <span className="mt-0.5 w-6 shrink-0 text-right text-sm text-ink-faint tabular-nums">
-                    {i + 1}
+                    {(place.first || 1) + i}
                   </span>
                   <div className="min-w-0">
                     <p className="font-medium break-words text-ink">
@@ -339,16 +347,16 @@ export default function MappingsPage() {
                     <Button
                       variant="subtle"
                       aria-label={`Move ${m.entity?.title ?? 'item'} up`}
-                      disabled={i === 0 || reorder.isPending}
-                      onClick={() => reorder.mutate(move(ids, i, i - 1))}
+                      disabled={(i === 0 && !meta?.prevCursor) || moveItem.isPending}
+                      onClick={() => moveItem.mutate({ m, direction: 'up' })}
                     >
                       ↑
                     </Button>
                     <Button
                       variant="subtle"
                       aria-label={`Move ${m.entity?.title ?? 'item'} down`}
-                      disabled={i === rows.length - 1 || reorder.isPending}
-                      onClick={() => reorder.mutate(move(ids, i, i + 1))}
+                      disabled={(i === rows.length - 1 && !meta?.nextCursor) || moveItem.isPending}
+                      onClick={() => moveItem.mutate({ m, direction: 'down' })}
                     >
                       ↓
                     </Button>
@@ -366,6 +374,16 @@ export default function MappingsPage() {
         )}
       </div>
 
+      {meta && (
+        <Pager
+          meta={meta}
+          urlPage={urlPage}
+          rowCount={rows.length}
+          noun={NOUN[type]}
+          fetching={mappings.isFetching}
+        />
+      )}
+
       {siteId && attachOpen && (
         <AttachModal
           open={attachOpen}
@@ -373,7 +391,6 @@ export default function MappingsPage() {
           siteId={siteId}
           siteName={site?.name ?? ''}
           entityType={type}
-          attached={new Set(rows.map((r) => r.entityId))}
           onSaved={(r) => {
             setAttachOpen(false);
             refresh(

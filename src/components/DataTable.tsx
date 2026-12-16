@@ -3,9 +3,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
-import { readParams, toQuery, type Params } from '@/lib/listParams';
+import { apiParams, readParams, toQuery, type Params } from '@/lib/listParams';
+import { ApiError } from '@/lib/api';
 import { useUrlState } from '@/lib/useUrlState';
-import { Button, inputClass, Spinner } from './ui';
+import { Pager } from './Pager';
+import { Button, inputClass } from './ui';
 
 export type Column<T> = {
   key: string;
@@ -77,10 +79,16 @@ export function DataTable<T extends { id: string }>({
 
   const list = useQuery({
     queryKey: ['list', path, params],
-    queryFn: () => api.list<T>(path + toQuery(mapParams ? mapParams(params) : params)),
+    queryFn: () => api.list<T>(path + toQuery(apiParams(mapParams ? mapParams(params) : params))),
     enabled,
     placeholderData: keepPreviousData,
   });
+  // a cursor the backend does not take (an old link, the sort changed by hand): start over at page 1
+  const badCursor =
+    list.error instanceof ApiError && list.error.details.some((d) => d.path === 'cursor') && !!params.cursor;
+  useEffect(() => {
+    if (badCursor) update({ page: undefined }, 'replace');
+  }, [badCursor]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function sortBy(key: string) {
     const order = params.sortBy === key && params.sortOrder === 'desc' ? 'asc' : 'desc';
@@ -89,9 +97,6 @@ export function DataTable<T extends { id: string }>({
 
   const meta = list.data?.meta;
   const rows = list.data?.data ?? [];
-  const first = meta && meta.total > 0 ? (meta.page - 1) * meta.limit + 1 : 0;
-  const last = meta ? Math.min(meta.page * meta.limit, meta.total) : 0;
-
   // the header box picks or drops every row on this page
   const pageIds = rows.map((r) => r.id);
   const pickedHere = selection ? pageIds.filter((id) => selection.selected.has(id)).length : 0;
@@ -275,30 +280,14 @@ export function DataTable<T extends { id: string }>({
         )}
       </div>
 
-      {meta && meta.total > 0 && (
-        <div className="flex flex-col items-center justify-between gap-3 text-sm text-ink-soft sm:flex-row">
-          <p aria-live="polite">
-            {meta.totalPages > 1 ? `Showing ${first}–${last} of ` : ''}
-            <b className="text-ink">{meta.total}</b> {meta.total === 1 ? noun[0] : noun[1]}
-          </p>
-          {meta.totalPages > 1 && (
-            <div className="flex items-center gap-2">
-              <Button disabled={params.page <= 1} onClick={() => update({ page: params.page - 1 })}>
-                ← Previous
-              </Button>
-              <span className="px-1">
-                Page {params.page} of {meta.totalPages}
-              </span>
-              <Button
-                disabled={params.page >= meta.totalPages}
-                onClick={() => update({ page: params.page + 1 })}
-              >
-                Next →
-              </Button>
-              {list.isFetching && <Spinner small />}
-            </div>
-          )}
-        </div>
+      {meta && (
+        <Pager
+          meta={meta}
+          urlPage={params.page}
+          rowCount={rows.length}
+          noun={noun}
+          fetching={list.isFetching}
+        />
       )}
     </div>
   );

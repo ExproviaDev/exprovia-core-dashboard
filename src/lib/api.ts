@@ -1,5 +1,15 @@
 export type FieldIssue = { path: string; message: string };
-export type ListMeta = { page: number; limit: number; total: number; totalPages: number };
+/**
+ * A page of an admin list: nextCursor / prevCursor go back as ?cursor= for the page after or before
+ * (null: there is none). Mappings with an entityType also sends counts.
+ */
+export type ListMeta = {
+  limit: number;
+  total: number;
+  nextCursor: string | null;
+  prevCursor: string | null;
+  counts?: { featured: number; onHome: number };
+};
 
 // Same origin: src/proxy.ts forwards this path to the backend
 const BASE = '/api/v1/admin';
