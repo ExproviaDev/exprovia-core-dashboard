@@ -103,15 +103,41 @@ export function limitToast(t: EntityType, which: 'featured' | 'home') {
 export const readType = (v: string | null): EntityType =>
   (ENTITY_TYPES as readonly string[]).includes(v ?? '') ? (v as EntityType) : 'SERVICE';
 
+/** What one item of each list is called, in a sentence */
+export const NOUN: Record<EntityType, [string, string]> = {
+  SERVICE: ['service', 'services'],
+  SERVICE_CATEGORY: ['service category', 'service categories'],
+  CASE_STUDY: ['case study', 'case studies'],
+  WORK: ['work item', 'work items'],
+  SOLUTION_GROUP: ['solution category', 'solution categories'],
+  SOLUTION: ['solution', 'solutions'],
+  INSIGHT: ['article', 'articles'],
+  REVIEW: ['review', 'reviews'],
+};
+
+/** draft / published / archived → the word on the list; null for a live item */
+export const offlineLabel = (status: string | null | undefined) =>
+  status === 'draft' ? 'Draft' : status === 'archived' ? 'Archived' : null;
+
 /**
- * The toast when an article that is not live is made the Editor’s pick or put on the home page (the server
- * says 400 on isFeatured / isOnHome): only live articles can be either.
+ * The toast when an item that is not live (draft or archived) is switched on (the server also says 400 on
+ * isFeatured / isOnHome): only live items hold a Featured or home page place, and taking one offline
+ * switches it off by itself.
  */
-export function notLiveToast(which: 'featured' | 'home') {
-  const where = which === 'home' ? 'on the home page' : 'the Editor’s pick';
+export function notLiveToast(t: EntityType, which: 'featured' | 'home') {
+  const label = featuredLabel(t);
+  const where =
+    which === 'home' || label === 'On the home page'
+      ? 'on the home page'
+      : label === 'Editor’s pick'
+        ? 'the Editor’s pick'
+        : label === 'Most requested'
+          ? 'Most requested'
+          : 'featured';
+  const [one, many] = NOUN[t];
   return {
-    title: 'This article is not live',
-    message: `Only live articles can be ${where}. Put it live in its editor first, then turn this on.`,
+    title: `This ${one} is not live`,
+    message: `Only live ${many} can be ${where}. Put it live in its editor first, then turn this on.`,
   };
 }
 
