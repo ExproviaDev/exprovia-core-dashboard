@@ -36,6 +36,8 @@ export type FieldDef =
       item: string;
       fields: FieldDef[];
       max: number;
+      /** what an empty list means on the website, when it does not hide the part */
+      emptyText?: string;
       /** the API sends plain strings for these items (edited as { text }) */
       strings?: (parent: Values) => boolean;
     });
