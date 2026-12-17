@@ -40,24 +40,12 @@ export type WorkTechnology = {
   alternatives?: string[];
   workCount?: number;
 };
-export type WorkIntegrationGroup = {
-  id: string;
-  slug: string;
-  stage: string | null;
-  name: string;
-  description: string | null;
-  icon: string | null;
-  position: number;
-  integrationCount?: number;
-};
 export type WorkIntegration = {
   id: string;
   slug: string;
   name: string;
   logoSrc: string | null;
   note: string | null;
-  groupId: string | null;
-  groupName?: string | null;
   workCount?: number;
 };
 

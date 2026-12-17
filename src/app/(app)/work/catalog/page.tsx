@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { move } from '@/app/(app)/mappings/order';
 import { LoadError } from '@/components/FormPage';
-import { LucideIconPreview } from '@/components/LucideIconField';
 import { Button, inputClass, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
@@ -14,7 +13,7 @@ import { LogoBox } from '../editor/CatalogPicker';
 import { CATALOG, catalogByKey, type CatalogRow } from './catalog';
 import { CatalogDrawer } from './CatalogDrawer';
 
-/** /work/catalog — technologies, plugins, project sizes and plugin stages, written once for every project */
+/** /work/catalog — technologies, plugins and project sizes, written once for every project */
 export default function WorkCatalogPage() {
   const qc = useQueryClient();
   const { sp, update } = useUrlState();
@@ -55,8 +54,6 @@ export default function WorkCatalogPage() {
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-sm font-semibold text-accent">
         {rows.indexOf(r) + 1}
       </span>
-    ) : kind.key === 'stages' ? (
-      <LucideIconPreview name={r.icon} size="sm" />
     ) : (
       <LogoBox item={{ id: r.id, slug: r.slug, name: r.name, logoSrc: r.logoSrc ?? null }} />
     );
