@@ -1,22 +1,57 @@
 import type { FieldDef } from '@/schemas/serviceFields';
+import type { EditorTab } from '../TabFormPanel';
 import { EMPLOYMENTS, QUESTION_TYPES, SALARY_UNITS, WORKPLACES, type JobEditorData } from '../types';
 
-/**
- * One tab of the job editor. A tab saves up to two things, in this order:
- *   main → PATCH /careers/jobs/:id (the job's own fields; only those of this tab are sent)
- *   list → PUT /careers/jobs/:id/<path> { items } (one list, whole, in this order)
- */
-export type JobTab = {
-  key: string;
-  label: string;
-  group: 'The job' | 'The page' | 'Form & websites';
-  text: string;
-  main?: FieldDef[];
-  /** field: named "items", a list or tags field; read: its value from GET /careers/jobs/:id */
-  list?: { path: string; field: FieldDef; read: (j: JobEditorData) => unknown };
-};
+/** One tab of the job editor (saves to /careers/jobs/:id, see EditorTab) */
+export type JobTab = EditorTab<JobEditorData> & { group: 'The job' | 'The page' | 'Form & websites' };
 
 const CHOICE = ['select', 'radio', 'checkbox'];
+
+/** The extra questions of an application form: a job's own, or every application's (Application form) */
+export const QUESTIONS_FIELD: FieldDef = {
+  kind: 'list',
+  name: 'items',
+  label: 'Questions',
+  item: 'question',
+  max: 20,
+  emptyText: 'No extra questions: the form has only the usual fields.',
+  fields: [
+    {
+      kind: 'text',
+      name: 'label',
+      label: 'Question',
+      wide: true,
+      placeholder: 'What is your notice period?',
+    },
+    {
+      kind: 'text',
+      name: 'key',
+      label: 'Answer id',
+      mono: true,
+      placeholder: 'notice-period',
+      hint: 'Lowercase letters, numbers and hyphens. The answer is saved under it: keep it when you reword the question.',
+    },
+    { kind: 'select', name: 'type', label: 'Answer type', options: QUESTION_TYPES },
+    { kind: 'checkbox', name: 'required', label: 'Required' },
+    {
+      kind: 'number',
+      name: 'maxLength',
+      label: 'Longest answer (characters)',
+      placeholder: '500',
+      showIf: (q) => q.type === 'text' || q.type === 'textarea',
+    },
+    {
+      kind: 'tags',
+      name: 'options',
+      label: 'Options',
+      max: 30,
+      wide: true,
+      placeholder: 'Type an option, then Enter',
+      hint: 'At least two. The answer is one (or, for checkboxes, some) of these.',
+      showIf: (q) => CHOICE.includes(String(q.type)),
+    },
+  ],
+};
 
 const lines = (
   key: string,
@@ -210,50 +245,7 @@ export const TABS: JobTab[] = [
     list: {
       path: 'questions',
       read: (j) => j.questions,
-      field: {
-        kind: 'list',
-        name: 'items',
-        label: 'Questions',
-        item: 'question',
-        max: 20,
-        emptyText: 'No extra questions: the form has only the usual fields.',
-        fields: [
-          {
-            kind: 'text',
-            name: 'label',
-            label: 'Question',
-            wide: true,
-            placeholder: 'What is your notice period?',
-          },
-          {
-            kind: 'text',
-            name: 'key',
-            label: 'Answer id',
-            mono: true,
-            placeholder: 'notice-period',
-            hint: 'Lowercase letters, numbers and hyphens. The answer is saved under it: keep it when you reword the question.',
-          },
-          { kind: 'select', name: 'type', label: 'Answer type', options: QUESTION_TYPES },
-          { kind: 'checkbox', name: 'required', label: 'Required' },
-          {
-            kind: 'number',
-            name: 'maxLength',
-            label: 'Longest answer (characters)',
-            placeholder: '500',
-            showIf: (q) => q.type === 'text' || q.type === 'textarea',
-          },
-          {
-            kind: 'tags',
-            name: 'options',
-            label: 'Options',
-            max: 30,
-            wide: true,
-            placeholder: 'Type an option, then Enter',
-            hint: 'At least two. The answer is one (or, for checkboxes, some) of these.',
-            showIf: (q) => CHOICE.includes(String(q.type)),
-          },
-        ],
-      },
+      field: QUESTIONS_FIELD,
     },
   },
 ];
