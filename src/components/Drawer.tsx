@@ -128,6 +128,7 @@ export function DrawerDelete({
   noun,
   loading,
   onConfirm,
+  label = 'Delete category',
 }: {
   name: string;
   /** how many items it still holds */
@@ -136,6 +137,8 @@ export function DrawerDelete({
   noun: readonly [string, string];
   loading?: boolean;
   onConfirm: () => void;
+  /** the button, when not a category: "Delete department" */
+  label?: string;
 }) {
   return count > 0 ? (
     <p className="text-xs text-ink-faint">
@@ -143,7 +146,7 @@ export function DrawerDelete({
     </p>
   ) : (
     <ConfirmButton
-      label="Delete category"
+      label={label}
       message={`Delete ${name}? It leaves every website. This cannot be undone.`}
       loading={loading}
       onConfirm={onConfirm}

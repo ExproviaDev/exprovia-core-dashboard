@@ -34,6 +34,14 @@ const AREAS: { title: string; text: string; icon: string; tint: string; roles: R
     href: '/leads',
   },
   {
+    title: 'Careers',
+    text: 'Post jobs and departments for the careers page.',
+    icon: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
+    tint: 'bg-accent-soft text-accent',
+    roles: ['HR'],
+    href: '/careers',
+  },
+  {
     title: 'Team',
     text: 'Invite people and choose what each person may change.',
     icon: 'M16 19a4 4 0 0 0-8 0M12 12a3 3 0 1 0 0-6a3 3 0 0 0 0 6M20 19a3 3 0 0 0-3-3M4 19a3 3 0 0 1 3-3',

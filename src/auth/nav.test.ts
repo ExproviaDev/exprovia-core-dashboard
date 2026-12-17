@@ -47,3 +47,15 @@ describe('reviews in the sidebar', () => {
     expect(canSee('LEAD_MANAGER', reviews.roles)).toBe(false);
   });
 });
+
+describe('HR', () => {
+  const visible = (role: Parameters<typeof canSee>[0]) =>
+    NAV.filter((n) => canSee(role, n.roles)).map((n) => n.href);
+
+  it('sees only Careers; the super admin sees it too; writers and lead managers do not', () => {
+    expect(visible('HR')).toEqual(['/careers']);
+    expect(visible('SUPER_ADMIN')).toContain('/careers');
+    expect(visible('CONTENT_WRITER')).not.toContain('/careers');
+    expect(visible('LEAD_MANAGER')).not.toContain('/careers');
+  });
+});

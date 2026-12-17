@@ -261,8 +261,9 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
             ) : (
               <input
                 id={id}
+                type={f.kind === 'date' ? 'date' : undefined}
                 inputMode={f.kind === 'number' ? 'numeric' : undefined}
-                placeholder={f.placeholder}
+                placeholder={f.kind === 'date' ? undefined : f.placeholder}
                 autoComplete="off"
                 spellCheck={f.kind === 'text' && f.mono ? false : undefined}
                 aria-invalid={!!error || undefined}

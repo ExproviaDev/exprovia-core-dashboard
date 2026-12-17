@@ -15,6 +15,8 @@ export type FieldDef =
   /** running text with format buttons and a preview (insights): bold, italic, struck, code and links */
   | (Base & { kind: 'inline'; rows?: number })
   | (Base & { kind: 'number'; placeholder?: string })
+  /** a day, YYYY-MM-DD (the browser's date picker); '' = none */
+  | (Base & { kind: 'date' })
   | (Base & { kind: 'select'; options: readonly { value: string; label: string }[]; optional?: boolean })
   /** a Lucide icon picker (react-icons/lu name, e.g. LuShoppingCart); optional: '' = no icon */
   | (Base & { kind: 'icon'; optional?: boolean })
@@ -87,8 +89,13 @@ export function fromApi(fields: FieldDef[], data: unknown): Values {
   return out;
 }
 
-/** An empty item for "Add …" */
-export const emptyItem = (fields: FieldDef[]) => fromApi(fields, {});
+/** An empty item for "Add …"; a select that must have a value starts on its first option, the one the browser shows */
+export function emptyItem(fields: FieldDef[]) {
+  const item = fromApi(fields, {});
+  for (const f of fields)
+    if (f.kind === 'select' && !f.optional && f.options[0]) item[f.name] = f.options[0].value;
+  return item;
+}
 
 /**
  * Form → API body. Hidden fields are left out; '' stays '' (the backend saves an empty optional

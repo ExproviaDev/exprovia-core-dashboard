@@ -11,3 +11,9 @@ export const initials = (name: string) =>
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join('') || '?';
+
+const dayFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+
+/** A day, YYYY-MM-DD → "1 Mar 2027" with no time, read as UTC so it never moves a day; or "—" */
+export const fmtDay = (v: string | null | undefined) =>
+  v ? dayFmt.format(new Date(`${v.slice(0, 10)}T00:00:00Z`)) : '—';

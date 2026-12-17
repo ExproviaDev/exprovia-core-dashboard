@@ -1,7 +1,7 @@
 // Rules from exprovia-core-backend src/validators/admin.validator.ts (createUserSchema, updateUserSchema)
 import { z } from 'zod';
 
-export const ROLES = ['SUPER_ADMIN', 'CONTENT_WRITER', 'LEAD_MANAGER'] as const;
+export const ROLES = ['SUPER_ADMIN', 'CONTENT_WRITER', 'LEAD_MANAGER', 'HR'] as const;
 
 export const userForm = z.object({
   email: z.string().trim().min(1, 'Enter an email').email('This email does not look right'),
