@@ -188,8 +188,11 @@ export default function MappingsPage() {
       )}
       {type === 'WORK' && (
         <p className="rounded-2xl border border-line bg-canvas/60 p-4 text-sm text-ink-soft">
-          The live work items on this list show on this website’s /work page, in this order. A work item is
-          marked Featured in its own editor.
+          The live work items on this list show on this website’s /work page, in this order.{' '}
+          <strong className="text-ink">On the home page</strong>: the projects this website shows on its home
+          page, in this order, at most {limit}
+          {meta ? ` (${featuredCount} of ${limit} now)` : ''}. Only live projects can be on the home page:
+          taking one offline turns it off by itself.
         </p>
       )}
       {type === 'REVIEW' && (

@@ -61,13 +61,16 @@ describe('solutions in Mappings', () => {
     expect(featuredLimit('REVIEW')).toBe(6);
     expect(featuredLimit('SERVICE')).toBeNull();
     expect(featuredLimit('SERVICE_CATEGORY')).toBe(6);
+    expect(featuredLimit('WORK')).toBe(4);
+    expect(limitToast('WORK', 'featured').message).toContain('At most 4 projects');
     expect(limitToast('SERVICE_CATEGORY', 'featured').message).toMatch(/At most 6 service categories/);
   });
 
-  it('work: ordered here, with no Featured switch (its editor marks it)', () => {
+  it('work: ordered here, with the home page switch (at most 4)', () => {
     expect(TYPE_LABEL.WORK).toBe('Work');
     expect(SOURCE.WORK).toBe('/work');
-    expect(hasFeatured('WORK')).toBe(false);
+    expect(hasFeatured('WORK')).toBe(true);
+    expect(featuredLabel('WORK')).toBe('On the home page');
     expect(hasFeatured('CASE_STUDY')).toBe(true);
     expect(optionLabel({ id: '1', client: 'Acme', headline: 'A new store', slug: 'acme' })).toEqual({
       title: 'Acme: A new store',
