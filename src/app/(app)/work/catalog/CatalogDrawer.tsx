@@ -11,7 +11,6 @@ import { showApiError } from '@/lib/formErrors';
 import { slugify } from '@/schemas/common';
 import { fromApi, toApi } from '@/schemas/serviceFields';
 import { FieldsEditor } from '../../services/editor/FieldsEditor';
-import type { WorkIntegrationGroup } from '../types';
 import type { CatalogKind, CatalogRow } from './catalog';
 
 type Values = Record<string, unknown>;
@@ -32,11 +31,6 @@ export function CatalogDrawer({
     queryKey: ['work-catalog', kind.path, row?.id],
     queryFn: () => api.get<CatalogRow>(`${kind.path}/${row!.id}`),
     enabled: !!row && kind.key === 'technologies',
-  });
-  const stages = useQuery({
-    queryKey: ['work-catalog', '/work-integration-groups'],
-    queryFn: () => api.get<WorkIntegrationGroup[]>('/work-integration-groups'),
-    enabled: kind.key === 'plugins',
   });
   const source = kind.key === 'technologies' && row ? full.data : row;
   const values = useMemo(() => fromApi(kind.fields, source ?? {}), [kind.fields, source]);
@@ -78,12 +72,6 @@ export function CatalogDrawer({
   });
 
   const used = row ? kind.count(row) : 0;
-  const options = {
-    groupId: (stages.data ?? []).map((g) => ({
-      value: g.id,
-      label: g.stage ? `${g.stage}: ${g.name}` : g.name,
-    })),
-  };
   return (
     <Drawer
       title={row ? `Edit ${row.name}` : `New ${kind.noun[0]}`}
@@ -105,11 +93,7 @@ export function CatalogDrawer({
         ) : (
           <ConfirmButton
             label={`Delete ${kind.noun[0]}`}
-            message={
-              kind.key === 'stages'
-                ? `Delete ${row.name}? Its plugins move to More tools.`
-                : `Delete ${row.name}? This cannot be undone.`
-            }
+            message={`Delete ${row.name}? This cannot be undone.`}
             loading={remove.isPending}
             onConfirm={() => remove.mutate()}
           />
@@ -122,7 +106,7 @@ export function CatalogDrawer({
         </div>
       ) : (
         <FormProvider {...form}>
-          <FieldsEditor fields={kind.fields} options={options} />
+          <FieldsEditor fields={kind.fields} />
         </FormProvider>
       )}
     </Drawer>

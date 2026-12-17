@@ -2,10 +2,10 @@ import type { FieldDef } from '@/schemas/serviceFields';
 
 /**
  * The Work catalog, one tab each: written once here, picked on many projects in the Work editor.
- * Sizes and stages have an order of their own (↑ ↓); technologies and plugins are listed by name.
+ * Sizes have an order of their own (↑ ↓); technologies and plugins are listed by name.
  */
 export type CatalogKind = {
-  key: 'technologies' | 'plugins' | 'stages' | 'sizes';
+  key: 'technologies' | 'plugins' | 'sizes';
   label: string;
   /** "size" / "sizes" */
   noun: readonly [string, string];
@@ -13,7 +13,7 @@ export type CatalogKind = {
   intro: string;
   reorder: boolean;
   fields: FieldDef[];
-  /** how many projects (or plugins, for a stage) use it: deleting needs 0, except a stage */
+  /** how many projects use it: deleting needs 0 */
   count: (row: CatalogRow) => number;
   /** the line under the name */
   line: (row: CatalogRow) => string;
@@ -26,11 +26,8 @@ export type CatalogRow = {
   icon?: string | null;
   logoSrc?: string | null;
   layer?: string | null;
-  stage?: string | null;
   note?: string | null;
-  groupName?: string | null;
   workCount?: number;
-  integrationCount?: number;
   [field: string]: unknown;
 };
 
@@ -105,7 +102,6 @@ export const CATALOG: CatalogKind[] = [
       name,
       slug,
       logo,
-      { kind: 'select', name: 'groupId', label: 'Stage', options: [], optional: true },
       {
         kind: 'textarea',
         name: 'note',
@@ -116,28 +112,7 @@ export const CATALOG: CatalogKind[] = [
       },
     ],
     count: (r) => r.workCount ?? 0,
-    line: (r) => [r.groupName ?? 'More tools', projects(r.workCount)].join(' · '),
-  },
-  {
-    key: 'stages',
-    label: 'Plugin stages',
-    noun: ['stage', 'stages'],
-    path: '/work-integration-groups',
-    intro:
-      'Ready-made cards for the plugins section. A project starts a card from one of these, then changes it as it likes: changing one here leaves the projects as they are.',
-    reorder: true,
-    fields: [
-      { kind: 'text', name: 'stage', label: 'Stage (optional)', placeholder: 'Capture enquiries' },
-      { kind: 'text', name: 'name', label: 'Name', placeholder: 'Forms & lead capture' },
-      slug,
-      { kind: 'icon', name: 'icon', label: 'Icon', optional: true },
-      { kind: 'textarea', name: 'description', label: 'Description (optional)', wide: true, rows: 2 },
-    ],
-    count: () => 0,
-    line: (r) =>
-      [r.stage, `${r.integrationCount ?? 0} ${r.integrationCount === 1 ? 'plugin' : 'plugins'}`]
-        .filter(Boolean)
-        .join(' · '),
+    line: (r) => projects(r.workCount),
   },
 ];
 
