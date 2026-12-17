@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { CategoriesLink } from '@/components/CategoriesLink';
+import { headerLinkClass } from '@/components/CategoriesLink';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { DataTable } from '@/components/DataTable';
@@ -18,7 +18,6 @@ const linkButton =
 const WORK_STATUSES: { value: WorkStatus; label: string }[] = [
   { value: 'published', label: 'Live' },
   { value: 'draft', label: 'Draft' },
-  { value: 'archived', label: 'Archived' },
 ];
 
 const isWorkStatus = (value: string): value is WorkStatus =>
@@ -39,10 +38,17 @@ export default function WorkPage() {
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Work</h1>
           <p className="max-w-2xl text-ink-soft">
-            Each Work item is a portfolio card on /work, and can have its own page. Click one to change it.
+            Each project is a card on /work and a page of its own. Click one to change it.
           </p>
         </div>
-        <CategoriesLink href="/work/categories" />
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Link href="/work/catalog" className={headerLinkClass}>
+            Tech, plugins & sizes
+          </Link>
+          <Link href="/work/categories" className={headerLinkClass}>
+            Industries
+          </Link>
+        </div>
       </header>
       <DataTable<WorkRow>
         path="/work"
@@ -52,20 +58,20 @@ export default function WorkPage() {
           categoryId: isUuid(String(p.categoryId)) ? p.categoryId : undefined,
           status: isWorkStatus(String(p.status)) ? p.status : undefined,
         })}
-        noun={['Work item', 'Work items']}
-        searchPlaceholder="Search by client, headline or slug"
+        noun={['project', 'projects']}
+        searchPlaceholder="Search by name, tagline or slug"
         onRowClick={(w) => router.push(`/work/edit?id=${w.id}`)}
-        rowLabel={(w) => `Edit ${w.client}: ${w.headline}`}
-        emptyText={categoryId || status ? 'No Work items match these filters.' : 'No Work items yet.'}
+        rowLabel={(w) => `Edit ${w.title}`}
+        emptyText={categoryId || status ? 'No projects match these filters.' : 'No projects yet.'}
         toolbar={
           <>
             <select
-              aria-label="Show Work in category"
+              aria-label="Show projects in industry"
               value={isUuid(categoryId) ? categoryId : ''}
               onChange={(e) => update({ categoryId: e.target.value, page: undefined })}
               className={`${inputClass} w-full sm:w-56`}
             >
-              <option value="">All categories</option>
+              <option value="">All industries</option>
               {categories.data?.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
@@ -73,7 +79,7 @@ export default function WorkPage() {
               ))}
             </select>
             <select
-              aria-label="Show Work by status"
+              aria-label="Show projects by status"
               value={isWorkStatus(status) ? status : ''}
               onChange={(e) => update({ status: e.target.value, page: undefined })}
               className={`${inputClass} w-full sm:w-40`}
@@ -92,35 +98,56 @@ export default function WorkPage() {
               <span aria-hidden className="text-lg leading-none">
                 +
               </span>
-              Add Work
+              Add project
             </Link>
           </>
         }
         columns={[
           {
-            key: 'client',
-            label: 'Client',
+            key: 'title',
+            label: 'Project',
             render: (w) => (
-              <span>
-                <strong className="block">{w.client}</strong>
-                <small className="font-mono text-ink-faint">/work/{w.slug}</small>
+              <span className="flex items-center gap-3">
+                {w.screenshotSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- a remote screenshot of any size
+                  <img
+                    src={w.screenshotSrc}
+                    alt=""
+                    className="hidden h-10 w-16 shrink-0 rounded-lg border border-line object-cover object-top sm:block"
+                  />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="hidden h-10 w-16 shrink-0 rounded-lg border border-dashed border-line sm:block"
+                  />
+                )}
+                <span className="min-w-0">
+                  <strong className="block break-words">{w.title}</strong>
+                  <small className="font-mono break-all text-ink-faint">/work/{w.slug}</small>
+                </span>
               </span>
             ),
           },
           {
-            key: 'headline',
-            label: 'Headline',
+            key: 'tagline',
+            label: 'Tagline',
             className: 'hidden md:table-cell',
-            render: (w) => w.headline,
+            render: (w) => w.tagline ?? '',
           },
           {
             key: 'status',
             label: 'Status',
             render: (w) => (
-              <span className="flex flex-wrap gap-1.5">
-                <Badge tone={w.status === 'published' ? 'green' : 'gray'}>Card: {w.status}</Badge>
-                <Badge tone={w.pagePublished ? (w.status === 'published' ? 'green' : 'blue') : 'gray'}>
-                  Page: {w.pagePublished ? 'Published' : 'Draft'}
+              <span className="flex flex-wrap gap-1">
+                <Badge tone={w.status === 'published' ? 'green' : 'gray'}>
+                  Card: {w.status === 'published' ? 'Live' : 'Draft'}
+                </Badge>
+                <Badge
+                  tone={
+                    w.status === 'published' && w.pagePublished ? 'green' : w.pagePublished ? 'blue' : 'gray'
+                  }
+                >
+                  Page: {w.pagePublished ? (w.status === 'published' ? 'Live' : 'Ready') : 'Not published'}
                 </Badge>
               </span>
             ),

@@ -7,17 +7,16 @@ import { useCallback, useRef } from 'react';
 import { DeleteCard, FormCard, LoadError } from '@/components/FormPage';
 import { Badge, Button, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
-import { api } from '@/lib/api';
+import { ApiError, api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { showApiError } from '@/lib/formErrors';
 import { useUrlState } from '@/lib/useUrlState';
 import { useLeaveGuard } from '@/lib/useLeaveGuard';
-import type { WorkCategory, WorkEditor as WorkItem, WorkRow } from '../types';
+import type { WorkEditor as WorkItem } from '../types';
 import { WorkTabPanel } from './TabPanel';
-import { WORK_TABS, workTabByKey } from './tabs';
+import { WORK_GROUPS as GROUPS, WORK_TABS, workTabByKey } from './tabs';
 import { WorkWebsitesPanel } from './WebsitesPanel';
 
-const GROUPS = ['Listing', 'Page top', 'Page sections', 'Page extras'] as const;
 const LEAVE = 'This tab has changes that are not saved. Leave without saving?';
 
 export function WorkEditor({ id }: { id: string }) {
@@ -27,14 +26,6 @@ export function WorkEditor({ id }: { id: string }) {
   const tab = workTabByKey(sp.get('tab'));
   const key = ['work', id];
   const work = useQuery({ queryKey: key, queryFn: () => api.get<WorkItem>(`/work/${id}`) });
-  const categories = useQuery({
-    queryKey: ['work-categories'],
-    queryFn: () => api.get<WorkCategory[]>('/work-categories'),
-  });
-  const allWorks = useQuery({
-    queryKey: ['list', '/work', 'related-options'],
-    queryFn: () => api.list<WorkRow>('/work?limit=100').then((result) => result.data),
-  });
 
   const dirty = useRef(false);
   const onDirty = useCallback((value: boolean) => {
@@ -53,6 +44,8 @@ export function WorkEditor({ id }: { id: string }) {
       qc.invalidateQueries({ queryKey: key }),
       qc.invalidateQueries({ queryKey: ['list', '/work'] }),
       qc.invalidateQueries({ queryKey: ['work-categories'] }),
+      qc.invalidateQueries({ queryKey: ['work-catalog'] }),
+      qc.invalidateQueries({ queryKey: ['work-options'] }),
       qc.invalidateQueries({ queryKey: ['mappings'] }),
     ]);
 
@@ -61,22 +54,34 @@ export function WorkEditor({ id }: { id: string }) {
     onSuccess: async (_data, path) => {
       await refresh();
       const messages: Record<string, string> = {
-        publish: 'The Work card is live on the selected websites',
-        unpublish: 'The Work card was taken offline',
-        'page/publish': 'The Work detail page is published',
-        'page/unpublish': 'The detail page was hidden; the card stays live',
-        archive: 'The Work item was archived',
+        publish: 'The card is live on the websites that show this project',
+        unpublish: 'The card was taken off the websites, and its page with it',
+        'page/publish': 'The page is published',
+        'page/unpublish': 'The page was hidden; the card stays',
       };
       toast({ tone: 'green', message: messages[path] ?? 'Done' });
     },
-    onError: (error) => showApiError(error),
+    onError: (error, path) => {
+      // what is still missing before it can go live: say it plainly
+      if (
+        (path === 'publish' || path === 'page/publish') &&
+        error instanceof ApiError &&
+        error.status === 400
+      )
+        return toast({
+          tone: 'red',
+          title: 'Not published',
+          message: error.details[0]?.message ?? error.message,
+        });
+      showApiError(error);
+    },
   });
   const remove = useMutation({
     mutationFn: () => api.del(`/work/${id}`),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['list', '/work'] });
       qc.removeQueries({ queryKey: key });
-      toast({ tone: 'green', message: `${work.data?.client ?? 'The Work item'} was deleted` });
+      toast({ tone: 'green', message: `${work.data?.title ?? 'The project'} was deleted` });
       router.push('/work');
     },
     onError: (error) => showApiError(error),
@@ -92,7 +97,7 @@ export function WorkEditor({ id }: { id: string }) {
     return (
       <LoadError
         error={work.error}
-        noun="Work item"
+        noun="project"
         backHref="/work"
         backLabel="All Work"
         retrying={work.isFetching}
@@ -102,7 +107,6 @@ export function WorkEditor({ id }: { id: string }) {
 
   const item = work.data;
   const live = item.status === 'published';
-  const pageAction = item.pagePublished ? 'page/unpublish' : 'page/publish';
   return (
     <div className="space-y-6">
       <header className="space-y-3">
@@ -112,15 +116,13 @@ export function WorkEditor({ id }: { id: string }) {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0 space-y-2">
             <h1 className="break-words text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              {item.client}
+              {item.title}
             </h1>
+            {item.tagline && <p className="break-words text-ink-soft">{item.tagline}</p>}
             <div className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
-              <Badge tone={live ? 'green' : 'gray'}>
-                Card: {live ? 'Live' : item.status === 'archived' ? 'Archived' : 'Draft'}
-              </Badge>
-              <Badge tone={item.pagePublished ? (live ? 'green' : 'blue') : 'gray'}>
-                Page:{' '}
-                {item.pagePublished ? (live ? 'Live' : `Ready, card is ${item.status}`) : 'Not published'}
+              <Badge tone={live ? 'green' : 'gray'}>Card: {live ? 'Live' : 'Draft'}</Badge>
+              <Badge tone={live && item.pagePublished ? 'green' : item.pagePublished ? 'blue' : 'gray'}>
+                Page: {item.pagePublished ? (live ? 'Live' : 'Ready, card is a draft') : 'Not published'}
               </Badge>
               <span className="font-mono text-xs break-all">/work/{item.slug}</span>
               <span>· Last changed {fmtDate(item.updatedAt)}</span>
@@ -135,32 +137,23 @@ export function WorkEditor({ id }: { id: string }) {
               {live ? 'Take card offline' : 'Put card live'}
             </Button>
             <Button
-              disabled={!item.hasPage && !item.pagePublished}
               loading={action.isPending && !!action.variables?.startsWith('page/')}
-              onClick={() => action.mutate(pageAction)}
+              onClick={() => action.mutate(item.pagePublished ? 'page/unpublish' : 'page/publish')}
             >
               {item.pagePublished ? 'Hide the page' : 'Publish the page'}
             </Button>
-            {item.status !== 'archived' && (
-              <Button
-                loading={action.isPending && action.variables === 'archive'}
-                onClick={() => action.mutate('archive')}
-              >
-                Archive
-              </Button>
-            )}
           </div>
         </div>
         <p className="text-sm text-ink-soft">
-          The card and detail page publish independently. A page appears at{' '}
-          <span className="font-mono">/work/{item.slug}</span> when both it and its card are live.
-          {!item.hasPage && ' Enable its detail page in Listing card settings before publishing the page.'}
+          The card shows on /work of the websites picked in Websites when it is live. The page{' '}
+          <span className="font-mono">/work/{item.slug}</span> shows when it is published too; without it, the
+          card does not link to a page. Both need the featured image and an industry.
         </p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <label className="block lg:hidden">
-          <span className="mb-1.5 block text-sm font-semibold text-ink">Part of the Work item</span>
+          <span className="mb-1.5 block text-sm font-semibold text-ink">Part of the project</span>
           <select className={inputClass} value={tab.key} onChange={(event) => openTab(event.target.value)}>
             {GROUPS.map((group) => (
               <optgroup key={group} label={group}>
@@ -173,7 +166,7 @@ export function WorkEditor({ id }: { id: string }) {
             ))}
           </select>
         </label>
-        <nav aria-label="Parts of the Work item" className="hidden lg:block">
+        <nav aria-label="Parts of the project" className="hidden lg:block">
           <div className="sticky top-4 space-y-4 rounded-3xl border border-line bg-surface p-3 shadow-sm">
             {GROUPS.map((group) => (
               <div key={group} className="space-y-1 border-t border-line pt-3 first:border-t-0 first:pt-0">
@@ -201,17 +194,9 @@ export function WorkEditor({ id }: { id: string }) {
           {tab.key === 'websites' ? (
             <WorkWebsitesPanel workId={item.id} onSaved={refresh} onDirty={onDirty} />
           ) : (
-            <WorkTabPanel
-              key={tab.key}
-              tab={tab}
-              work={item}
-              categories={categories.data ?? []}
-              works={allWorks.data ?? []}
-              onSaved={refresh}
-              onDirty={onDirty}
-            />
+            <WorkTabPanel key={tab.key} tab={tab} work={item} onSaved={refresh} onDirty={onDirty} />
           )}
-          {tab.key === 'card' && (
+          {tab.key === 'basics' && (
             <FormCard
               title="Case studies about this project"
               text="Its Work page lists them, and each one links back here. Pick the project in a case study's Basic tab."
@@ -250,12 +235,12 @@ export function WorkEditor({ id }: { id: string }) {
               )}
             </FormCard>
           )}
-          {tab.key === 'card' && (
+          {tab.key === 'basics' && (
             <DeleteCard
-              title="Delete this Work item"
-              text="Its detail page, ordered content and website mappings will be removed. This cannot be undone."
-              label="Delete Work"
-              confirm={`Delete ${item.client}: ${item.headline}? Its page and website mappings will be removed too. This cannot be undone.`}
+              title="Delete this project"
+              text="Its page, its lists and its website mappings will be removed. The catalog entries it picks stay. This cannot be undone."
+              label="Delete project"
+              confirm={`Delete ${item.title}? Its page and website mappings will be removed too. This cannot be undone.`}
               deleting={remove.isPending}
               onDelete={() => remove.mutate()}
             />
