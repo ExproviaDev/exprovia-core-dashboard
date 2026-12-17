@@ -8,15 +8,15 @@ import { WorkCategoryDrawer } from './WorkCategoryDrawer';
 
 const KEY = ['work-categories'] as const;
 
-/** /work/categories — the Work filters on the website, in this order */
+/** /work/categories — the industries: the filters on /work, in this order */
 export default function WorkCategoriesPage() {
   return (
     <CategoryListPage
       backHref="/work"
       backLabel="All Work"
-      title="Work categories"
-      intro="The filters on /work and the label on each Work card, in this order. Tags are added separately to each Work item."
-      emptyText="A Work item needs a category first."
+      title="Industries"
+      intro="The industry filters on /work, in this order, each with how many projects it has. A project can be in more than one."
+      emptyText="A project needs an industry to be published."
       query={useQuery({ queryKey: KEY, queryFn: () => api.get<WorkCategory[]>('/work-categories') })}
       queryKey={KEY}
       reorderPath="/work-categories/reorder"
@@ -39,7 +39,7 @@ export default function WorkCategoriesPage() {
                 {' · '}
                 <CategoryCount
                   count={c.workCount}
-                  noun={['Work item', 'Work items']}
+                  noun={['project', 'projects']}
                   href={`/work?categoryId=${c.id}`}
                 />
               </>

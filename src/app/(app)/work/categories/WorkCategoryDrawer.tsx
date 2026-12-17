@@ -26,7 +26,7 @@ const categoryForm = z.object({
 });
 type CategoryForm = z.infer<typeof categoryForm>;
 
-/** Add (category = null) or edit one Work category, in the shared category drawer. */
+/** Add (category = null) or edit one industry, in the shared category drawer. */
 export function WorkCategoryDrawer({
   category,
   onClose,
@@ -54,7 +54,7 @@ export function WorkCategoryDrawer({
     onSuccess: (row) => done(category ? `${row.name} was saved` : `${row.name} was added`),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409)
-        return form.setError('slug', { message: 'Another category already uses this slug' });
+        return form.setError('slug', { message: 'Another industry already uses this slug' });
       showApiError(error, form.setError);
     },
   });
@@ -73,11 +73,11 @@ export function WorkCategoryDrawer({
   });
   return (
     <Drawer
-      title={category ? `Edit ${category.name}` : 'New Work category'}
+      title={category ? `Edit ${category.name}` : 'New industry'}
       dirty={isDirty}
       onClose={onClose}
       onSubmit={(e) => form.handleSubmit((value) => save.mutate(value))(e)}
-      submitLabel={category ? 'Save changes' : 'Add category'}
+      submitLabel={category ? 'Save changes' : 'Add industry'}
       saving={save.isPending}
       submitDisabled={!!category && !isDirty}
       footerStart={
@@ -85,19 +85,23 @@ export function WorkCategoryDrawer({
           <DrawerDelete
             name={category.name}
             count={category.workCount ?? 0}
-            noun={['Work item', 'Work items']}
+            noun={['project', 'projects']}
             loading={remove.isPending}
             onConfirm={() => remove.mutate()}
           />
         )
       }
     >
-      <Field label="Label" error={errors.name?.message} hint="The category shown on Work cards and filters.">
+      <Field
+        label="Label"
+        error={errors.name?.message}
+        hint="The industry shown in the /work filters and on the project page."
+      >
         {(id, describedBy) => (
           <input
             id={id}
             autoComplete="off"
-            placeholder="AI & Agents"
+            placeholder="Real Estate"
             className={inputClass}
             aria-invalid={!!errors.name}
             aria-describedby={describedBy}
@@ -111,7 +115,7 @@ export function WorkCategoryDrawer({
             id={id}
             autoComplete="off"
             spellCheck={false}
-            placeholder="ai-agents"
+            placeholder="real-estate"
             className={`${inputClass} font-mono`}
             aria-invalid={!!errors.slug}
             aria-describedby={describedBy}
