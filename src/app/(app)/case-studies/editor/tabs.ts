@@ -77,7 +77,7 @@ export const TABS: CaseStudyTab[] = [
         options: [], // filled by the panel
         optional: true,
         wide: true,
-        hint: 'The project this case study is about. Its Work page lists this case study, and this page links back to it while that Work page is live. Shown only on websites that show both this case study and the Work item.',
+        hint: 'The project this case study is about. Its Work page lists this case study on the websites that show both.',
       },
       {
         kind: 'text',

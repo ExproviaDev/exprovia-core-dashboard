@@ -7,14 +7,7 @@ import {
   roadmapForm,
 } from '@/app/(app)/case-studies/editor/roadmap/blocks';
 import type { ApiPhase } from '@/app/(app)/case-studies/types';
-import {
-  BLOCK_TYPES,
-  metricsSchema,
-  patchCaseStudySchema,
-  roadmapSchema,
-  workHasLivePage,
-  workOptions,
-} from './caseStudy';
+import { BLOCK_TYPES, metricsSchema, patchCaseStudySchema, roadmapSchema, workOptions } from './caseStudy';
 
 // The same samples as exprovia-core-backend test/case-studies.test.ts
 const ALL_BLOCKS = [
@@ -370,36 +363,21 @@ describe('the roadmap form', () => {
 });
 
 describe('Project (Work item) select', () => {
-  const work = (client: string, over: Partial<Parameters<typeof workHasLivePage>[0]> = {}) => ({
-    id: client,
-    client,
-    headline: `${client} project`,
-    status: 'published',
-    hasPage: true,
-    pagePublished: true,
-    ...over,
+  const work = (title: string, status = 'published') => ({
+    id: title,
+    slug: title.toLowerCase(),
+    title,
+    status,
   });
 
-  it('a Work item is linked only with a live page: published, page on, page published', () => {
-    expect(workHasLivePage(work('A'))).toBe(true);
-    expect(workHasLivePage(work('A', { pagePublished: false }))).toBe(false);
-    expect(workHasLivePage(work('A', { hasPage: false }))).toBe(false);
-    expect(workHasLivePage(work('A', { status: 'draft' }))).toBe(false);
-  });
-
-  it('marks the others "not linked" and lists live pages first', () => {
-    const opts = workOptions([
-      work('Zeta'),
-      work('Alpha', { pagePublished: false }),
-      work('Beta'),
-      work('Gamma', { status: 'draft' }),
-    ]);
+  it('lists live projects first, by title, and marks drafts "not linked"', () => {
+    const opts = workOptions([work('Zeta'), work('Alpha', 'draft'), work('Beta'), work('Gamma', 'draft')]);
     expect(opts.map((o) => o.label)).toEqual([
-      'Beta: Beta project',
-      'Zeta: Zeta project',
-      'Alpha: Alpha project (no live page, not linked)',
-      'Gamma: Gamma project (no live page, not linked)',
+      'Beta',
+      'Zeta',
+      'Alpha (draft, not linked)',
+      'Gamma (draft, not linked)',
     ]);
-    expect(opts[0]).toEqual({ value: 'Beta', label: 'Beta: Beta project' });
+    expect(opts[0]).toEqual({ value: 'Beta', label: 'Beta' });
   });
 });

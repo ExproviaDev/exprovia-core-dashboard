@@ -8,7 +8,7 @@ export type Review = {
   name: string;
   /** the Work item it is about */
   workId: string | null;
-  /** that Work item's headline (list rows only) */
+  /** that Work item's title (list rows only) */
   project?: string | null;
   quote: string;
   rating: number;

@@ -12,7 +12,7 @@ import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
 import { AVATAR_RE, DEFAULT_REVIEW_COLOR, reviewForm, toReviewBody, type ReviewForm } from '@/schemas/review';
 import { SiteChecks, SiteModeChoice, useSiteOptions } from '../services/websites';
-import type { WorkRow } from '../work/types';
+import type { WorkOption } from '@/schemas/caseStudy';
 import type { Review } from './types';
 
 export const REVIEWS_KEY = ['list', '/reviews'] as const;
@@ -132,15 +132,15 @@ export function ReviewDrawer({ id, onClose }: { id: string | null; onClose: () =
     control: form.control,
     name: ['name', 'avatarUrl', 'color', 'allSites'],
   });
-  // the projects to pick from: every Work item, live ones first (a draft's headline is not shown)
+  // the projects to pick from: every Work item, live ones first (a draft's title is not shown)
   const work = useQuery({
     queryKey: ['work-options'],
-    queryFn: () => api.list<WorkRow>('/work?limit=100'),
+    queryFn: () => api.get<WorkOption[]>('/work/options'),
     staleTime: 30_000,
   });
-  const workOptions = [...(work.data?.data ?? [])].sort(
+  const workOptions = [...(work.data ?? [])].sort(
     (a, b) =>
-      Number(b.status === 'published') - Number(a.status === 'published') || a.client.localeCompare(b.client),
+      Number(b.status === 'published') - Number(a.status === 'published') || a.title.localeCompare(b.title),
   );
 
   const done = (msg: string) => {
@@ -245,14 +245,14 @@ export function ReviewDrawer({ id, onClose }: { id: string | null; onClose: () =
           <Field
             label="Project (optional)"
             error={errors.workId?.message ?? (work.isError ? 'The projects could not be loaded.' : undefined)}
-            hint="A Work item. The website shows its headline under the name while that item is live."
+            hint="A Work item. The website shows its title under the name while that item is live."
           >
             {(fid, d) => (
               <select id={fid} className={inputClass} aria-describedby={d} {...form.register('workId')}>
                 <option value="">None</option>
                 {workOptions.map((w) => (
                   <option key={w.id} value={w.id}>
-                    {w.client}: {w.headline}
+                    {w.title}
                     {w.status === 'published' ? '' : ' (draft, not shown)'}
                   </option>
                 ))}
