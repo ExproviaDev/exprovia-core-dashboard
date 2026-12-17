@@ -95,13 +95,13 @@ export function WorkWebsitesPanel({
     >
       <FormCard
         title="Websites"
-        text="Choose which websites show this Work card. The detail page follows the same mapping."
+        text="Choose which websites show this project: its card on /work and its page."
       >
         <SiteModeChoice
           all={all}
           onChange={chooseMode}
-          everyText={`Shows on all ${allIds.length} websites. Add new websites here when they should show this Work item.`}
-          onlyText="Only the websites you tick below can show this Work item."
+          everyText={`Shows on all ${allIds.length} websites. Add new websites here when they should show this project.`}
+          onlyText="Only the websites you tick below can show this project."
         />
         {!all && (
           <SiteChecks
@@ -111,7 +111,7 @@ export function WorkWebsitesPanel({
               setPicked(ids);
               setError(undefined);
             }}
-            legend="Websites that show this Work item"
+            legend="Websites that show this project"
             error={error}
           />
         )}

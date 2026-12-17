@@ -336,7 +336,7 @@ function ListField({
       </legend>
       {list.fields.length === 0 && (
         <p className="rounded-2xl border border-dashed border-line p-4 text-sm text-ink-soft">
-          Nothing yet. An empty list hides this part of the page.
+          {f.emptyText ?? 'Nothing yet. An empty list hides this part of the page.'}
         </p>
       )}
       {list.fields.map((row, i) => (

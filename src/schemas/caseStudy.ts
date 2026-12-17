@@ -348,29 +348,17 @@ export type NewCaseStudyForm = z.infer<typeof newCaseStudyForm>;
 
 // ───────── Project (Work item) select ─────────
 
-type WorkOption = {
-  id: string;
-  client: string;
-  headline: string;
-  status: string;
-  hasPage: boolean;
-  pagePublished: boolean;
-};
+/** GET /work/options: every project that is not archived */
+export type WorkOption = { id: string; slug: string; title: string; status: string };
 
-/**
- * The backend's rule for "The project" (caseStudyPage.service.ts → projectOf), except the website
- * mapping, which depends on the website: live, with its detail page on and published.
- */
-export const workHasLivePage = (w: Pick<WorkOption, 'status' | 'hasPage' | 'pagePublished'>) =>
-  w.status === 'published' && w.hasPage && w.pagePublished;
-
-/** The Project select: Work items with a live page first, then by client; the others are marked */
+/** The Project select: live projects first, then by title; drafts are marked */
 export const workOptions = (rows: WorkOption[]) =>
   [...rows]
     .sort(
-      (a, b) => Number(workHasLivePage(b)) - Number(workHasLivePage(a)) || a.client.localeCompare(b.client),
+      (a, b) =>
+        Number(b.status === 'published') - Number(a.status === 'published') || a.title.localeCompare(b.title),
     )
     .map((w) => ({
       value: w.id,
-      label: `${w.client}: ${w.headline}${workHasLivePage(w) ? '' : ' (no live page, not linked)'}`,
+      label: `${w.title}${w.status === 'published' ? '' : ' (draft, not linked)'}`,
     }));

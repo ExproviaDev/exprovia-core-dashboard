@@ -7,6 +7,6 @@ export default function EditWorkPage() {
   return id ? (
     <WorkEditor key={id} id={id} />
   ) : (
-    <MissingId noun="Work item" backHref="/work" backLabel="All Work" />
+    <MissingId noun="project" backHref="/work" backLabel="All Work" />
   );
 }

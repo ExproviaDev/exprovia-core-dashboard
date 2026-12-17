@@ -55,8 +55,8 @@ export const isMainService = (t: EntityType) => t === 'SERVICE_CATEGORY';
 /** Lists without search on the server (short): the picker filters them itself */
 export const searchesHere = (t: EntityType) => t === 'SERVICE_CATEGORY' || t === 'SOLUTION_GROUP';
 
-/** Work has no Featured switch here: a work item's own Featured (its editor) marks it on /work */
-export const hasFeatured = (t: EntityType) => t !== 'WORK';
+/** Every list has the Featured switch (for Work it puts a project on the home page) */
+export const hasFeatured = (_t: EntityType) => true;
 
 /** What the Featured switch means for each list */
 export const featuredLabel = (t: EntityType) =>
@@ -66,13 +66,13 @@ export const featuredLabel = (t: EntityType) =>
       ? 'Most requested'
       : t === 'INSIGHT'
         ? 'Editor’s pick'
-        : t === 'REVIEW'
+        : t === 'REVIEW' || t === 'WORK'
           ? 'On the home page'
           : 'Featured';
 
 /** How many items one website may feature (the backend says 400 FEATURED_LIMIT past it); null = no limit */
 export const featuredLimit = (t: EntityType): number | null =>
-  t === 'REVIEW' || t === 'SERVICE_CATEGORY' ? 6 : t === 'INSIGHT' ? 1 : null;
+  t === 'REVIEW' || t === 'SERVICE_CATEGORY' ? 6 : t === 'WORK' ? 4 : t === 'INSIGHT' ? 1 : null;
 
 /** Insights only: how many articles one website shows on its home page (400 HOME_LIMIT past it) */
 export const HOME_LIMIT = 6;
@@ -92,7 +92,7 @@ export function limitToast(t: EntityType, which: 'featured' | 'home') {
       message:
         'Only 1 article can be the Editor’s pick on one website. Turn the other one off first, then turn this one on.',
     };
-  const what = t === 'SERVICE_CATEGORY' ? 'service categories' : 'reviews';
+  const what = t === 'SERVICE_CATEGORY' ? 'service categories' : t === 'WORK' ? 'projects' : 'reviews';
   return {
     title: 'The home page is full',
     message: `At most ${featuredLimit(t) ?? 6} ${what} can be on the home page of one website. Turn one off first, then turn this one on.`,
