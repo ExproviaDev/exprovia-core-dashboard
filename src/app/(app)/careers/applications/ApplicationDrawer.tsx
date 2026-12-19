@@ -307,10 +307,7 @@ export function ApplicationDrawer({
                     {a.cv.name} ({fmtSize(a.cv.size)})
                   </Row>
                   <Row label="Website">{a.siteName}</Row>
-                  <Row label="Consent">
-                    {a.consentAt ? fmtDate(a.consentAt) : '—'}
-                    {a.consentVersion !== null && ` (text version ${a.consentVersion})`}
-                  </Row>
+                  <Row label="Consent">{a.consentAt ? fmtDate(a.consentAt) : '—'}</Row>
                   <Row label="Receipt email">
                     {a.candidateNotifiedAt ? `Sent ${fmtDate(a.candidateNotifiedAt)}` : 'Not sent yet'}
                   </Row>

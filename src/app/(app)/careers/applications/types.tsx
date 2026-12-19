@@ -64,7 +64,6 @@ export type Application = ApplicationRow & {
   linkedinUrl: string | null;
   portfolioUrl: string | null;
   coverLetter: string | null;
-  consentVersion: number | null;
   consentAt: string | null;
   cv: { name: string; mime: string; size: number };
   candidateNotifiedAt: string | null;
