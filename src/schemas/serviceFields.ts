@@ -5,6 +5,8 @@
  * "items.2.cta.href" lands under the right input without any mapping.
  */
 
+import type { SearchOption } from '@/lib/searchOptions';
+
 type Values = Record<string, unknown>;
 /** Show a field only when this is true; item = the values next to it, parent = the item one level up */
 type ShowIf = (item: Values, parent?: Values) => boolean;
@@ -21,8 +23,9 @@ export type FieldDef =
       kind: 'select';
       options: readonly { value: string; label: string }[];
       optional?: boolean;
-      /** what '' means, when optional */ none?: string;
     })
+  /** an optional choice from a long list, with a search box; '' = none, shown as `none` */
+  | (Base & { kind: 'search'; options: readonly SearchOption[]; none: string })
   /** a Lucide icon picker (react-icons/lu name, e.g. LuShoppingCart); optional: '' = no icon */
   | (Base & { kind: 'icon'; optional?: boolean })
   /** not shown: the value goes back to the API as it came (e.g. an old iconUrl the editor no longer edits) */
