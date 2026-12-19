@@ -68,7 +68,6 @@ export type Application = ApplicationRow & {
   cv: { name: string; mime: string; size: number };
   candidateNotifiedAt: string | null;
   teamNotifiedAt: string | null;
-  answers: { key: string; label: string; type: string; values: string[] }[];
   events: ApplicationEvent[];
   notes: { id: string; author: string | null; body: string; createdAt: string }[];
   emails: {

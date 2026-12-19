@@ -23,21 +23,6 @@ export const newJobForm = z.object({
 });
 export type NewJobForm = z.infer<typeof newJobForm>;
 
-/** A question key: what the website sends the answer under */
-export const QUESTION_KEY_RE = /^[a-z][a-z0-9-]{0,59}$/;
-
-/** "What is your notice period?" → "what-is-your-notice-period" (at most 60, starts with a letter) */
-export const questionKeyFrom = (label: string) => {
-  const key = label
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60)
-    .replace(/-+$/, '');
-  return /^[a-z]/.test(key) ? key : `q-${key}`.slice(0, 60).replace(/-+$/, '');
-};
-
 /** A day that really exists, YYYY-MM-DD */
 export const isRealDay = (v: string) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
