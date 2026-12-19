@@ -72,7 +72,8 @@ export type Application = ApplicationRow & {
   notes: { id: string; author: string | null; body: string; createdAt: string }[];
   emails: {
     id: string;
-    template: ApplicationStatus | null;
+    /** the name of the template it started from */
+    template: string | null;
     to: string;
     subject: string;
     body: string;
@@ -80,6 +81,7 @@ export type Application = ApplicationRow & {
     sentAt: string;
     /** why it was not sent; null = sent */
     error: string | null;
+    files: { id: string; name: string; mime: string; size: number }[];
   }[];
 };
 
@@ -87,22 +89,31 @@ export type Application = ApplicationRow & {
 export type ApplicationJob = { jobId: string | null; title: string | null; count: number };
 export type Reviewer = { id: string; name: string };
 
-/** GET /careers/applications/:id/email-draft */
+/** GET /careers/applications/:id/email-draft?template=<key> */
 export type EmailDraft = {
-  template: ApplicationStatus;
+  /** the key of the template */
+  template: string;
   to: string;
   replyTo: string | null;
   subject: string;
   body: string;
 };
 
-/** GET /careers/email-templates */
+/** POST /careers/applications/:id/email-preview */
+export type EmailPreview = { to: string; replyTo: string | null; subject: string; html: string };
+
+export const TEMPLATES_KEY = ['career-email-templates'];
+/** GET /careers/email-templates: the seven status ones, then the ones HR made */
 export type EmailTemplate = {
-  status: ApplicationStatus;
+  /** the status, or the id of a template HR made */
+  key: string;
+  name: string;
+  /** null: HR made it */
+  status: ApplicationStatus | null;
   subject: string;
   body: string;
   customized: boolean;
-  defaults: { subject: string; body: string };
+  defaults: { subject: string; body: string } | null;
   updatedAt: string | null;
   updatedBy: string | null;
 };

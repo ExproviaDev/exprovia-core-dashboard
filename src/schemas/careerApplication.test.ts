@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addMailFiles,
   applicationEmailForm,
   applicationFilters,
   emailTemplateForm,
   fmtSize,
+  namedTemplateForm,
   toApplicationQuery,
 } from './careerApplication';
 
@@ -57,6 +59,32 @@ describe('emails', () => {
     expect(ok('Hi {{salary}}')).toBe(false);
     expect(ok('Hi {{firstName}')).toBe(false);
     expect(ok('Hi {{first name}}')).toBe(false);
+  });
+});
+
+describe('own templates and files', () => {
+  it('a template needs a name that is not a status', () => {
+    const ok = (name: string) => namedTemplateForm.safeParse({ name, subject: 'x', body: 'x' }).success;
+    expect([ok('Offer letter'), ok('Offer'), ok('  '), ok('x'.repeat(81))]).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('adds PDFs and pictures, up to 5 and 8 MB, and a file once', () => {
+    const file = (name: string, size = 10) => new File([new Uint8Array(size)], name, { lastModified: 1 });
+    const offer = file('offer.pdf');
+    const two = addMailFiles([], [offer, file('me.JPEG')]);
+    expect([two.files.length, two.error]).toEqual([2, null]);
+    expect(addMailFiles([offer], [file('offer.pdf')]).files).toEqual([offer]);
+    for (const bad of [file('run.exe'), file('cv.docx'), file('empty.pdf', 0)])
+      expect(addMailFiles([offer], [bad])).toEqual({ files: [offer], error: expect.any(String) });
+    const six = Array.from({ length: 6 }, (_, i) => file(`${i}.pdf`));
+    expect(addMailFiles([], six).error).toBe('Attach at most 5 files');
+    const mb = 1024 * 1024;
+    expect(addMailFiles([file('a.pdf', 5 * mb)], [file('b.pdf', 4 * mb)]).error).toMatch(/8 MB/);
   });
 });
 
