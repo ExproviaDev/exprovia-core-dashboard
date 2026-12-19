@@ -59,9 +59,6 @@ export default function CareersPage() {
           <Link href="/careers/applications" className={headerLinkClass}>
             Applications
           </Link>
-          <Link href="/careers/content" className={headerLinkClass}>
-            Careers page
-          </Link>
           <Link href="/careers/form" className={headerLinkClass}>
             Application form
           </Link>

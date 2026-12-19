@@ -15,7 +15,7 @@ import { ConsentPanel } from './ConsentPanel';
 import { FormFieldsPanel } from './FormFieldsPanel';
 import type { CareerFormData } from './types';
 
-const GROUPS = ['The form', 'Consent'] as const;
+const GROUPS = ['The form', 'Consent', 'Settings'] as const;
 const mb = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`;
 
 const TEXTS: EditorTab<CareerFormData> = {
@@ -37,11 +37,29 @@ const QUESTIONS: EditorTab<CareerFormData> = {
   text: "Questions on every application of this website, before a job's own questions.",
   list: { path: 'questions', read: (d) => d.questions, field: QUESTIONS_FIELD },
 };
+const SETTINGS: EditorTab<CareerFormData> = {
+  key: 'settings',
+  label: 'Settings',
+  group: 'Settings',
+  text: 'Who hears about a new application, and if people may apply without a job.',
+  main: [
+    {
+      kind: 'text',
+      name: 'hiringEmail',
+      label: 'Hiring email',
+      wide: true,
+      placeholder: 'jobs@example.com',
+      hint: 'Hears about every new application, and gets the replies to our emails. The website never shows it.',
+    },
+    { kind: 'checkbox', name: 'openApplications', label: 'Take applications without a job' },
+  ],
+};
 const TABS = [
   TEXTS,
   { key: 'fields', label: 'Fields', group: 'The form' },
   QUESTIONS,
   { key: 'consent', label: 'Consent', group: 'Consent' },
+  SETTINGS,
 ] as const;
 
 /** /careers/form?site=&tab= — the application form of one website */
@@ -143,7 +161,7 @@ export default function CareerFormEditor() {
           ) : (
             <TabFormPanel
               key={panelKey}
-              tab={current === 'questions' ? QUESTIONS : TEXTS}
+              tab={current === 'questions' ? QUESTIONS : current === 'settings' ? SETTINGS : TEXTS}
               data={f}
               base={base}
               options={{}}

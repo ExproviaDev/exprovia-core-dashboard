@@ -54,6 +54,9 @@ export type CareerFormData = Record<string, unknown> & {
   cvHint: string;
   successTitle: string;
   successText: string;
+  openApplications: boolean;
+  /** who hears about a new application; the website never gets it */
+  hiringEmail: string | null;
   cv: { required: true; maxBytes: number; types: string[] };
   fields: FormField[];
   questions: JobQuestion[];

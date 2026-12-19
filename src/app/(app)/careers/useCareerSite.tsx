@@ -5,7 +5,7 @@ import { useUrlState } from '@/lib/useUrlState';
 import { useSiteOptions } from '../services/websites';
 
 /**
- * Which website's careers page or form is open: ?site=<id>, else exprovia-main (careers runs there for
+ * Which website's application form is open: ?site=<id>, else exprovia-main (careers runs there for
  * now), else the first website. Picking another one opens its first tab.
  */
 export function useCareerSite() {

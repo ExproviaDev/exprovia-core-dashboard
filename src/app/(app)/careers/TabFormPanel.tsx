@@ -12,7 +12,7 @@ import { fromApi, toApi, type FieldDef } from '@/schemas/serviceFields';
 import { FieldsEditor } from '../services/editor/FieldsEditor';
 
 /**
- * One tab of a careers editor (a job, the careers page, the application form). A tab saves up to two
+ * One tab of a careers editor (a job, the application form). A tab saves up to two
  * things, in this order:
  *   main → PATCH <base> (only this tab's fields are sent)
  *   list → PUT <base>/<list.path> { items } (one list, whole, in this order)
