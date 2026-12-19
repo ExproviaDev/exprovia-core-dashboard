@@ -31,6 +31,7 @@ export function CategoryListPage<T extends { id: string }>({
   details,
   drawer,
   editHref,
+  noun = ['category', 'categories'],
 }: {
   backHref: string;
   /** "All services" */
@@ -53,6 +54,8 @@ export function CategoryListPage<T extends { id: string }>({
   drawer: (item: T | null, close: () => void) => ReactNode;
   /** a page that edits one (tabs, like the service editor): Edit goes there, the drawer only adds */
   editHref?: (item: T) => string;
+  /** what one item is called, when not a category: ['department', 'departments'] */
+  noun?: readonly [string, string];
 }) {
   const router = useRouter();
   const qc = useQueryClient();
@@ -98,7 +101,7 @@ export function CategoryListPage<T extends { id: string }>({
           <span aria-hidden className="text-lg leading-none">
             +
           </span>
-          Add category
+          Add {noun[0]}
         </Button>
       </header>
 
@@ -109,7 +112,7 @@ export function CategoryListPage<T extends { id: string }>({
       ) : query.isError ? (
         <LoadError
           error={query.error}
-          noun="categories"
+          noun={noun[1]}
           backHref={backHref}
           backLabel={backLabel}
           retrying={query.isFetching}
@@ -117,9 +120,11 @@ export function CategoryListPage<T extends { id: string }>({
         />
       ) : rows.length === 0 ? (
         <div className={`${box} space-y-3 p-8 text-center`}>
-          <p className="text-ink-soft">No categories yet. {emptyText}</p>
+          <p className="text-ink-soft">
+            No {noun[1]} yet. {emptyText}
+          </p>
           <Button variant="primary" onClick={() => setEditing(null)}>
-            Add the first category
+            Add the first {noun[0]}
           </Button>
         </div>
       ) : (

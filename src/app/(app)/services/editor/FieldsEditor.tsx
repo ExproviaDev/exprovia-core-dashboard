@@ -4,6 +4,8 @@ import { Controller, get, useFieldArray, useFormContext, useWatch } from 'react-
 import { ColorField } from '@/components/ColorField';
 import { InlineTextField } from '@/components/InlineTextField';
 import { LucideIconField } from '@/components/LucideIconField';
+import { CountriesField, PlaceField, type Place } from '@/components/PlaceFields';
+import { SearchSelect } from '@/components/SearchSelect';
 import { TagsInput } from '@/components/TagsInput';
 import { Button, Field, inputClass, Switch } from '@/components/ui';
 import { friendlyMessage } from '@/schemas/service';
@@ -187,6 +189,61 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
           )}
         />
       );
+    case 'place':
+      return (
+        <Controller
+          control={control}
+          name={path}
+          render={({ field }) => (
+            <PlaceField
+              label={f.label}
+              hint={f.hint}
+              error={error}
+              placeholder={f.placeholder}
+              value={(field.value as Place | null) ?? null}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
+      );
+    case 'search':
+      return (
+        <Controller
+          control={control}
+          name={path}
+          render={({ field }) => (
+            <SearchSelect
+              label={f.label}
+              hint={f.hint}
+              error={error}
+              options={f.options}
+              none={f.none}
+              value={(field.value as string) ?? ''}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
+      );
+    case 'countries':
+      return (
+        <Controller
+          control={control}
+          name={path}
+          render={({ field }) => (
+            <CountriesField
+              label={f.label}
+              hint={f.hint}
+              error={error}
+              placeholder={f.placeholder}
+              value={(field.value as string[]) ?? []}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
+      );
     case 'keep':
       return null;
     case 'link':
@@ -261,8 +318,9 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
             ) : (
               <input
                 id={id}
+                type={f.kind === 'date' ? 'date' : undefined}
                 inputMode={f.kind === 'number' ? 'numeric' : undefined}
-                placeholder={f.placeholder}
+                placeholder={f.kind === 'date' ? undefined : f.placeholder}
                 autoComplete="off"
                 spellCheck={f.kind === 'text' && f.mono ? false : undefined}
                 aria-invalid={!!error || undefined}

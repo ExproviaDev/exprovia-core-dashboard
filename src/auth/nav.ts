@@ -1,4 +1,4 @@
-export type Role = 'SUPER_ADMIN' | 'CONTENT_WRITER' | 'LEAD_MANAGER';
+export type Role = 'SUPER_ADMIN' | 'CONTENT_WRITER' | 'LEAD_MANAGER' | 'HR';
 export type Me = { id: string; email: string; name: string; role: Role; lastLoginAt: string | null };
 
 // Plain words for people who don't know the role codes
@@ -6,6 +6,7 @@ export const ROLE_LABEL: Record<Role, string> = {
   SUPER_ADMIN: 'Super admin',
   CONTENT_WRITER: 'Content writer',
   LEAD_MANAGER: 'Lead manager',
+  HR: 'HR',
 };
 
 // What each role may do, in plain words (shown when picking a role)
@@ -13,6 +14,7 @@ export const ROLE_HELP: Record<Role, string> = {
   SUPER_ADMIN: 'Can do everything, including adding people and changing websites.',
   CONTENT_WRITER: 'Can write and update services, solutions, pages, case studies and articles.',
   LEAD_MANAGER: 'Can see and manage leads from the websites.',
+  HR: 'Can post jobs, edit the careers page and form, and manage job applications.',
 };
 
 // Every dashboard step adds one line here. roles: [] means SUPER_ADMIN only.
@@ -84,6 +86,12 @@ export const NAV: { href: string; label: string; roles: Role[]; icon: string }[]
     label: 'Email',
     roles: ['LEAD_MANAGER'],
     icon: 'M3 11l18-8l-8 18l-2-8l-8-2ZM11 13l4-4',
+  },
+  {
+    href: '/careers',
+    label: 'Careers',
+    roles: ['HR'],
+    icon: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
   },
   {
     href: '/users',

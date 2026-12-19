@@ -5,6 +5,8 @@
  * "items.2.cta.href" lands under the right input without any mapping.
  */
 
+import type { SearchOption } from '@/lib/searchOptions';
+
 type Values = Record<string, unknown>;
 /** Show a field only when this is true; item = the values next to it, parent = the item one level up */
 type ShowIf = (item: Values, parent?: Values) => boolean;
@@ -15,7 +17,15 @@ export type FieldDef =
   /** running text with format buttons and a preview (insights): bold, italic, struck, code and links */
   | (Base & { kind: 'inline'; rows?: number })
   | (Base & { kind: 'number'; placeholder?: string })
-  | (Base & { kind: 'select'; options: readonly { value: string; label: string }[]; optional?: boolean })
+  /** a day, YYYY-MM-DD (the browser's date picker); '' = none */
+  | (Base & { kind: 'date' })
+  | (Base & {
+      kind: 'select';
+      options: readonly { value: string; label: string }[];
+      optional?: boolean;
+    })
+  /** an optional choice from a long list, with a search box; '' = none, shown as `none` */
+  | (Base & { kind: 'search'; options: readonly SearchOption[]; none: string })
   /** a Lucide icon picker (react-icons/lu name, e.g. LuShoppingCart); optional: '' = no icon */
   | (Base & { kind: 'icon'; optional?: boolean })
   /** not shown: the value goes back to the API as it came (e.g. an old iconUrl the editor no longer edits) */
@@ -24,6 +34,10 @@ export type FieldDef =
   | (Base & { kind: 'color' })
   | (Base & { kind: 'checkbox' })
   | (Base & { kind: 'tags'; max: number; placeholder?: string })
+  /** one city picked from a search list (careers): { city, region, country } or null */
+  | (Base & { kind: 'place'; placeholder?: string })
+  /** countries picked from a search list (careers): two-letter codes */
+  | (Base & { kind: 'countries'; placeholder?: string })
   /** { label, href } — both empty means "no link" */
   | (Base & { kind: 'link' })
   /** [first week, last week] — both empty means "ongoing" */
@@ -62,7 +76,11 @@ export function fromApi(fields: FieldDef[], data: unknown): Values {
         out[f.name] = !!v;
         break;
       case 'tags':
+      case 'countries':
         out[f.name] = Array.isArray(v) ? v.map(String) : [];
+        break;
+      case 'place':
+        out[f.name] = v ?? null;
         break;
       case 'link': {
         const l = (v ?? {}) as Values;
@@ -87,8 +105,13 @@ export function fromApi(fields: FieldDef[], data: unknown): Values {
   return out;
 }
 
-/** An empty item for "Add …" */
-export const emptyItem = (fields: FieldDef[]) => fromApi(fields, {});
+/** An empty item for "Add …"; a select that must have a value starts on its first option, the one the browser shows */
+export function emptyItem(fields: FieldDef[]) {
+  const item = fromApi(fields, {});
+  for (const f of fields)
+    if (f.kind === 'select' && !f.optional && f.options[0]) item[f.name] = f.options[0].value;
+  return item;
+}
 
 /**
  * Form → API body. Hidden fields are left out; '' stays '' (the backend saves an empty optional
@@ -104,7 +127,11 @@ export function toApi(fields: FieldDef[], form: Values, parent?: Values): Values
         out[f.name] = !!v;
         break;
       case 'tags':
+      case 'countries':
         out[f.name] = Array.isArray(v) ? v : [];
+        break;
+      case 'place':
+        out[f.name] = v ?? null;
         break;
       case 'number':
         out[f.name] = str(v).trim() === '' ? null : Number(v);
