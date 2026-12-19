@@ -23,6 +23,9 @@ export const KNOWN_TAGS = [
   'insight:<slug>',
   'insight-categories',
   'reviews',
+  'careers',
+  'career-jobs',
+  'career-job:<slug>',
 ];
 
 const TAG_RE = /^[a-z0-9][a-z0-9:_-]{0,255}$/;
