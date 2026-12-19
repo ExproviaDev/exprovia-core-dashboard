@@ -1,5 +1,13 @@
 import type { FieldDef } from '@/schemas/serviceFields';
-import { EMPLOYMENTS, QUESTION_TYPES, SALARY_UNITS, WORKPLACES, type JobEditorData } from '../types';
+import {
+  CURRENCIES,
+  EMPLOYMENTS,
+  LEVELS,
+  QUESTION_TYPES,
+  SALARY_UNITS,
+  WORKPLACES,
+  type JobEditorData,
+} from '../types';
 
 /**
  * One tab of the job editor. A tab saves up to two things, in this order:
@@ -12,6 +20,8 @@ export type JobTab = {
   group: 'The job' | 'The page' | 'Form & websites';
   text: string;
   main?: FieldDef[];
+  /** the line the website makes of this tab, as last saved */
+  shown?: (j: JobEditorData) => string;
   /** field: named "items", a list or tags field; read: its value from GET /careers/jobs/:id */
   list?: { path: string; field: FieldDef; read: (j: JobEditorData) => unknown };
 };
@@ -98,9 +108,8 @@ export const TABS: JobTab[] = [
     group: 'The job',
     text: 'The chips on the card and the job overview on the page.',
     main: [
-      { kind: 'select', name: 'workplace', label: 'Workplace', options: WORKPLACES },
       { kind: 'select', name: 'employment', label: 'Type', options: EMPLOYMENTS },
-      { kind: 'text', name: 'level', label: 'Level', placeholder: 'Mid-level', hint: 'Needed to publish.' },
+      { kind: 'select', name: 'level', label: 'Level', options: LEVELS, hint: 'Needed to publish.' },
       {
         kind: 'text',
         name: 'experience',
@@ -108,68 +117,67 @@ export const TABS: JobTab[] = [
         placeholder: '3+ years',
         hint: 'Needed to publish.',
       },
+    ],
+  },
+  {
+    key: 'location',
+    label: 'Location',
+    group: 'The job',
+    text: 'Where people work. The location on the website and for search engines comes from this.',
+    shown: (j) => j.location || 'No location yet: pick a city',
+    main: [
+      { kind: 'select', name: 'workplace', label: 'Workplace', options: WORKPLACES },
       {
-        kind: 'text',
-        name: 'location',
-        label: 'Location (as shown)',
-        placeholder: 'Anywhere (UTC-6 to UTC+6)',
-        wide: true,
-        hint: 'Needed to publish.',
+        kind: 'place',
+        name: 'place',
+        label: 'City',
+        placeholder: 'Search a city: Dhaka, Austin…',
+        hint: 'Type and pick it from the list. Needed to publish.',
+        showIf: (j) => j.workplace !== 'remote',
+      },
+      {
+        kind: 'countries',
+        name: 'remoteCountries',
+        label: 'Open to people in',
+        placeholder: 'Search a country…',
+        hint: 'Pick countries only if the job is limited to them. None: anywhere.',
+        showIf: (j) => j.workplace === 'remote',
       },
     ],
   },
   {
     key: 'dates',
-    label: 'Dates',
+    label: 'Closing date',
     group: 'The job',
-    text: 'Applications are taken through the closing date (UTC). The day after, the job leaves the website and the form refuses applications, and it is closed here on its own.',
+    text: 'The last day to apply (UTC). The day after, the job leaves the website and is closed here on its own. The posted date is set by itself: the day you publish.',
     main: [
-      { kind: 'date', name: 'postedAt', label: 'Posted on', hint: 'Empty: the day it is first published.' },
-      { kind: 'date', name: 'closesAt', label: 'Apply by', hint: 'Empty: open until you close it.' },
+      { kind: 'date', name: 'closesAt', label: 'Closing date', hint: 'Empty: open until you close it.' },
     ],
   },
   {
     key: 'salary',
     label: 'Salary',
     group: 'The job',
-    text: 'What the page shows, and the numbers search engines read (all four or none).',
+    text: 'The website writes it out from these, like "$70k – $95k / year". All empty: no salary on the page.',
+    shown: (j) => j.salary ?? 'No salary',
     main: [
       {
-        kind: 'text',
-        name: 'salary',
-        label: 'Salary (as shown)',
-        placeholder: '$70k – $95k / year',
-        wide: true,
-        hint: 'Empty: no salary on the page.',
+        kind: 'select',
+        name: 'baseSalaryCurrency',
+        label: 'Currency',
+        options: CURRENCIES,
+        optional: true,
       },
-      { kind: 'text', name: 'baseSalaryCurrency', label: 'Currency', placeholder: 'USD', mono: true },
       { kind: 'select', name: 'baseSalaryUnit', label: 'Per', options: SALARY_UNITS, optional: true },
       { kind: 'number', name: 'baseSalaryMin', label: 'From', placeholder: '70000' },
-      { kind: 'number', name: 'baseSalaryMax', label: 'To', placeholder: '95000' },
-    ],
-  },
-  {
-    key: 'place',
-    label: 'Place',
-    group: 'The job',
-    text: 'Where the job is, for search engines, and the countries a remote job is open to.',
-    main: [
-      { kind: 'text', name: 'jobCity', label: 'City', placeholder: 'Austin' },
-      { kind: 'text', name: 'jobRegion', label: 'Region or state', placeholder: 'TX' },
-      { kind: 'text', name: 'jobCountry', label: 'Country code', placeholder: 'US', mono: true },
-    ],
-    list: {
-      path: 'lists/remote-countries',
-      read: (j) => j.remoteCountries,
-      field: {
-        kind: 'tags',
-        name: 'items',
-        label: 'Remote: open to these countries',
-        max: 250,
-        placeholder: 'US, then Enter',
-        hint: 'Two-letter country codes (US, BD, GB). Type one, then press Enter.',
+      {
+        kind: 'number',
+        name: 'baseSalaryMax',
+        label: 'To',
+        placeholder: '95000',
+        hint: 'One fixed amount: write it in both boxes.',
       },
-    },
+    ],
   },
   lines('about', 'About the role', 'paragraph', 10, 'The paragraphs under "About the role".', true),
   lines('responsibilities', "What you'll do", 'line', 20, 'One line each, in this order.'),

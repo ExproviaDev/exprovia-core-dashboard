@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { TABS } from '@/app/(app)/careers/editor/tabs';
+import { fromApi, toApi } from './serviceFields';
 import { daysUntil, departmentForm, isRealDay, newJobForm, questionKeyFrom, QUESTION_KEY_RE } from './career';
 
 describe('career forms', () => {
@@ -37,5 +39,22 @@ describe('dates', () => {
     expect(daysUntil('2027-02-15', '2027-02-10')).toBe(5);
     expect(daysUntil('2027-02-10', '2027-02-10')).toBe(0);
     expect(daysUntil('2027-02-09', '2027-02-10')).toBe(-1);
+  });
+});
+
+describe('the job editor tabs', () => {
+  const tab = (key: string) => TABS.find((t) => t.key === key)!.main!;
+
+  it('sends a city for an office job and countries for a remote one, never both', () => {
+    const place = { city: 'Dhaka', region: 'Dhaka Division', country: 'BD' };
+    const office = fromApi(tab('location'), { workplace: 'hybrid', place, remoteCountries: [] });
+    expect(toApi(tab('location'), office)).toEqual({ workplace: 'hybrid', place });
+    const remote = fromApi(tab('location'), { workplace: 'remote', place: null, remoteCountries: ['BD'] });
+    expect(toApi(tab('location'), remote)).toEqual({ workplace: 'remote', remoteCountries: ['BD'] });
+  });
+
+  it('has no box for what the server makes: posted date, location line, salary line', () => {
+    const names = TABS.flatMap((t) => (t.main ?? []).map((f) => f.name));
+    for (const made of ['postedAt', 'location', 'salary']) expect(names).not.toContain(made);
   });
 });
