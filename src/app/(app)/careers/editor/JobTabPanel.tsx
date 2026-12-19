@@ -8,31 +8,17 @@ import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
-import { fromApi, toApi, type FieldDef } from '@/schemas/serviceFields';
-import { FieldsEditor } from '../services/editor/FieldsEditor';
-
-/**
- * One tab of a careers editor (a job, the application form). A tab saves up to two
- * things, in this order:
- *   main → PATCH <base> (only this tab's fields are sent)
- *   list → PUT <base>/<list.path> { items } (one list, whole, in this order)
- */
-export type EditorTab<D> = {
-  key: string;
-  label: string;
-  group: string;
-  text: string;
-  main?: FieldDef[];
-  /** field: named "items", a list or tags field; read: its value from the editor's GET */
-  list?: { path: string; field: FieldDef; read: (d: D) => unknown };
-};
+import { fromApi, toApi } from '@/schemas/serviceFields';
+import { FieldsEditor } from '../../services/editor/FieldsEditor';
+import type { JobEditorData } from '../types';
+import type { JobTab } from './tabs';
 
 type Values = { main: Record<string, unknown>; items: unknown };
 
-function toForm<D>(tab: EditorTab<D>, d: D): Values {
+function toForm(tab: JobTab, j: JobEditorData): Values {
   return {
-    main: tab.main ? fromApi(tab.main, d) : {},
-    items: tab.list ? fromApi([tab.list.field], { items: tab.list.read(d) }).items : [],
+    main: tab.main ? fromApi(tab.main, j) : {},
+    items: tab.list ? fromApi([tab.list.field], { items: tab.list.read(j) }).items : [],
   };
 }
 
@@ -53,24 +39,21 @@ async function part<T>(prefix: PartError['prefix'], run: () => Promise<T>) {
   }
 }
 
-/** One tab: its form, Undo and Save */
-export function TabFormPanel<D>({
+/** One tab of the job editor: its form, Undo and Save */
+export function JobTabPanel({
   tab,
-  data,
-  base,
+  job,
   options,
   onSaved,
   onDirty,
 }: {
-  tab: EditorTab<D>;
-  data: D;
-  /** PATCH here, and PUT lists under it: /careers/jobs/<id> */
-  base: string;
+  tab: JobTab;
+  job: JobEditorData;
   options: Record<string, { value: string; label: string }[]>;
   onSaved: () => Promise<unknown>;
   onDirty: (dirty: boolean) => void;
 }) {
-  const values = useMemo(() => toForm(tab, data), [tab, data]);
+  const values = useMemo(() => toForm(tab, job), [tab, job]);
   const form = useForm<Values>({ values });
   const { isDirty } = form.formState;
   useEffect(() => {
@@ -79,6 +62,7 @@ export function TabFormPanel<D>({
 
   const save = useMutation({
     mutationFn: async (v: Values) => {
+      const base = `/careers/jobs/${job.id}`;
       if (tab.main) await part('main', () => api.patch(base, toApi(tab.main!, v.main)));
       if (tab.list)
         await part('', () =>

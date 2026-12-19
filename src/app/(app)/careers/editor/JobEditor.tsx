@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useRef } from 'react';
 import { DeleteCard, LoadError } from '@/components/FormPage';
-import { Badge, Button, Spinner } from '@/components/ui';
+import { Badge, Button, inputClass, Spinner } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { ApiError, api } from '@/lib/api';
 import { fmtDate, fmtDay } from '@/lib/format';
@@ -15,8 +15,7 @@ import { useUrlState } from '@/lib/useUrlState';
 import { daysUntil } from '@/schemas/career';
 import { DEPARTMENTS_KEY } from '../departments/DepartmentDrawer';
 import { JOB_STATUS_LABEL, type Department, type JobEditorData } from '../types';
-import { TabFormPanel } from '../TabFormPanel';
-import { TabNav } from '../TabNav';
+import { JobTabPanel } from './JobTabPanel';
 import { JobWebsitesPanel } from './JobWebsitesPanel';
 import { TABS, WEBSITES_TAB, tabByKey } from './tabs';
 
@@ -196,7 +195,48 @@ export function JobEditor({ id }: { id: string }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <TabNav tabs={ALL_TABS} groups={GROUPS} current={current} onOpen={openTab} label="Part of the job" />
+        {/* phones: a dropdown, no sideways scrolling */}
+        <label className="block lg:hidden">
+          <span className="mb-1.5 block text-sm font-semibold text-ink">Part of the job</span>
+          <select className={inputClass} value={current} onChange={(e) => openTab(e.target.value)}>
+            {GROUPS.map((g) => (
+              <optgroup key={g} label={g}>
+                {ALL_TABS.filter((t) => t.group === g).map((t) => (
+                  <option key={t.key} value={t.key}>
+                    {t.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <nav aria-label="Parts of the job" className="hidden lg:block">
+          <div className="sticky top-4 space-y-4 rounded-3xl border border-line bg-surface p-3 shadow-sm">
+            {GROUPS.map((g) => (
+              <div key={g} className="space-y-1 border-t border-line pt-3 first:border-t-0 first:pt-0">
+                <p className="flex items-center gap-2 px-3 pb-1 text-xs font-bold tracking-wider text-ink uppercase">
+                  <span aria-hidden className="h-3.5 w-1 rounded-full bg-accent" />
+                  {g}
+                </p>
+                {ALL_TABS.filter((t) => t.group === g).map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    aria-current={t.key === current ? 'page' : undefined}
+                    onClick={() => openTab(t.key)}
+                    className={`block w-full rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ${
+                      t.key === current
+                        ? 'bg-accent-soft text-accent'
+                        : 'text-ink-soft hover:bg-canvas hover:text-ink'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </nav>
 
         <div className="min-w-0 space-y-6">
           {/* key: a new tab gets a fresh form */}
@@ -209,11 +249,10 @@ export function JobEditor({ id }: { id: string }) {
               onDirty={onDirty}
             />
           ) : (
-            <TabFormPanel
+            <JobTabPanel
               key={current}
               tab={tab ?? TABS[0]!}
-              data={j}
-              base={`/careers/jobs/${j.id}`}
+              job={j}
               options={options}
               onSaved={refresh}
               onDirty={onDirty}
