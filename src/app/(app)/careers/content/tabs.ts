@@ -266,13 +266,6 @@ export const PAGE_TABS: PageTab[] = [
         placeholder: 'jobs@example.com',
         hint: 'Hears about every new application. Empty: nobody does.',
       },
-      {
-        kind: 'number',
-        name: 'retentionMonths',
-        label: 'Keep applications for (months)',
-        placeholder: '12',
-        hint: 'Applications and their CVs are deleted after this, 1 to 60.',
-      },
     ],
   },
 ];

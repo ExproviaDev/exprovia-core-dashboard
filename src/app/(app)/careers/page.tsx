@@ -55,7 +55,10 @@ export default function CareersPage() {
             closing date. Click one to change it.
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+          <Link href="/careers/applications" className={headerLinkClass}>
+            Applications
+          </Link>
           <Link href="/careers/content" className={headerLinkClass}>
             Careers page
           </Link>
