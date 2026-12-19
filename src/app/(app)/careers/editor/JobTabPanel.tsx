@@ -101,8 +101,9 @@ export function JobTabPanel({
           {tab.main && <FieldsEditor fields={tab.main} base="main" options={options} />}
           {tab.shown && (
             <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-ink-soft">
-              On the website{isDirty ? ' (until you save)' : ''}:{' '}
-              <span className="font-semibold text-ink">{tab.shown(job)}</span>
+              {tab.shown.label}
+              {isDirty ? ' (until you save)' : ''}:{' '}
+              <span className="font-semibold text-ink">{tab.shown.read(job)}</span>
             </p>
           )}
           {tab.list && <FieldsEditor fields={[tab.list.field]} options={options} />}
