@@ -44,6 +44,18 @@ describe('the job editor tabs', () => {
     expect(toApi(tab('location'), remote)).toEqual({ workplace: 'remote', remoteCountries: ['BD'] });
   });
 
+  it('sends the numbers of a salary only with a type that has an amount', () => {
+    const pay = {
+      baseSalaryCurrency: 'USD',
+      baseSalaryUnit: 'YEAR',
+      baseSalaryMin: 70000,
+      baseSalaryMax: 95000,
+    };
+    const send = (salaryType: string) => toApi(tab('salary'), fromApi(tab('salary'), { salaryType, ...pay }));
+    expect(send('amount_negotiable')).toEqual({ salaryType: 'amount_negotiable', ...pay });
+    for (const t of ['none', 'negotiable', 'competitive']) expect(send(t)).toEqual({ salaryType: t });
+  });
+
   it('has no box for what the server makes: posted date, location line, salary line', () => {
     const names = TABS.flatMap((t) => (t.main ?? []).map((f) => f.name));
     for (const made of ['postedAt', 'location', 'salary']) expect(names).not.toContain(made);
