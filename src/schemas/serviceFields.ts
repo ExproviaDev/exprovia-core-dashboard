@@ -26,6 +26,10 @@ export type FieldDef =
   | (Base & { kind: 'color' })
   | (Base & { kind: 'checkbox' })
   | (Base & { kind: 'tags'; max: number; placeholder?: string })
+  /** one city picked from a search list (careers): { city, region, country } or null */
+  | (Base & { kind: 'place'; placeholder?: string })
+  /** countries picked from a search list (careers): two-letter codes */
+  | (Base & { kind: 'countries'; placeholder?: string })
   /** { label, href } — both empty means "no link" */
   | (Base & { kind: 'link' })
   /** [first week, last week] — both empty means "ongoing" */
@@ -64,7 +68,11 @@ export function fromApi(fields: FieldDef[], data: unknown): Values {
         out[f.name] = !!v;
         break;
       case 'tags':
+      case 'countries':
         out[f.name] = Array.isArray(v) ? v.map(String) : [];
+        break;
+      case 'place':
+        out[f.name] = v ?? null;
         break;
       case 'link': {
         const l = (v ?? {}) as Values;
@@ -111,7 +119,11 @@ export function toApi(fields: FieldDef[], form: Values, parent?: Values): Values
         out[f.name] = !!v;
         break;
       case 'tags':
+      case 'countries':
         out[f.name] = Array.isArray(v) ? v : [];
+        break;
+      case 'place':
+        out[f.name] = v ?? null;
         break;
       case 'number':
         out[f.name] = str(v).trim() === '' ? null : Number(v);
