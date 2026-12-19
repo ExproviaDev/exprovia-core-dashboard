@@ -313,32 +313,6 @@ export function ApplicationDrawer({
                   </Row>
                 </dl>
 
-                {a.answers.length > 0 && (
-                  <section className="space-y-2">
-                    <Heading>Answers</Heading>
-                    <dl className="divide-y divide-line">
-                      {a.answers.map((x) => (
-                        <div key={x.key} className="space-y-0.5 py-2 text-sm">
-                          <dt className="text-ink-soft">{x.label}</dt>
-                          <dd className="break-words whitespace-pre-wrap">
-                            {x.type === 'url' ? (
-                              <OutLink href={x.values[0] ?? ''} />
-                            ) : x.type === 'yesno' ? (
-                              x.values[0] === 'yes' ? (
-                                'Yes'
-                              ) : (
-                                'No'
-                              )
-                            ) : (
-                              x.values.join(', ')
-                            )}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </section>
-                )}
-
                 {a.coverLetter && (
                   <section className="space-y-2">
                     <Heading>Cover letter</Heading>
