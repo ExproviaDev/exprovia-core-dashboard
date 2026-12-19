@@ -14,7 +14,7 @@ export const ROLE_HELP: Record<Role, string> = {
   SUPER_ADMIN: 'Can do everything, including adding people and changing websites.',
   CONTENT_WRITER: 'Can write and update services, solutions, pages, case studies and articles.',
   LEAD_MANAGER: 'Can see and manage leads from the websites.',
-  HR: 'Can post jobs, edit the careers page and form, and manage job applications.',
+  HR: 'Can post jobs, edit the application form, and manage job applications.',
 };
 
 // Every dashboard step adds one line here. roles: [] means SUPER_ADMIN only.

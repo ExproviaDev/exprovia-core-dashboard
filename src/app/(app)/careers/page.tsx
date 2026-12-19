@@ -56,9 +56,6 @@ export default function CareersPage() {
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Link href="/careers/content" className={headerLinkClass}>
-            Careers page
-          </Link>
           <Link href="/careers/form" className={headerLinkClass}>
             Application form
           </Link>
