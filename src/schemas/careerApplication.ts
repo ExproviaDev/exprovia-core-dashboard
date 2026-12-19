@@ -77,7 +77,41 @@ export const emailTemplateForm = z.object({
   subject: subject.refine(knownWords, WORDS),
   body: body.refine(knownWords, WORDS),
 });
-export type EmailTemplateForm = z.infer<typeof emailTemplateForm>;
+
+const isStatusName = (v: string) => (APPLICATION_STATUS as readonly string[]).includes(v.toLowerCase());
+/** A template HR makes: the same, with a name of its own */
+export const namedTemplateForm = emailTemplateForm.extend({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Fill this in')
+    .max(80, 'At most 80 characters')
+    .refine((v) => !isStatusName(v), 'A status email already has this name'),
+});
+export type NamedTemplateForm = z.infer<typeof namedTemplateForm>;
+
+/** What an email may carry (the server looks at the bytes again and scans every file) */
+export const MAIL_FILES = {
+  max: 5,
+  maxTotal: 8 * 1024 * 1024,
+  accept: '.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg',
+} as const;
+
+/** The files picked so far with the new ones added, or why they cannot be. Picking a file twice adds it once */
+export function addMailFiles(now: File[], more: File[]): { files: File[]; error: string | null } {
+  const same = (a: File, b: File) =>
+    a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+  const fresh = more.filter((f) => !now.some((x) => same(x, f)));
+  const wrong = fresh.find((f) => !/\.(pdf|png|jpe?g)$/i.test(f.name));
+  if (wrong) return { files: now, error: `${wrong.name}: attach a PDF, PNG or JPG` };
+  const empty = fresh.find((f) => f.size === 0);
+  if (empty) return { files: now, error: `${empty.name} is empty` };
+  const files = [...now, ...fresh];
+  if (files.length > MAIL_FILES.max) return { files: now, error: `Attach at most ${MAIL_FILES.max} files` };
+  if (files.reduce((n, f) => n + f.size, 0) > MAIL_FILES.maxTotal)
+    return { files: now, error: 'The files are larger than 8 MB together' };
+  return { files, error: null };
+}
 
 export const NOTE_MAX = 5000;
 

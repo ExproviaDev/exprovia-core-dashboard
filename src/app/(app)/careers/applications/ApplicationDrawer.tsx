@@ -146,6 +146,10 @@ export function ApplicationDrawer({
     onSuccess: () => qc.invalidateQueries({ queryKey: key }), // the download is in the history
     onError: (err) => showApiError(err),
   });
+  const mailFile = useMutation({
+    mutationFn: (f: { id: string; name: string }) => downloadFile(`${path}/email-files/${f.id}`, f.name),
+    onError: (err) => showApiError(err),
+  });
   const remove = useMutation({
     mutationFn: () => api.del(path),
     onSuccess: () => {
@@ -369,9 +373,28 @@ export function ApplicationDrawer({
                           <span className={`block text-xs ${m.error ? 'text-danger' : 'text-ink-faint'}`}>
                             {m.error ? `Not sent: ${m.error}` : 'Sent'} · {m.sentBy ?? 'Deleted user'} ·{' '}
                             {fmtDate(m.sentAt)}
+                            {m.files.length > 0 &&
+                              ` · ${m.files.length} ${m.files.length === 1 ? 'file' : 'files'}`}
                           </span>
                         </summary>
+                        {m.template && <p className="mt-2 text-xs text-ink-faint">Template: {m.template}</p>}
                         <p className="mt-2 break-words whitespace-pre-wrap">{m.body}</p>
+                        {m.files.length > 0 && (
+                          <ul className="mt-3 space-y-1">
+                            {m.files.map((f) => (
+                              <li key={f.id}>
+                                <button
+                                  type="button"
+                                  disabled={mailFile.isPending}
+                                  onClick={() => mailFile.mutate(f)}
+                                  className="rounded text-left break-all text-accent underline focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-60"
+                                >
+                                  {f.name} ({fmtSize(f.size)})
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </details>
                     ))}
                   </section>
