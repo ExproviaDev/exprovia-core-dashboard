@@ -34,7 +34,7 @@ function liveLine(j: JobEditorData) {
   if (j.status === 'archived') return 'Archived: no website shows it.';
   if (j.status === 'closed')
     return j.closedReason === 'expired'
-      ? `Closed on its own after its closing date (${fmtDay(j.closesAt)}). It takes no applications.`
+      ? `Closed on its own after its closing date (${fmtDay(j.closesAt)}). It takes no applications. Its websites show it as Closed for 30 days after that date.`
       : 'Closed: it takes no applications and no website shows it.';
   if (!j.siteIds.length) return 'Live, but on no website yet: tick one under Websites.';
   if (!j.closesAt) return 'Live and taking applications, with no closing date.';

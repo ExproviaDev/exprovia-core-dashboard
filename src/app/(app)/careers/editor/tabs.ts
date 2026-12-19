@@ -155,7 +155,7 @@ export const TABS: JobTab[] = [
     key: 'dates',
     label: 'Closing date',
     group: 'The job',
-    text: 'The last day to apply (UTC). The day after, the job leaves the website and is closed here on its own. The posted date is set by itself: the day you publish.',
+    text: 'The last day to apply (UTC). The day after, the job is closed on its own: the website shows it as Closed for 30 days and takes no applications. The posted date is set by itself: the day you publish.',
     main: [
       { kind: 'date', name: 'closesAt', label: 'Closing date', hint: 'Empty: open until you close it.' },
     ],
