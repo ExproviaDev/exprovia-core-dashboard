@@ -1,5 +1,13 @@
 import type { FieldDef } from '@/schemas/serviceFields';
-import { CURRENCIES, EMPLOYMENTS, LEVELS, SALARY_UNITS, WORKPLACES, type JobEditorData } from '../types';
+import {
+  CURRENCIES,
+  EMPLOYMENTS,
+  LEVELS,
+  SALARY_TYPES,
+  SALARY_UNITS,
+  WORKPLACES,
+  type JobEditorData,
+} from '../types';
 
 /**
  * One tab of the job editor. A tab saves up to two things, in this order:
@@ -17,6 +25,9 @@ export type JobTab = {
   /** field: named "items", a list or tags field; read: its value from GET /careers/jobs/:id */
   list?: { path: string; field: FieldDef; read: (j: JobEditorData) => unknown };
 };
+
+const hasAmount = (j: Record<string, unknown>) =>
+  j.salaryType === 'amount' || j.salaryType === 'amount_negotiable';
 
 const lines = (
   key: string,
@@ -148,24 +159,26 @@ export const TABS: JobTab[] = [
     key: 'salary',
     label: 'Salary',
     group: 'The job',
-    text: 'The website writes it out from these, like "$70k – $95k / year". All empty: no salary on the page.',
+    text: 'What the website says about pay. An amount is written out for you, like "$70k – $95k / year".',
     shown: (j) => j.salary ?? 'No salary',
     main: [
+      { kind: 'select', name: 'salaryType', label: 'Salary type', options: SALARY_TYPES, wide: true },
       {
         kind: 'select',
         name: 'baseSalaryCurrency',
         label: 'Currency',
         options: CURRENCIES,
-        optional: true,
+        showIf: hasAmount,
       },
-      { kind: 'select', name: 'baseSalaryUnit', label: 'Per', options: SALARY_UNITS, optional: true },
-      { kind: 'number', name: 'baseSalaryMin', label: 'From', placeholder: '70000' },
+      { kind: 'select', name: 'baseSalaryUnit', label: 'Per', options: SALARY_UNITS, showIf: hasAmount },
+      { kind: 'number', name: 'baseSalaryMin', label: 'From', placeholder: '70000', showIf: hasAmount },
       {
         kind: 'number',
         name: 'baseSalaryMax',
         label: 'To',
         placeholder: '95000',
         hint: 'One fixed amount: write it in both boxes.',
+        showIf: hasAmount,
       },
     ],
   },
