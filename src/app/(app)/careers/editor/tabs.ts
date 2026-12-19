@@ -1,13 +1,5 @@
 import type { FieldDef } from '@/schemas/serviceFields';
-import {
-  CURRENCIES,
-  EMPLOYMENTS,
-  LEVELS,
-  QUESTION_TYPES,
-  SALARY_UNITS,
-  WORKPLACES,
-  type JobEditorData,
-} from '../types';
+import { CURRENCIES, EMPLOYMENTS, LEVELS, SALARY_UNITS, WORKPLACES, type JobEditorData } from '../types';
 
 /**
  * One tab of the job editor. A tab saves up to two things, in this order:
@@ -17,7 +9,7 @@ import {
 export type JobTab = {
   key: string;
   label: string;
-  group: 'The job' | 'The page' | 'Form & websites';
+  group: 'The job' | 'The page' | 'Websites';
   text: string;
   main?: FieldDef[];
   /** the line the website makes of this tab, as last saved */
@@ -25,8 +17,6 @@ export type JobTab = {
   /** field: named "items", a list or tags field; read: its value from GET /careers/jobs/:id */
   list?: { path: string; field: FieldDef; read: (j: JobEditorData) => unknown };
 };
-
-const CHOICE = ['select', 'radio', 'checkbox'];
 
 const lines = (
   key: string,
@@ -210,62 +200,8 @@ export const TABS: JobTab[] = [
       { kind: 'textarea', name: 'seoDescription', label: 'Description', wide: true, rows: 3 },
     ],
   },
-  {
-    key: 'questions',
-    label: 'Questions',
-    group: 'Form & websites',
-    text: "This job's own questions on the application form, after the usual fields.",
-    list: {
-      path: 'questions',
-      read: (j) => j.questions,
-      field: {
-        kind: 'list',
-        name: 'items',
-        label: 'Questions',
-        item: 'question',
-        max: 20,
-        emptyText: 'No extra questions: the form has only the usual fields.',
-        fields: [
-          {
-            kind: 'text',
-            name: 'label',
-            label: 'Question',
-            wide: true,
-            placeholder: 'What is your notice period?',
-          },
-          {
-            kind: 'text',
-            name: 'key',
-            label: 'Answer id',
-            mono: true,
-            placeholder: 'notice-period',
-            hint: 'Lowercase letters, numbers and hyphens. The answer is saved under it: keep it when you reword the question.',
-          },
-          { kind: 'select', name: 'type', label: 'Answer type', options: QUESTION_TYPES },
-          { kind: 'checkbox', name: 'required', label: 'Required' },
-          {
-            kind: 'number',
-            name: 'maxLength',
-            label: 'Longest answer (characters)',
-            placeholder: '500',
-            showIf: (q) => q.type === 'text' || q.type === 'textarea',
-          },
-          {
-            kind: 'tags',
-            name: 'options',
-            label: 'Options',
-            max: 30,
-            wide: true,
-            placeholder: 'Type an option, then Enter',
-            hint: 'At least two. The answer is one (or, for checkboxes, some) of these.',
-            showIf: (q) => CHOICE.includes(String(q.type)),
-          },
-        ],
-      },
-    },
-  },
 ];
 
-export const WEBSITES_TAB = { key: 'websites', label: 'Websites', group: 'Form & websites' as const };
+export const WEBSITES_TAB = { key: 'websites', label: 'Websites', group: 'Websites' as const };
 
 export const tabByKey = (key: string | null) => TABS.find((t) => t.key === key);

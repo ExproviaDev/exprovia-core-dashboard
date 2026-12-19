@@ -19,7 +19,7 @@ import { JobTabPanel } from './JobTabPanel';
 import { JobWebsitesPanel } from './JobWebsitesPanel';
 import { TABS, WEBSITES_TAB, tabByKey } from './tabs';
 
-const GROUPS = ['The job', 'The page', 'Form & websites'] as const;
+const GROUPS = ['The job', 'The page', 'Websites'] as const;
 const ALL_TABS = [...TABS, WEBSITES_TAB];
 /** main field name → its label and tab, to say what a publish refusal is about */
 const FIELD_AT = new Map(
