@@ -5,6 +5,7 @@ import {
   LEVELS,
   SALARY_TYPES,
   SALARY_UNITS,
+  TIME_ZONES,
   WORKPLACES,
   type JobEditorData,
 } from '../types';
@@ -20,11 +21,15 @@ export type JobTab = {
   group: 'The job' | 'The page' | 'Websites';
   text: string;
   main?: FieldDef[];
-  /** the line the website makes of this tab, as last saved */
-  shown?: (j: JobEditorData) => string;
+  /** a line the website makes of this tab, as last saved */
+  shown?: { label: string; read: (j: JobEditorData) => string };
   /** field: named "items", a list or tags field; read: its value from GET /careers/jobs/:id */
   list?: { path: string; field: FieldDef; read: (j: JobEditorData) => unknown };
 };
+
+/** A remote draft may have no line yet: it is made at the next save, or when it is published */
+const shownLocation = (j: JobEditorData) =>
+  j.location || (j.workplace === 'remote' ? 'Anywhere' : 'No location yet: pick a city');
 
 const hasAmount = (j: Record<string, unknown>) =>
   j.salaryType === 'amount' || j.salaryType === 'amount_negotiable';
@@ -105,9 +110,10 @@ export const TABS: JobTab[] = [
   },
   {
     key: 'details',
-    label: 'Type & level',
+    label: 'Type, level & location',
     group: 'The job',
     text: 'The chips on the card and the job overview on the page.',
+    shown: { label: 'Location on the website', read: shownLocation },
     main: [
       { kind: 'select', name: 'employment', label: 'Type', options: EMPLOYMENTS },
       { kind: 'select', name: 'level', label: 'Level', options: LEVELS, hint: 'Needed to publish.' },
@@ -118,31 +124,31 @@ export const TABS: JobTab[] = [
         placeholder: '3+ years',
         hint: 'Needed to publish.',
       },
-    ],
-  },
-  {
-    key: 'location',
-    label: 'Location',
-    group: 'The job',
-    text: 'Where people work. The location on the website and for search engines comes from this.',
-    shown: (j) => j.location || 'No location yet: pick a city',
-    main: [
       { kind: 'select', name: 'workplace', label: 'Workplace', options: WORKPLACES },
       {
         kind: 'place',
         name: 'place',
-        label: 'City',
+        label: 'Location',
         placeholder: 'Search a city: Dhaka, Austin…',
-        hint: 'Type and pick it from the list. Needed to publish.',
+        hint: 'Type and pick the city from the list. Needed to publish.',
         showIf: (j) => j.workplace !== 'remote',
       },
       {
         kind: 'countries',
         name: 'remoteCountries',
-        label: 'Open to people in',
-        placeholder: 'Search a country…',
-        hint: 'Pick countries only if the job is limited to them. None: anywhere.',
+        label: 'Location',
+        placeholder: 'Anywhere, or search a country…',
+        hint: 'Pick countries only if the job is limited to people there.',
         showIf: (j) => j.workplace === 'remote',
+      },
+      {
+        kind: 'select',
+        name: 'timeZone',
+        label: 'Time zone',
+        options: TIME_ZONES,
+        optional: true,
+        none: 'Any time zone',
+        hint: 'The hours people work in. Shown beside the location.',
       },
     ],
   },
@@ -160,7 +166,7 @@ export const TABS: JobTab[] = [
     label: 'Salary',
     group: 'The job',
     text: 'What the website says about pay. An amount is written out for you, like "$70k – $95k / year".',
-    shown: (j) => j.salary ?? 'No salary',
+    shown: { label: 'On the website', read: (j) => j.salary ?? 'No salary' },
     main: [
       { kind: 'select', name: 'salaryType', label: 'Salary type', options: SALARY_TYPES, wide: true },
       {
