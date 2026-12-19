@@ -17,7 +17,12 @@ export type FieldDef =
   | (Base & { kind: 'number'; placeholder?: string })
   /** a day, YYYY-MM-DD (the browser's date picker); '' = none */
   | (Base & { kind: 'date' })
-  | (Base & { kind: 'select'; options: readonly { value: string; label: string }[]; optional?: boolean })
+  | (Base & {
+      kind: 'select';
+      options: readonly { value: string; label: string }[];
+      optional?: boolean;
+      /** what '' means, when optional */ none?: string;
+    })
   /** a Lucide icon picker (react-icons/lu name, e.g. LuShoppingCart); optional: '' = no icon */
   | (Base & { kind: 'icon'; optional?: boolean })
   /** not shown: the value goes back to the API as it came (e.g. an old iconUrl the editor no longer edits) */

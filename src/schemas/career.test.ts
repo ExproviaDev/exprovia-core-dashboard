@@ -37,11 +37,14 @@ describe('the job editor tabs', () => {
   const tab = (key: string) => TABS.find((t) => t.key === key)!.main!;
 
   it('sends a city for an office job and countries for a remote one, never both', () => {
+    const send = (data: object) => toApi(tab('details'), fromApi(tab('details'), data));
     const place = { city: 'Dhaka', region: 'Dhaka Division', country: 'BD' };
-    const office = fromApi(tab('location'), { workplace: 'hybrid', place, remoteCountries: [] });
-    expect(toApi(tab('location'), office)).toEqual({ workplace: 'hybrid', place });
-    const remote = fromApi(tab('location'), { workplace: 'remote', place: null, remoteCountries: ['BD'] });
-    expect(toApi(tab('location'), remote)).toEqual({ workplace: 'remote', remoteCountries: ['BD'] });
+    const office = send({ workplace: 'hybrid', place, remoteCountries: [], timeZone: 'Asia/Dhaka' });
+    expect(office).toMatchObject({ workplace: 'hybrid', place, timeZone: 'Asia/Dhaka' });
+    expect(office).not.toHaveProperty('remoteCountries');
+    const remote = send({ workplace: 'remote', place: null, remoteCountries: ['BD'], timeZone: null });
+    expect(remote).toMatchObject({ workplace: 'remote', remoteCountries: ['BD'], timeZone: '' });
+    expect(remote).not.toHaveProperty('place');
   });
 
   it('sends the numbers of a salary only with a type that has an amount', () => {
