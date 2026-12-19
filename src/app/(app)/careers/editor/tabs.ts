@@ -142,11 +142,10 @@ export const TABS: JobTab[] = [
         showIf: (j) => j.workplace === 'remote',
       },
       {
-        kind: 'select',
+        kind: 'search',
         name: 'timeZone',
         label: 'Time zone',
         options: TIME_ZONES,
-        optional: true,
         none: 'Any time zone',
         hint: 'The hours people work in. Shown beside the location.',
       },

@@ -34,6 +34,7 @@ export function SearchPicker({
   onBlur?: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const fresh = useRef(false);
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
   const active = Math.min(at, choices.length - 1);
@@ -71,8 +72,17 @@ export function SearchPicker({
         placeholder={placeholder}
         className={inputClass}
         value={text}
-        onFocus={() => setOpen(true)}
-        onClick={() => setOpen(true)}
+        onFocus={(e) => {
+          fresh.current = true;
+          e.currentTarget.select(); // typing replaces what is picked
+          setOpen(true);
+        }}
+        onClick={(e) => {
+          // the click that gave the focus drops the selection again
+          if (fresh.current) e.currentTarget.select();
+          fresh.current = false;
+          setOpen(true);
+        }}
         onChange={(e) => {
           onSearch(e.target.value);
           setAt(0);

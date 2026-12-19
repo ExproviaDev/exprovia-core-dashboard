@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TABS } from '@/app/(app)/careers/editor/tabs';
+import { TIME_ZONES } from '@/app/(app)/careers/types';
+import { findOptions } from '@/lib/searchOptions';
 import { fromApi, toApi } from './serviceFields';
 import { daysUntil, departmentForm, isRealDay, newJobForm } from './career';
 
@@ -62,5 +64,18 @@ describe('the job editor tabs', () => {
   it('has no box for what the server makes: posted date, location line, salary line', () => {
     const names = TABS.flatMap((t) => (t.main ?? []).map((f) => f.name));
     for (const made of ['postedAt', 'location', 'salary']) expect(names).not.toContain(made);
+  });
+});
+
+describe('searching the time zones', () => {
+  const find = (q: string) => findOptions(TIME_ZONES, q).map((o) => o.value);
+  it('finds one by name, country, city, short name or offset', () => {
+    for (const q of ['bangla', 'Dhaka', 'bangladesh time, utc+6', 'UTC+6', 'gmt +6'])
+      expect(find(q), q).toContain('Asia/Dhaka');
+    for (const q of ['eastern', 'new york', 'EST', 'toronto'])
+      expect(find(q), q).toContain('America/New_York');
+    expect(find('germany')).toEqual(['Europe/Paris']);
+    expect(find('india')[0]).toBe('Asia/Kolkata');
+    expect(find('zzz')).toEqual([]);
   });
 });
