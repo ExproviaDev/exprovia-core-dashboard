@@ -14,6 +14,13 @@ export function leavesPage(href: string, here: string): boolean {
   return to.origin === now.origin && (to.pathname !== now.pathname || to.search !== now.search);
 }
 
+// Back / Forward. The browser runs popstate listeners on window in the order they were added (capture does
+// not matter there), and Next's router leaves the page inside its own. So ours is added once, before the
+// app starts (src/instrumentation-client.ts), and calls the guards of the page that is open.
+const popGuards = new Set<(e: PopStateEvent) => void>();
+if (typeof window !== 'undefined')
+  window.addEventListener('popstate', (e) => popGuards.forEach((guard) => guard(e)));
+
 /**
  * Asks before unsaved changes are lost: closing or reloading the tab, a click on any link
  * (sidebar, "← All …"), and the browser's Back / Forward buttons. isDirty is read at that moment.
@@ -45,7 +52,6 @@ export function useLeaveGuard(isDirty: () => boolean, message = LEAVE_MESSAGE) {
       e.preventDefault();
       e.stopPropagation();
     };
-    // capture on window: runs before the Next router's own popstate listener
     const pop = (e: PopStateEvent) => {
       if (!check.current() || window.confirm(message)) return;
       e.stopImmediatePropagation(); // the router never sees this Back, so the page stays as it is
@@ -53,11 +59,11 @@ export function useLeaveGuard(isDirty: () => boolean, message = LEAVE_MESSAGE) {
     };
     window.addEventListener('beforeunload', unload);
     document.addEventListener('click', click, true);
-    window.addEventListener('popstate', pop, true);
+    popGuards.add(pop);
     return () => {
       window.removeEventListener('beforeunload', unload);
       document.removeEventListener('click', click, true);
-      window.removeEventListener('popstate', pop, true);
+      popGuards.delete(pop);
     };
   }, [message]);
 }
