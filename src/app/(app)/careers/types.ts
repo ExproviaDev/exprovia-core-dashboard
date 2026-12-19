@@ -46,6 +46,42 @@ export const CURRENCIES = [
   { value: 'JPY', label: 'JPY – Japanese yen' },
 ] as const;
 
+// the list of the backend's lib/timeZones.ts; two offsets: winter / summer time
+export const TIME_ZONES = [
+  { value: 'Pacific/Honolulu', label: 'Hawaii Time, UTC-10' },
+  { value: 'America/Anchorage', label: 'Alaska Time, UTC-9/-8' },
+  { value: 'America/Los_Angeles', label: 'US Pacific Time, UTC-8/-7' },
+  { value: 'America/Denver', label: 'US Mountain Time, UTC-7/-6' },
+  { value: 'America/Chicago', label: 'US Central Time, UTC-6/-5' },
+  { value: 'America/New_York', label: 'US Eastern Time, UTC-5/-4' },
+  { value: 'America/Halifax', label: 'Atlantic Time, UTC-4/-3' },
+  { value: 'America/Sao_Paulo', label: 'Brazil Time, UTC-3' },
+  { value: 'UTC', label: 'UTC' },
+  { value: 'Europe/London', label: 'UK Time, UTC+0/+1' },
+  { value: 'Europe/Paris', label: 'Central European Time, UTC+1/+2' },
+  { value: 'Africa/Lagos', label: 'West Africa Time, UTC+1' },
+  { value: 'Europe/Athens', label: 'Eastern European Time, UTC+2/+3' },
+  { value: 'Africa/Cairo', label: 'Egypt Time, UTC+2/+3' },
+  { value: 'Africa/Johannesburg', label: 'South Africa Time, UTC+2' },
+  { value: 'Africa/Nairobi', label: 'East Africa Time, UTC+3' },
+  { value: 'Asia/Riyadh', label: 'Saudi Arabia Time, UTC+3' },
+  { value: 'Europe/Istanbul', label: 'Turkey Time, UTC+3' },
+  { value: 'Asia/Dubai', label: 'Gulf Time, UTC+4' },
+  { value: 'Asia/Karachi', label: 'Pakistan Time, UTC+5' },
+  { value: 'Asia/Kolkata', label: 'India Time, UTC+5:30' },
+  { value: 'Asia/Kathmandu', label: 'Nepal Time, UTC+5:45' },
+  { value: 'Asia/Dhaka', label: 'Bangladesh Time, UTC+6' },
+  { value: 'Asia/Bangkok', label: 'Indochina Time, UTC+7' },
+  { value: 'Asia/Shanghai', label: 'China Time, UTC+8' },
+  { value: 'Asia/Singapore', label: 'Singapore Time, UTC+8' },
+  { value: 'Asia/Manila', label: 'Philippines Time, UTC+8' },
+  { value: 'Asia/Tokyo', label: 'Japan Time, UTC+9' },
+  { value: 'Asia/Seoul', label: 'Korea Time, UTC+9' },
+  { value: 'Australia/Brisbane', label: 'Brisbane Time, UTC+10' },
+  { value: 'Australia/Sydney', label: 'Sydney Time, UTC+10/+11' },
+  { value: 'Pacific/Auckland', label: 'New Zealand Time, UTC+12/+13' },
+] as const;
+
 export const SALARY_TYPES = [
   { value: 'none', label: 'Not shown' },
   { value: 'amount', label: 'Amount' },
@@ -99,7 +135,7 @@ export type JobEditorData = {
   title: string;
   departmentId: string;
   summary: string;
-  /** made by the server from workplace, place and remoteCountries */
+  /** made by the server from workplace, place, remoteCountries and timeZone */
   location: string;
   workplace: string;
   employment: string;
@@ -113,6 +149,7 @@ export type JobEditorData = {
   baseSalaryMax: number | null;
   baseSalaryUnit: string | null;
   place: Place | null;
+  timeZone: string | null;
   postedAt: string | null;
   closesAt: string | null;
   urgent: boolean;

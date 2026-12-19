@@ -105,6 +105,9 @@ export function PlaceField({
   );
 }
 
+const ANYWHERE = '';
+const ANYWHERE_WORDS = ['anywhere', 'everywhere', 'worldwide', 'all countries'];
+
 /** Some countries: each picked from the list, shown as a chip. None: anywhere. */
 export function CountriesField({
   label,
@@ -122,11 +125,40 @@ export function CountriesField({
   const q = text.trim().toLowerCase();
   const left = all.filter((c) => !value.includes(c.code));
   const starts = left.filter((c) => c.name.toLowerCase().startsWith(q) || c.code.toLowerCase() === q);
+  // with countries picked it takes typing the word: a stray Enter must not clear them
+  const anywhere = q.length >= 3 ? ANYWHERE_WORDS.some((w) => w.startsWith(q)) : !q && !value.length;
   const inside = left.filter((c) => !starts.includes(c) && c.name.toLowerCase().includes(q));
   return (
     <Field label={label} error={error} hint={hint}>
       {(id, describedBy) => (
         <div className="space-y-2">
+          <SearchPicker
+            id={id}
+            describedBy={describedBy}
+            invalid={!!error}
+            placeholder={placeholder}
+            text={text}
+            onSearch={setText}
+            choices={[
+              ...(anywhere ? [{ key: ANYWHERE, label: 'Anywhere' }] : []),
+              ...[...starts, ...inside].map((c) => ({ key: c.code, label: c.name })),
+            ]}
+            empty={
+              countries.isPending
+                ? 'Loading…'
+                : countries.isError
+                  ? 'The countries did not load. Reload the page.'
+                  : 'No country found.'
+            }
+            onPick={(c) => {
+              onChange(c.key === ANYWHERE ? [] : [...value, c.key]);
+              setText('');
+            }}
+            onBlur={() => {
+              setText('');
+              onBlur?.();
+            }}
+          />
           <ul className="flex flex-wrap gap-1.5">
             {value.length === 0 && (
               <li className="rounded-md bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
@@ -150,30 +182,6 @@ export function CountriesField({
               </li>
             ))}
           </ul>
-          <SearchPicker
-            id={id}
-            describedBy={describedBy}
-            invalid={!!error}
-            placeholder={placeholder}
-            text={text}
-            onSearch={setText}
-            choices={[...starts, ...inside].map((c) => ({ key: c.code, label: c.name }))}
-            empty={
-              countries.isPending
-                ? 'Loading…'
-                : countries.isError
-                  ? 'The countries did not load. Reload the page.'
-                  : 'No country found.'
-            }
-            onPick={(c) => {
-              onChange([...value, c.key]);
-              setText('');
-            }}
-            onBlur={() => {
-              setText('');
-              onBlur?.();
-            }}
-          />
         </div>
       )}
     </Field>

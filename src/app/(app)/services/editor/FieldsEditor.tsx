@@ -138,7 +138,7 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
               {...register(path)}
             >
               <option value="" disabled={!optional}>
-                {optional ? '— None —' : 'Pick one'}
+                {optional ? (f.none ?? '— None —') : 'Pick one'}
               </option>
               {list.map((o) => (
                 <option key={o.value} value={o.value}>
