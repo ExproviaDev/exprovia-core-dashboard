@@ -5,6 +5,7 @@ import { ColorField } from '@/components/ColorField';
 import { InlineTextField } from '@/components/InlineTextField';
 import { LucideIconField } from '@/components/LucideIconField';
 import { CountriesField, PlaceField, type Place } from '@/components/PlaceFields';
+import { SearchSelect } from '@/components/SearchSelect';
 import { TagsInput } from '@/components/TagsInput';
 import { Button, Field, inputClass, Switch } from '@/components/ui';
 import { friendlyMessage } from '@/schemas/service';
@@ -138,7 +139,7 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
               {...register(path)}
             >
               <option value="" disabled={!optional}>
-                {optional ? (f.none ?? '— None —') : 'Pick one'}
+                {optional ? '— None —' : 'Pick one'}
               </option>
               {list.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -200,6 +201,25 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
               error={error}
               placeholder={f.placeholder}
               value={(field.value as Place | null) ?? null}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
+      );
+    case 'search':
+      return (
+        <Controller
+          control={control}
+          name={path}
+          render={({ field }) => (
+            <SearchSelect
+              label={f.label}
+              hint={f.hint}
+              error={error}
+              options={f.options}
+              none={f.none}
+              value={(field.value as string) ?? ''}
               onChange={field.onChange}
               onBlur={field.onBlur}
             />
