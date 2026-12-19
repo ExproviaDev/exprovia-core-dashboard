@@ -32,7 +32,11 @@ async function request(path: string, init: RequestInit = {}) {
     res = await fetch(`${BASE}${path}`, {
       ...init,
       credentials: 'same-origin', // exp_admin cookie goes with every call
-      headers: { ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...init.headers },
+      headers: {
+        // a form with files: the browser writes its own Content-Type (with the boundary)
+        ...(init.body && !(init.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+        ...init.headers,
+      },
     });
   } catch {
     throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the server. Check your internet and try again.');
@@ -59,6 +63,8 @@ export const api = {
   post: async <T>(path: string, data?: unknown) =>
     (await request(path, { method: 'POST', body: data === undefined ? undefined : JSON.stringify(data) }))
       .data as T,
+  postForm: async <T>(path: string, data: FormData) =>
+    (await request(path, { method: 'POST', body: data })).data as T,
   put: async <T>(path: string, data: unknown) =>
     (await request(path, { method: 'PUT', body: JSON.stringify(data) })).data as T,
   patch: async <T>(path: string, data: unknown) =>
