@@ -4,6 +4,7 @@ import { Controller, get, useFieldArray, useFormContext, useWatch } from 'react-
 import { ColorField } from '@/components/ColorField';
 import { InlineTextField } from '@/components/InlineTextField';
 import { LucideIconField } from '@/components/LucideIconField';
+import { CountriesField, PlaceField, type Place } from '@/components/PlaceFields';
 import { TagsInput } from '@/components/TagsInput';
 import { Button, Field, inputClass, Switch } from '@/components/ui';
 import { friendlyMessage } from '@/schemas/service';
@@ -183,6 +184,42 @@ function OneField({ f, path, item, options }: { f: FieldDef; path: string; item:
               onChange={field.onChange}
               onBlur={field.onBlur}
               ref={field.ref}
+            />
+          )}
+        />
+      );
+    case 'place':
+      return (
+        <Controller
+          control={control}
+          name={path}
+          render={({ field }) => (
+            <PlaceField
+              label={f.label}
+              hint={f.hint}
+              error={error}
+              placeholder={f.placeholder}
+              value={(field.value as Place | null) ?? null}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
+      );
+    case 'countries':
+      return (
+        <Controller
+          control={control}
+          name={path}
+          render={({ field }) => (
+            <CountriesField
+              label={f.label}
+              hint={f.hint}
+              error={error}
+              placeholder={f.placeholder}
+              value={(field.value as string[]) ?? []}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
             />
           )}
         />

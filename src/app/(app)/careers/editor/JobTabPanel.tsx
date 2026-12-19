@@ -99,6 +99,12 @@ export function JobTabPanel({
       >
         <FormCard title={tab.label} text={tab.text}>
           {tab.main && <FieldsEditor fields={tab.main} base="main" options={options} />}
+          {tab.shown && (
+            <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-ink-soft">
+              On the website{isDirty ? ' (until you save)' : ''}:{' '}
+              <span className="font-semibold text-ink">{tab.shown(job)}</span>
+            </p>
+          )}
           {tab.list && <FieldsEditor fields={[tab.list.field]} options={options} />}
         </FormCard>
         <div className="sticky bottom-0 z-10 -mx-1 flex flex-col-reverse gap-2 rounded-2xl border border-line bg-surface/90 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">

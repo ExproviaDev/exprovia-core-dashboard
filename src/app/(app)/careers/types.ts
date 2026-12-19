@@ -1,4 +1,5 @@
 // The shapes of the backend's /admin/careers/* answers (exprovia-core-backend src/routes/admin/careerJobs.route.ts)
+import type { Place } from '@/components/PlaceFields';
 
 export type JobStatus = 'draft' | 'published' | 'closed' | 'archived';
 
@@ -20,6 +21,29 @@ export const EMPLOYMENTS = [
   { value: 'part_time', label: 'Part-time' },
   { value: 'contract', label: 'Contract' },
   { value: 'internship', label: 'Internship' },
+] as const;
+
+// the lists of the backend's career.validator.ts (JOB_LEVELS, SALARY_CURRENCIES)
+export const LEVELS = ['Entry level', 'Junior', 'Mid-level', 'Senior', 'Lead', 'Manager', 'Director'].map(
+  (v) => ({ value: v, label: v }),
+);
+
+export const CURRENCIES = [
+  { value: 'USD', label: 'USD – US dollar' },
+  { value: 'EUR', label: 'EUR – Euro' },
+  { value: 'GBP', label: 'GBP – British pound' },
+  { value: 'BDT', label: 'BDT – Bangladeshi taka' },
+  { value: 'INR', label: 'INR – Indian rupee' },
+  { value: 'CAD', label: 'CAD – Canadian dollar' },
+  { value: 'AUD', label: 'AUD – Australian dollar' },
+  { value: 'AED', label: 'AED – UAE dirham' },
+  { value: 'SAR', label: 'SAR – Saudi riyal' },
+  { value: 'SGD', label: 'SGD – Singapore dollar' },
+  { value: 'PKR', label: 'PKR – Pakistani rupee' },
+  { value: 'MYR', label: 'MYR – Malaysian ringgit' },
+  { value: 'CHF', label: 'CHF – Swiss franc' },
+  { value: 'SEK', label: 'SEK – Swedish krona' },
+  { value: 'JPY', label: 'JPY – Japanese yen' },
 ] as const;
 
 export const SALARY_UNITS = [
@@ -87,19 +111,19 @@ export type JobEditorData = {
   title: string;
   departmentId: string;
   summary: string;
+  /** made by the server from workplace, place and remoteCountries */
   location: string;
   workplace: string;
   employment: string;
   level: string;
   experience: string;
+  /** made by the server from the four baseSalary fields */
   salary: string | null;
   baseSalaryCurrency: string | null;
   baseSalaryMin: number | null;
   baseSalaryMax: number | null;
   baseSalaryUnit: string | null;
-  jobCity: string | null;
-  jobRegion: string | null;
-  jobCountry: string | null;
+  place: Place | null;
   postedAt: string | null;
   closesAt: string | null;
   urgent: boolean;

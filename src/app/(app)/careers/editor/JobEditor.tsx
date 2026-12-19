@@ -163,6 +163,7 @@ export function JobEditor({ id }: { id: string }) {
               </Badge>
               {j.urgent && <Badge tone="blue">Hiring fast</Badge>}
               <span className="font-mono text-xs break-all">/careers/{j.slug}</span>
+              {live && j.postedAt && <span>· Posted {fmtDay(j.postedAt)}</span>}
               <span>· Last changed {fmtDate(j.updatedAt)}</span>
             </div>
           </div>
