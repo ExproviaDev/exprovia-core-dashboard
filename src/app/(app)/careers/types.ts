@@ -54,17 +54,6 @@ export const SALARY_UNITS = [
   { value: 'YEAR', label: 'Per year' },
 ] as const;
 
-export const QUESTION_TYPES = [
-  { value: 'text', label: 'Short answer' },
-  { value: 'textarea', label: 'Long answer' },
-  { value: 'select', label: 'Dropdown (pick one)' },
-  { value: 'radio', label: 'Buttons (pick one)' },
-  { value: 'checkbox', label: 'Checkboxes (pick any)' },
-  { value: 'url', label: 'Link' },
-  { value: 'number', label: 'Number' },
-  { value: 'yesno', label: 'Yes or no' },
-] as const;
-
 export const TONES = [
   { value: 'p', label: 'Purple (p)' },
   { value: 's', label: 'Green (s)' },
@@ -93,15 +82,6 @@ export type JobRow = {
   closedReason: 'manual' | 'expired' | null;
   updatedAt: string;
   siteIds: string[];
-};
-
-export type JobQuestion = {
-  key: string;
-  label: string;
-  type: (typeof QUESTION_TYPES)[number]['value'];
-  required: boolean;
-  maxLength: number | null;
-  options: string[];
 };
 
 /** GET /admin/careers/jobs/:id */
@@ -140,6 +120,5 @@ export type JobEditorData = {
   niceToHave: string[];
   skills: string[];
   remoteCountries: string[];
-  questions: JobQuestion[];
   siteIds: string[];
 };
