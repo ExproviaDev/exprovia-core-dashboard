@@ -80,7 +80,7 @@ export function JobEditor({ id }: { id: string }) {
     ]);
 
   const act = useMutation({
-    mutationFn: (path: 'publish' | 'close' | 'unpublish' | 'archive' | 'duplicate') =>
+    mutationFn: (path: 'publish' | 'close' | 'unpublish' | 'duplicate') =>
       api.post<{ id: string; title: string }>(
         `/careers/jobs/${id}/${path}`,
         path === 'duplicate' ? {} : undefined,
@@ -96,7 +96,6 @@ export function JobEditor({ id }: { id: string }) {
         publish: 'The job is live on its websites',
         close: 'The job was closed: it takes no more applications',
         unpublish: 'The job is a draft again',
-        archive: 'The job was archived',
       };
       toast({ tone: 'green', message: done[path] });
     },
@@ -182,11 +181,6 @@ export function JobEditor({ id }: { id: string }) {
                 Back to draft
               </Button>
             )}
-            {j.status !== 'archived' && (
-              <Button loading={busy('archive')} onClick={() => act.mutate('archive')}>
-                Archive
-              </Button>
-            )}
             <Button loading={busy('duplicate')} onClick={() => act.mutate('duplicate')}>
               Duplicate
             </Button>
@@ -262,7 +256,7 @@ export function JobEditor({ id }: { id: string }) {
           {current === TABS[0]!.key && j.status === 'draft' && !j.publishedAt && (
             <DeleteCard
               title="Delete this draft"
-              text="It was never published, so it can be deleted. A job that was live can only be archived."
+              text="It was never published, so it can be deleted. A job that was live can only be closed."
               label="Delete draft"
               confirm={`Delete ${j.title}? This cannot be undone.`}
               deleting={remove.isPending}

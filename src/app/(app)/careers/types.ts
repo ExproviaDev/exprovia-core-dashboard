@@ -46,6 +46,14 @@ export const CURRENCIES = [
   { value: 'JPY', label: 'JPY – Japanese yen' },
 ] as const;
 
+export const SALARY_TYPES = [
+  { value: 'none', label: 'Not shown' },
+  { value: 'amount', label: 'Amount' },
+  { value: 'amount_negotiable', label: 'Amount, negotiable' },
+  { value: 'negotiable', label: 'Negotiable (no amount)' },
+  { value: 'competitive', label: 'Competitive (no amount)' },
+] as const;
+
 export const SALARY_UNITS = [
   { value: 'HOUR', label: 'Per hour' },
   { value: 'DAY', label: 'Per day' },
@@ -97,7 +105,8 @@ export type JobEditorData = {
   employment: string;
   level: string;
   experience: string;
-  /** made by the server from the four baseSalary fields */
+  salaryType: (typeof SALARY_TYPES)[number]['value'];
+  /** made by the server from salaryType and the four baseSalary fields */
   salary: string | null;
   baseSalaryCurrency: string | null;
   baseSalaryMin: number | null;
