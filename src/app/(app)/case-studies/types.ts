@@ -21,7 +21,6 @@ export type ApiSection = {
   title: string;
   intro: string | null;
   aliases: string[];
-  isDemoTarget: boolean;
   blocks: CaseStudyBlockInput[];
 };
 export type ApiPhase = { title: string; summary: string | null; sections: ApiSection[] };

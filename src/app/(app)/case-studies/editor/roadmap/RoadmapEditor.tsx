@@ -252,7 +252,6 @@ export function RoadmapEditor({
               )}
             </div>
           )}
-          <NoDemoChoice />
           {phases.fields.length === 0 && (
             <p className="rounded-2xl border border-dashed border-line p-4 text-sm text-ink-soft">
               No phases yet. A case study needs at least one phase with a section before it can go live.
@@ -309,37 +308,6 @@ export function RoadmapEditor({
         </div>
       </form>
     </FormProvider>
-  );
-}
-
-/** "No interactive demo": on when no section holds the demo */
-function NoDemoChoice() {
-  const { control, getValues, setValue } = useFormContext<RoadmapForm>();
-  const phases = useWatch({ control, name: 'phases' }) ?? [];
-  const any = phases.some((p) => p.sections?.some((s) => s.isDemoTarget));
-  return (
-    <div className="rounded-2xl border border-line bg-canvas/60 p-3 text-sm text-ink-soft">
-      <label className="inline-flex items-center gap-2 font-medium text-ink">
-        <input
-          type="radio"
-          name="cs-demo-target"
-          className="size-4 accent-accent"
-          checked={!any}
-          onChange={() =>
-            getValues('phases').forEach((p, pi) =>
-              p.sections.forEach((_, si) =>
-                setValue(`phases.${pi}.sections.${si}.isDemoTarget`, false, { shouldDirty: true }),
-              ),
-            )
-          }
-        />
-        No interactive demo
-      </label>
-      <p className="mt-1 text-xs">
-        Pick “Interactive demo এখানে” on one section to show the “Try the Interactive Demo” button in the
-        hero. It opens that section.
-      </p>
-    </div>
   );
 }
 
@@ -434,9 +402,8 @@ function SectionCard({
   const blocks = useFieldArray({ control, name: `${base}.blocks` });
   const { errors } = useFormState({
     control,
-    name: [`${base}.aliases`, `${base}.isDemoTarget`, `${base}.blocks`],
+    name: [`${base}.aliases`, `${base}.blocks`],
   });
-  const isDemo = useWatch({ control, name: `${base}.isDemoTarget` });
   const title = useWatch({ control, name: `${base}.title` });
   const [adding, setAdding] = useState(false);
   // the anchor follows the title until someone types their own (an existing anchor is kept: old links)
@@ -447,14 +414,7 @@ function SectionCard({
       setValue(`${base}.anchor`, slugify(v, 80), { shouldDirty: true });
     lastTitle.current = v;
   };
-  const chooseDemo = () =>
-    getValues('phases').forEach((p, a) =>
-      p.sections.forEach((_, b) =>
-        setValue(`phases.${a}.sections.${b}.isDemoTarget`, a === pi && b === si, { shouldDirty: true }),
-      ),
-    );
   const name = `Section ${si + 1} of phase ${pi + 1}`;
-  const demoError = errorAt(errors, `${base}.isDemoTarget`);
   const aliasError =
     errorAt(errors, `${base}.aliases`) ??
     (get(errors, `${base}.aliases`) as { message?: string }[] | undefined)?.find?.((x) => x?.message)
@@ -508,23 +468,6 @@ function SectionCard({
         </Field>
         <div className="sm:col-span-2">
           <TextField path={`${base}.intro`} label="Intro (optional)" rows={2} />
-        </div>
-        <div className="sm:col-span-2">
-          <label className="inline-flex items-center gap-2 text-sm font-medium text-ink">
-            <input
-              type="radio"
-              name="cs-demo-target"
-              className="size-4 accent-accent"
-              checked={!!isDemo}
-              onChange={chooseDemo}
-            />
-            Interactive demo এখানে
-          </label>
-          {demoError && (
-            <p role="alert" className="text-xs font-medium text-danger">
-              {friendlyMessage(demoError)}
-            </p>
-          )}
         </div>
       </div>
 
