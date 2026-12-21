@@ -23,7 +23,14 @@ export type ApiSection = {
   aliases: string[];
   blocks: CaseStudyBlockInput[];
 };
-export type ApiPhase = { title: string; summary: string | null; sections: ApiSection[] };
+export type ApiPhase = {
+  title: string;
+  summary: string | null;
+  /** optional picture of the phase; alt null = the phase title */
+  imageUrl: string | null;
+  imageAlt: string | null;
+  sections: ApiSection[];
+};
 
 /** GET /admin/case-studies/:id: every tab's data */
 export type CaseStudyEditor = {

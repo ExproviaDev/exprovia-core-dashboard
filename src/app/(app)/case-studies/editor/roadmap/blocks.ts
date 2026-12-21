@@ -258,7 +258,13 @@ export type SectionForm = {
   aliases: string[];
   blocks: BlockForm[];
 };
-export type PhaseForm = { title: string; summary: string; sections: SectionForm[] };
+export type PhaseForm = {
+  title: string;
+  summary: string;
+  imageUrl: string;
+  imageAlt: string;
+  sections: SectionForm[];
+};
 export type RoadmapForm = { phases: PhaseForm[] };
 
 const flowItemForm = (x: Values): FlowItemForm =>
@@ -296,7 +302,13 @@ export const newSection = (): SectionForm => ({
   aliases: [],
   blocks: [],
 });
-export const newPhase = (): PhaseForm => ({ title: '', summary: '', sections: [newSection()] });
+export const newPhase = (): PhaseForm => ({
+  title: '',
+  summary: '',
+  imageUrl: '',
+  imageAlt: '',
+  sections: [newSection()],
+});
 
 /** GET /admin/case-studies/:id phases → the form */
 export function roadmapForm(phases: ApiPhase[]): RoadmapForm {
@@ -304,6 +316,8 @@ export function roadmapForm(phases: ApiPhase[]): RoadmapForm {
     phases: phases.map((p) => ({
       title: p.title,
       summary: p.summary ?? '',
+      imageUrl: p.imageUrl ?? '',
+      imageAlt: p.imageAlt ?? '',
       sections: p.sections.map((s) => ({
         anchor: s.anchor,
         navLabel: s.navLabel,
@@ -344,6 +358,8 @@ export function roadmapBody(v: RoadmapForm) {
     phases: v.phases.map((p) => ({
       title: p.title,
       summary: p.summary,
+      imageUrl: p.imageUrl,
+      imageAlt: p.imageAlt,
       sections: p.sections.map((s) => ({
         anchor: s.anchor,
         navLabel: s.navLabel,
@@ -361,6 +377,8 @@ export function roadmapBody(v: RoadmapForm) {
 const FIELD_LABEL: Record<string, string> = {
   title: 'Title',
   summary: 'Summary',
+  imageUrl: 'Picture link',
+  imageAlt: 'Picture alt text',
   anchor: 'Anchor',
   navLabel: 'Menu label',
   intro: 'Intro',
