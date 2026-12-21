@@ -160,12 +160,21 @@ const ROADMAP = {
     {
       title: 'Discovery',
       summary: 'What we learned',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/discovery.webp',
+      imageAlt: 'The discovery workshop board',
       sections: [
         section('overview', ALL_BLOCKS.slice(0, 6), { aliases: ['summary'] }),
         section('demo', ALL_BLOCKS.slice(6, 12), { intro: 'Try it out' }),
       ],
     },
-    { title: 'Delivery', summary: null, sections: [section('results', ALL_BLOCKS.slice(12))] },
+    { title: 'Support', summary: null, imageUrl: null, imageAlt: null, sections: [section('support', [])] },
+    {
+      title: 'Delivery',
+      summary: null,
+      imageUrl: '/images/case-studies/delivery.webp',
+      imageAlt: null,
+      sections: [section('results', ALL_BLOCKS.slice(12))],
+    },
   ],
 };
 
@@ -183,6 +192,16 @@ describe('roadmapSchema (a copy of the backend rules)', () => {
   });
 
   it.each<[string, unknown, string]>([
+    [
+      'a phase picture that is not a site path or https link',
+      { phases: [{ title: 'P', imageUrl: 'javascript:alert(1)', sections: [section('a', [])] }] },
+      'phases.0.imageUrl: Use a site path like /images/x.webp or an https:// link (Cloudinary)',
+    ],
+    [
+      'alt text for a phase without a picture',
+      { phases: [{ title: 'P', imageAlt: 'A picture', sections: [section('a', [])] }] },
+      'phases.0.imageUrl: Add the picture link, or clear the alt text',
+    ],
     [
       'the same anchor twice',
       { phases: [{ title: 'P', sections: [section('same', []), section('same', [])] }] },
@@ -345,7 +364,8 @@ describe('the roadmap form', () => {
       'Phase 1 › overview › Table (block 2) › row 2 › cell 3',
     );
     expect(friendlyPath('phases.1.title', form)).toBe('Phase 2 › Title');
-    expect(friendlyPath('phases.1.sections.0.anchor', form)).toBe('Phase 2 › results › Anchor');
+    expect(friendlyPath('phases.2.sections.0.anchor', form)).toBe('Phase 3 › results › Anchor');
+    expect(friendlyPath('phases.0.imageUrl', form)).toBe('Phase 1 › Picture link');
   });
 });
 

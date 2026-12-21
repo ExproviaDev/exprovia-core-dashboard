@@ -23,6 +23,8 @@ import { slugify } from '@/schemas/common';
 import { friendlyMessage } from '@/schemas/service';
 import { FieldsEditor } from '../../../services/editor/FieldsEditor';
 import type { CaseStudyEditor } from '../../types';
+import { MediaPreview } from '../MediaPreview';
+import { IMAGE_HINT } from '../tabs';
 import { ArchitectureFlow, DistributionPreview } from './ArchitectureFlow';
 import {
   BLOCK_FIELDS,
@@ -329,6 +331,8 @@ function PhaseCard({
   const listError = errorAt(errors, `${base}.sections`);
   const title = useWatch({ control, name: `${base}.title` });
   const name = `Phase ${pi + 1}`;
+  const imageUrl = (useWatch({ control, name: `${base}.imageUrl` }) ?? '').trim();
+  const imageAlt = useWatch({ control, name: `${base}.imageAlt` });
   return (
     <li className="space-y-4 rounded-3xl border-2 border-accent/30 bg-surface p-4 sm:p-5">
       <div className="flex items-start justify-between gap-2">
@@ -345,6 +349,22 @@ function PhaseCard({
           label="Summary (optional)"
           hint="One line under the phase title."
         />
+        <TextField
+          path={`${base}.imageUrl`}
+          label="Picture (optional)"
+          placeholder="https://res.cloudinary.com/…/phase.webp"
+          hint={IMAGE_HINT}
+        />
+        <TextField
+          path={`${base}.imageAlt`}
+          label="Picture alt text (optional)"
+          hint="What the picture shows. Left empty, the phase title is used."
+        />
+        {imageUrl && (
+          <div className="sm:col-span-2 sm:max-w-xs">
+            <MediaPreview url={imageUrl} alt={imageAlt || title} small />
+          </div>
+        )}
       </div>
       <ol className="space-y-4">
         {sections.fields.map((s, si) => (
