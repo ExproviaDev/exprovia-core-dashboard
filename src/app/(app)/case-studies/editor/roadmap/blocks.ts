@@ -256,7 +256,6 @@ export type SectionForm = {
   title: string;
   intro: string;
   aliases: string[];
-  isDemoTarget: boolean;
   blocks: BlockForm[];
 };
 export type PhaseForm = { title: string; summary: string; sections: SectionForm[] };
@@ -295,7 +294,6 @@ export const newSection = (): SectionForm => ({
   title: '',
   intro: '',
   aliases: [],
-  isDemoTarget: false,
   blocks: [],
 });
 export const newPhase = (): PhaseForm => ({ title: '', summary: '', sections: [newSection()] });
@@ -312,7 +310,6 @@ export function roadmapForm(phases: ApiPhase[]): RoadmapForm {
         title: s.title,
         intro: s.intro ?? '',
         aliases: s.aliases,
-        isDemoTarget: s.isDemoTarget,
         blocks: s.blocks.map((b) => blockForm(b as unknown as Values & { type: BlockType })),
       })),
     })),
@@ -353,7 +350,6 @@ export function roadmapBody(v: RoadmapForm) {
         title: s.title,
         intro: s.intro,
         aliases: s.aliases,
-        isDemoTarget: s.isDemoTarget,
         blocks: s.blocks.map(blockBody),
       })),
     })),
@@ -369,7 +365,6 @@ const FIELD_LABEL: Record<string, string> = {
   navLabel: 'Menu label',
   intro: 'Intro',
   aliases: 'Old anchors',
-  isDemoTarget: 'Interactive demo',
   sections: 'Sections',
   blocks: 'Blocks',
 };

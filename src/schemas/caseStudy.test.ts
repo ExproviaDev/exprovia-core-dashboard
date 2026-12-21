@@ -150,7 +150,6 @@ const section = (anchor: string, blocks: unknown[], extra: Record<string, unknow
   title: `Section ${anchor}`,
   intro: null,
   aliases: [],
-  isDemoTarget: false,
   blocks,
   ...extra,
 });
@@ -163,7 +162,7 @@ const ROADMAP = {
       summary: 'What we learned',
       sections: [
         section('overview', ALL_BLOCKS.slice(0, 6), { aliases: ['summary'] }),
-        section('demo', ALL_BLOCKS.slice(6, 12), { isDemoTarget: true, intro: 'Try it out' }),
+        section('demo', ALL_BLOCKS.slice(6, 12), { intro: 'Try it out' }),
       ],
     },
     { title: 'Delivery', summary: null, sections: [section('results', ALL_BLOCKS.slice(12))] },
@@ -193,18 +192,6 @@ describe('roadmapSchema (a copy of the backend rules)', () => {
       'an alias that is another section’s anchor',
       { phases: [{ title: 'P', sections: [section('a', []), section('b', [], { aliases: ['a'] })] }] },
       'phases.0.sections.1.aliases.0: The anchor “a” is used twice on this page',
-    ],
-    [
-      'two demo sections',
-      {
-        phases: [
-          {
-            title: 'P',
-            sections: [section('a', [], { isDemoTarget: true }), section('b', [], { isDemoTarget: true })],
-          },
-        ],
-      },
-      'phases.0.sections.1.isDemoTarget: Only one section can hold the interactive demo',
     ],
     [
       'a table row with too few cells',
