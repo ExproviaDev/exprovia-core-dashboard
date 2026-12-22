@@ -139,14 +139,19 @@ export function LeadDrawer({ id, onClose }: { id: string; onClose: () => void })
 
                 <dl className="divide-y divide-line">
                   <Row label="Email">
-                    <a href={`mailto:${l.email}`} className="text-accent underline break-all">
-                      {l.email}
-                    </a>
+                    {l.email ? (
+                      <a href={`mailto:${l.email}`} className="text-accent underline break-all">
+                        {l.email}
+                      </a>
+                    ) : (
+                      '—'
+                    )}
                   </Row>
                   <Row label="Phone">{l.phone ?? '—'}</Row>
                   {l.company && <Row label="Company">{l.company}</Row>}
                   {l.serviceInterest && <Row label="Interested in">{l.serviceInterest}</Row>}
                   {l.goal && <Row label="Goal">{l.goal}</Row>}
+                  {l.projectType && <Row label="Project type">{l.projectType}</Row>}
                   {l.budget && <Row label="Budget">{l.budget}</Row>}
                   <Row label="Promo email">
                     <span className="flex flex-wrap items-center gap-2">

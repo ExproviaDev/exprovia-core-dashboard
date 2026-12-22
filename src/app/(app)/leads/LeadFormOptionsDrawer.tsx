@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { TagsInput } from '@/components/TagsInput';
-import { Button, Field, inputClass, Spinner } from '@/components/ui';
+import { Button, Field, inputClass, Spinner, Switch } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { showApiError } from '@/lib/formErrors';
@@ -12,10 +12,17 @@ import type { LeadSite } from './types';
 type LeadFormSettings = {
   siteId: string;
   budgetOptions: string[];
+  projectTypes: string[];
+  emailRequired: boolean;
   serviceCategoryIds: string[];
   availableServices: { id: string; name: string }[];
 };
-type SiteDraft = Pick<LeadFormSettings, 'budgetOptions' | 'serviceCategoryIds'>;
+type SiteDraft = Pick<
+  LeadFormSettings,
+  'budgetOptions' | 'projectTypes' | 'emailRequired' | 'serviceCategoryIds'
+>;
+
+const hasDuplicate = (list: string[]) => new Set(list.map((x) => x.toLowerCase())).size !== list.length;
 
 export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -46,11 +53,13 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
   const siteDraft = drafts[siteId];
   const budgetOptions = siteDraft?.budgetOptions ?? settings.data?.budgetOptions ?? [];
   const serviceCategoryIds = siteDraft?.serviceCategoryIds ?? settings.data?.serviceCategoryIds ?? [];
+  const projectTypes = siteDraft?.projectTypes ?? settings.data?.projectTypes ?? [];
+  const emailRequired = siteDraft?.emailRequired ?? settings.data?.emailRequired ?? true;
   const availableServices = settings.data?.availableServices ?? [];
   const updateDraft = (value: Partial<SiteDraft>) =>
     setDrafts((current) => ({
       ...current,
-      [siteId]: { budgetOptions, serviceCategoryIds, ...value },
+      [siteId]: { budgetOptions, projectTypes, emailRequired, serviceCategoryIds, ...value },
     }));
 
   const duplicateAt = budgetOptions.findIndex(
@@ -58,14 +67,29 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
       budgetOptions.findIndex((item) => item.toLowerCase() === option.toLowerCase()) !== index,
   );
   const hasReservedOption = budgetOptions.some((option) => option.toLowerCase() === 'not sure yet');
+  const projectTypesError =
+    projectTypes.length > 20
+      ? 'Add no more than 20 project types.'
+      : hasDuplicate(projectTypes)
+        ? 'Project types must be unique.'
+        : projectTypes.some((x) => x.length > 100)
+          ? 'Keep each project type under 100 characters.'
+          : undefined;
   const invalidOptions = duplicateAt >= 0 || hasReservedOption;
   const dirty =
     JSON.stringify(budgetOptions) !== JSON.stringify(settings.data?.budgetOptions ?? []) ||
+    JSON.stringify(projectTypes) !== JSON.stringify(settings.data?.projectTypes ?? []) ||
+    emailRequired !== (settings.data?.emailRequired ?? true) ||
     JSON.stringify(serviceCategoryIds) !== JSON.stringify(settings.data?.serviceCategoryIds ?? []);
 
   const save = useMutation({
     mutationFn: () =>
-      api.put<LeadFormSettings>(`/leads/form-options/${siteId}`, { budgetOptions, serviceCategoryIds }),
+      api.put<LeadFormSettings>(`/leads/form-options/${siteId}`, {
+        budgetOptions,
+        projectTypes,
+        emailRequired,
+        serviceCategoryIds,
+      }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['lead-form-settings', siteId] });
       toast({ tone: 'green', message: 'Lead form options saved.' });
@@ -96,7 +120,7 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          if (budgetOptions.length <= 20 && !invalidOptions) save.mutate();
+          if (budgetOptions.length <= 20 && !invalidOptions && !projectTypesError) save.mutate();
         }}
         className="flex h-full flex-col"
       >
@@ -106,7 +130,7 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
               Lead form options
             </h2>
             <p className="mt-1 text-sm text-ink-soft">
-              Choose the service categories and budget options visitors can select.
+              Set what each website’s lead form asks: services, project types, budgets and the email.
             </p>
           </div>
           <button
@@ -217,6 +241,24 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
                   </fieldset>
 
                   <Field
+                    label="Project types (optional)"
+                    hint="For example WordPress, Shopify, Other. Type one and press Enter to add it, up to 20. Leave it empty and the form shows no project type."
+                    error={projectTypesError}
+                  >
+                    {(id, describedBy) => (
+                      <TagsInput
+                        id={id}
+                        value={projectTypes}
+                        onChange={(list) => updateDraft({ projectTypes: list })}
+                        max={20}
+                        placeholder="Type and press Enter"
+                        describedBy={describedBy}
+                        invalid={!!projectTypesError}
+                      />
+                    )}
+                  </Field>
+
+                  <Field
                     label="Budget options"
                     hint="Type a budget and press Enter to add it. Up to 20 options. “Not sure yet” is always included automatically."
                     error={
@@ -241,6 +283,18 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
                       />
                     )}
                   </Field>
+
+                  <div className="space-y-1 rounded-2xl border border-line p-4">
+                    <Switch
+                      label="Email is required"
+                      checked={emailRequired}
+                      onChange={(event) => updateDraft({ emailRequired: event.target.checked })}
+                    />
+                    <p className="text-xs text-ink-faint">
+                      Turn off for a portfolio you share on Fiverr or Upwork: visitors can then send the form
+                      without an email.
+                    </p>
+                  </div>
                 </>
               )}
             </>
@@ -260,6 +314,7 @@ export function LeadFormOptionsDrawer({ onClose }: { onClose: () => void }) {
               disabled={
                 !dirty ||
                 invalidOptions ||
+                !!projectTypesError ||
                 budgetOptions.length > 20 ||
                 settings.isPending ||
                 sites.isPending ||

@@ -135,7 +135,7 @@ export default function LeadsPage() {
           >
             <option value="">Everyone</option>
             <option value="yes">Can get email</option>
-            <option value="no">Cannot (no consent or unsubscribed)</option>
+            <option value="no">Cannot (no email, no consent or unsubscribed)</option>
           </select>
         </label>
         <label className="space-y-1">
@@ -217,8 +217,8 @@ export default function LeadsPage() {
             render: (l) => (
               <span className="block min-w-0">
                 <span className="block font-medium break-words text-ink">{l.fullName}</span>
-                <span className="block max-w-64 truncate text-xs text-ink-soft" title={l.email}>
-                  {l.email}
+                <span className="block max-w-64 truncate text-xs text-ink-soft" title={l.email ?? undefined}>
+                  {l.email ?? 'No email'}
                 </span>
               </span>
             ),
