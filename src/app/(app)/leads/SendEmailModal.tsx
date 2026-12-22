@@ -89,8 +89,8 @@ export function SendEmailModal({
             </p>
             {n!.picked > n!.canEmail && (
               <p className="mt-1 text-ink-soft">
-                The others did not tick “send me offers” on the form, unsubscribed, or are the same address
-                twice.
+                The others left no email, did not tick “send me offers” on the form, unsubscribed, or are the
+                same address twice.
               </p>
             )}
           </>

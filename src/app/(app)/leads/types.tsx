@@ -8,7 +8,7 @@ export type LeadRow = {
   siteId: string;
   siteName: string;
   fullName: string;
-  email: string;
+  email: string | null; // null: the website's form does not require it
   phone: string | null;
   status: LeadStatus;
   thirdPartySyncStatus: SyncStatus;
@@ -18,6 +18,7 @@ export type LeadRow = {
   serviceInterest: string | null;
   goal: string | null;
   budget: string | null;
+  projectType: string | null;
   marketingConsent: boolean;
   unsubscribed: boolean; // on the do-not-email list (unsubscribed, bounced, marked as spam)
 };
@@ -56,8 +57,10 @@ export const StatusBadge = ({ s }: { s: LeadStatus }) => (
 );
 
 /** May this lead get promotional email? */
-export const EmailBadge = ({ l }: { l: Pick<LeadRow, 'marketingConsent' | 'unsubscribed'> }) =>
-  l.unsubscribed ? (
+export const EmailBadge = ({ l }: { l: Pick<LeadRow, 'email' | 'marketingConsent' | 'unsubscribed'> }) =>
+  !l.email ? (
+    <Badge>No email</Badge>
+  ) : l.unsubscribed ? (
     <Badge tone="red">Unsubscribed</Badge>
   ) : l.marketingConsent ? (
     <Badge tone="green">Can email</Badge>
